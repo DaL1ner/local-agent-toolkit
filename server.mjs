@@ -22,7 +22,8 @@ const TOOLS=[
       task:{type:'string',minLength:1,description:'Self-contained task and acceptance criteria; no secrets.'},
       files:{type:'array',items:{type:'string'},maxItems:32,uniqueItems:true,description:'Explicit relative UTF-8 paths scoped to configured root.'},
       model:{type:'string',minLength:1,maxLength:512,description:'Optional model ID from list_local_models; defaults to configured model.'},
-      maxOutputTokens:{type:'integer',minimum:64,description:'Optional output limit within configured cap.'}
+      maxOutputTokens:{type:'integer',minimum:64,description:'Optional total generation limit (thinking and final answer) within configured cap.'},
+      reasoningBudgetTokens:{type:'integer',minimum:0,description:'Optional provider-dependent thinking budget; 0 requests immediate end of thinking. Must be at least 64 below maxOutputTokens. Omit to keep existing model/server behavior. Application is not guaranteed.'}
     }},
     annotations:{readOnlyHint:true,destructiveHint:false,idempotentHint:false,openWorldHint:true}
   }
@@ -46,7 +47,7 @@ export function createDispatcher(agent) {
       if(!params || typeof params.protocolVersion!=='string') return rpcError(id,-32602,'Missing protocol version');
       phase='initializing';
       return rpcResult(id,{protocolVersion:VERSIONS.includes(params.protocolVersion)?params.protocolVersion:VERSIONS[0],
-        capabilities:{tools:{listChanged:false}},serverInfo:{name:'local-agent-toolkit',version:'0.2.0'},
+        capabilities:{tools:{listChanged:false}},serverInfo:{name:'local-agent-toolkit',version:'0.3.0'},
         instructions:'Use only for bounded, independently verifiable local tasks. Output is an unverified candidate; confirm before applying.'});
     }
     if(phase!=='ready') return rpcError(id,-32002,'Server not initialized');

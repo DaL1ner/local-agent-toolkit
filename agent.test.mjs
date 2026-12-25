@@ -146,3 +146,30 @@ test('empty stopped and malformed completion return explicit non-success with av
     assert.ok(r.message);
   }
 });
+
+test('reasoning budget is optional and forwards exact zero or positive value without changing total generation cap', async t=>{
+  const {agent,calls}=await fixture(t);
+  const a=await agent.run({role:'explorer',task:'No extra budget',maxOutputTokens:4096});
+  assert.equal(Object.hasOwn(JSON.parse(calls[0].opts.body),'thinking_budget_tokens'),false);
+  assert.equal(a.reasoningBudgetTokensRequested,null);
+  for(const [i,budget] of [0,1024].entries()) {
+    const result=await agent.run({role:'explorer',task:'Bound thinking',maxOutputTokens:4096,reasoningBudgetTokens:budget});
+    const body=JSON.parse(calls[i+1].opts.body);
+    assert.equal(body.thinking_budget_tokens,budget);
+    assert.equal(body.max_tokens,4096);
+    assert.equal(result.reasoningBudgetTokensRequested,budget);
+    assert.equal(result.nominalAnswerTokens,4096-budget);
+    // A provider accepting the request does not prove that the thinking budget was applied.
+    assert.equal(result.diagnostics.reasoningBudgetApplied,null);
+  }
+});
+
+test('rejects invalid reasoning budgets before any provider request and reserves answer space', async t=>{
+  const {agent,calls}=await fixture(t);
+  for(const budget of [-1,1.5,'100',null,4096,4033,999999]){
+    await assert.rejects(agent.run({role:'explorer',task:'Test',maxOutputTokens:4096,reasoningBudgetTokens:budget}),/reasoningBudgetTokens/);
+  }
+  assert.equal(calls.length,0);
+  await agent.run({role:'explorer',task:'Test',maxOutputTokens:4096,reasoningBudgetTokens:4032});
+  assert.equal(calls.length,1);
+});

@@ -91,7 +91,7 @@ test('end-to-end MCP tool calls over stdio use real HTTP transport to a local mo
   const effective=JSON.parse(status.result.content[0].text);
   assert.equal(effective.root,root);
   assert.equal(effective.rootSource,'argument');
-  const task=await call(request(4,'tools/call',{name:'run_local_task',arguments:{role:'test_writer',task:'Connectivity',files:['fixture.md']}}));
+  const task=await call(request(4,'tools/call',{name:'run_local_task',arguments:{role:'test_writer',task:'Connectivity',files:['fixture.md'],maxOutputTokens:4096,reasoningBudgetTokens:1024}}));
   assert.equal(task.result.isError,false);
   const output=JSON.parse(task.result.content[0].text);
   assert.equal(output.output,'LOCAL_AGENT_OK');
@@ -99,6 +99,10 @@ test('end-to-end MCP tool calls over stdio use real HTTP transport to a local mo
   assert.equal(requests[1].authorization,'Bearer mock-key');
   assert.equal(JSON.parse(requests[1].body).model,'mock-model');
   assert.match(JSON.parse(requests[1].body).messages[1].content,/Explicit launch root test/);
+  assert.equal(JSON.parse(requests[1].body).thinking_budget_tokens,1024);
+  assert.equal(JSON.parse(requests[1].body).max_tokens,4096);
+  assert.equal(output.reasoningBudgetTokensRequested,1024);
+  assert.equal(output.nominalAnswerTokens,3072);
   child.stdin.end();
   child.kill();
   server.closeAllConnections();
@@ -115,4 +119,19 @@ test('MCP status exposes effective root and limits without credentials and rejec
   assert.equal(JSON.parse(status.result.content[0].text).rootSource,'argument');
   const invalid=await dispatch(request(3,'tools/call',{name:'get_local_agent_status',arguments:{root:'elsewhere'}}));
   assert.equal(invalid.result.isError,true);
+});
+
+test('MCP advertises and forwards optional thinking budget including zero', async ()=>{
+  let forwarded;
+  const dispatch=createDispatcher({run:async args=>{forwarded=args;return {status:'ok',output:'candidate'};}});
+  await dispatch(request(1,'initialize',{protocolVersion:'2025-11-25'}));
+  await dispatch({jsonrpc:'2.0',method:'notifications/initialized'});
+  const list=await dispatch(request(2,'tools/list'));
+  const schema=list.result.tools.find(t=>t.name==='run_local_task').inputSchema;
+  assert.equal(schema.properties.reasoningBudgetTokens.minimum,0);
+  assert.equal(schema.required.includes('reasoningBudgetTokens'),false);
+  const args={role:'explorer',task:'Test',maxOutputTokens:4096,reasoningBudgetTokens:0};
+  const r=await dispatch(request(3,'tools/call',{name:'run_local_task',arguments:args}));
+  assert.equal(r.result.isError,false);
+  assert.deepEqual(forwarded,args);
 });

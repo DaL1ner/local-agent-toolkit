@@ -156,7 +156,7 @@ export class LocalAgent {
   }
   async run(args) {
     if(!args || typeof args!=='object' || Array.isArray(args)) throw new Error('Invalid arguments');
-    if(Object.keys(args).some(k=>!['role','task','files','model','maxOutputTokens'].includes(k))) throw new Error('Unknown argument');
+    if(Object.keys(args).some(k=>!['role','task','files','model','maxOutputTokens','reasoningBudgetTokens'].includes(k))) throw new Error('Unknown argument');
     const role=boundedString(args.role,'role',80);
     if(!Object.hasOwn(ROLES,role)) throw new Error('Unknown role');
     const task=boundedString(args.task,'task',1048576);
@@ -166,13 +166,17 @@ export class LocalAgent {
     const model=args.model===undefined?this.config.model:boundedString(args.model,'model',512);
     const maxTokens=args.maxOutputTokens===undefined?this.config.defaultOutputTokens:args.maxOutputTokens;
     if(!Number.isSafeInteger(maxTokens)||maxTokens<64||maxTokens>this.config.maxOutputTokens) throw new Error('Invalid argument: maxOutputTokens');
+    const reasoningBudget=args.reasoningBudgetTokens;
+    // Keep at least a minimal nominal final-answer allowance. The provider may ignore the thinking budget.
+    if(reasoningBudget!==undefined&&(!Number.isSafeInteger(reasoningBudget)||reasoningBudget<0||reasoningBudget>maxTokens-64))
+      throw new Error('Invalid argument: reasoningBudgetTokens (reserve at least 64 output tokens)');
     const documents=await readContext(this.config.root,files,this.config.maxInputBytes-Buffer.byteLength(task));
     const messages=[{role:'system',content:COMMON+' '+ROLES[role]},
       {role:'user',content:JSON.stringify({task,files:documents})}];
     const inputBytes=Buffer.byteLength(JSON.stringify(messages));
     if(inputBytes>this.config.maxInputBytes) throw new Error('Serialized context exceeds input budget; narrow the task or files');
     const start=performance.now();
-    const data=await this.request('/chat/completions','POST',{model,messages,stream:false,max_tokens:maxTokens,temperature:0.1});
+    const data=await this.request('/chat/completions','POST',{model,messages,stream:false,max_tokens:maxTokens,temperature:0.1,...(reasoningBudget===undefined?{}:{thinking_budget_tokens:reasoningBudget})});
     const choice=data?.choices?.[0];
     const message=choice?.message;
     const output=typeof message?.content==='string'?message.content:'';
@@ -190,8 +194,8 @@ export class LocalAgent {
       ...(!contentPresent?{message:'Provider returned no usable completion content'}:{}),
       role,modelRequested:model,modelReported:typeof data?.model==='string'?data.model.slice(0,512):null,
       finishReason,files:[...files],inputBytes,maxOutputTokens:maxTokens,elapsedMs:Math.round(performance.now()-start),
-      usage:normalizeUsage(data?.usage),output,
-      diagnostics:{contentPresent,contentChars:output.length,reasoningPresent,reasoningChars:reasoning.length,reasoningTokens},
+      usage:normalizeUsage(data?.usage),output,reasoningBudgetTokensRequested:reasoningBudget??null,nominalAnswerTokens:reasoningBudget===undefined?null:maxTokens-reasoningBudget,
+      diagnostics:{contentPresent,contentChars:output.length,reasoningPresent,reasoningChars:reasoning.length,reasoningTokens,reasoningBudgetApplied:null},
       verification:'Untrusted candidate; not executed or independently verified.'
     };
   }
