@@ -1,0 +1,168 @@
+[
+  {
+    "id": "T1",
+    "outcomes": [
+      {
+        "name": "correct",
+        "expectedPass": true,
+        "actualPass": true,
+        "verified": true,
+        "exit": 0
+      },
+      {
+        "name": "reject minimum",
+        "expectedPass": false,
+        "actualPass": false,
+        "verified": true,
+        "exit": 1
+      },
+      {
+        "name": "reject maximum",
+        "expectedPass": false,
+        "actualPass": false,
+        "verified": true,
+        "exit": 1
+      },
+      {
+        "name": "allow zero",
+        "expectedPass": false,
+        "actualPass": false,
+        "verified": true,
+        "exit": 1
+      },
+      {
+        "name": "allow overflow",
+        "expectedPass": false,
+        "actualPass": false,
+        "verified": true,
+        "exit": 1
+      },
+      {
+        "name": "trim whitespace",
+        "expectedPass": false,
+        "actualPass": false,
+        "verified": true,
+        "exit": 1
+      },
+      {
+        "name": "allow suffix",
+        "expectedPass": false,
+        "actualPass": false,
+        "verified": true,
+        "exit": 1
+      },
+      {
+        "name": "allow leading zero",
+        "expectedPass": false,
+        "actualPass": false,
+        "verified": true,
+        "exit": 1
+      },
+      {
+        "name": "accept empty",
+        "expectedPass": false,
+        "actualPass": false,
+        "verified": true,
+        "exit": 1
+      },
+      {
+        "name": "coerce number",
+        "expectedPass": false,
+        "actualPass": false,
+        "verified": true,
+        "exit": 1
+      }
+    ]
+  },
+  {
+    "id": "I1",
+    "total": 107,
+    "passed": 107,
+    "failures": []
+  },
+  {
+    "id": "I2b",
+    "total": 107,
+    "passed": 0,
+    "failures": [
+      {
+        "i": 0,
+        "input": [
+          [],
+          []
+        ],
+        "message": "fn is not a function"
+      },
+      {
+        "i": 1,
+        "input": [
+          [
+            "c",
+            "a",
+            "b"
+          ],
+          []
+        ],
+        "message": "fn is not a function"
+      },
+      {
+        "i": 2,
+        "input": [
+          [
+            "a",
+            "b",
+            "c"
+          ],
+          [
+            [
+              "b",
+              "a"
+            ]
+          ]
+        ],
+        "message": "fn is not a function"
+      },
+      {
+        "i": 3,
+        "input": [
+          [
+            "a",
+            "b"
+          ],
+          [
+            [
+              "a",
+              "b"
+            ],
+            [
+              "a",
+              "b"
+            ]
+          ]
+        ],
+        "message": "fn is not a function"
+      },
+      {
+        "i": 4,
+        "input": [
+          [
+            "a"
+          ],
+          [
+            [
+              "a",
+              "a"
+            ]
+          ]
+        ],
+        "message": "fn is not a function"
+      }
+    ]
+  },
+  {
+    "id": "I2b-adapted",
+    "total": 107,
+    "passed": 107,
+    "failures": []
+  }
+]

@@ -1,0 +1,127 @@
+[
+  {
+    "id": "T2",
+    "budget": 4096,
+    "request": {
+      "role": "test_writer",
+      "task": "Write executable JavaScript node:test tests for async export saveOnce(key,value,store) from './subject.mjs'. Store has async get(key) and put(key,value). Contract: if get returns undefined, await put exactly once, return true; if get returns any other value (including null or 0), return false without put; if get rejects, propagate error and never put; if put rejects, propagate error. Verify exact arguments and order, all five scenarios (absent, 0, null, get rejection, put rejection). Use independent mocks using functions and arrays (no packages), assert from node:assert/strict. Return only runnable JavaScript, no production code.",
+      "maxOutputTokens": 4096
+    },
+    "response": {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"status\":\"truncated\",\"message\":\"Provider returned no usable completion content\",\"role\":\"test_writer\",\"modelRequested\":\"models\\\\Ternary-Bonsai-2.5-27B-PTQ1_0-mtp.gguf\",\"modelReported\":\"models\\\\Ternary-Bonsai-2.5-27B-PTQ1_0-mtp.gguf\",\"finishReason\":\"length\",\"files\":[],\"inputBytes\":1274,\"maxOutputTokens\":4096,\"elapsedMs\":38517,\"usage\":{\"prompt_tokens\":291,\"completion_tokens\":4096,\"total_tokens\":4387},\"output\":\"\",\"diagnostics\":{\"contentPresent\":false,\"contentChars\":0,\"reasoningPresent\":true,\"reasoningChars\":16764,\"reasoningTokens\":null},\"verification\":\"Untrusted candidate; not executed or independently verified.\"}"
+        }
+      ],
+      "isError": true
+    },
+    "wallMs": 38614
+  },
+  {
+    "id": "T2",
+    "budget": 8192,
+    "request": {
+      "role": "test_writer",
+      "task": "Write executable JavaScript node:test tests for async export saveOnce(key,value,store) from './subject.mjs'. Store has async get(key) and put(key,value). Contract: if get returns undefined, await put exactly once, return true; if get returns any other value (including null or 0), return false without put; if get rejects, propagate error and never put; if put rejects, propagate error. Verify exact arguments and order, all five scenarios (absent, 0, null, get rejection, put rejection). Use independent mocks using functions and arrays (no packages), assert from node:assert/strict. Return only runnable JavaScript, no production code.",
+      "maxOutputTokens": 8192
+    },
+    "response": {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"status\":\"truncated\",\"message\":\"Provider returned no usable completion content\",\"role\":\"test_writer\",\"modelRequested\":\"models\\\\Ternary-Bonsai-2.5-27B-PTQ1_0-mtp.gguf\",\"modelReported\":\"models\\\\Ternary-Bonsai-2.5-27B-PTQ1_0-mtp.gguf\",\"finishReason\":\"length\",\"files\":[],\"inputBytes\":1274,\"maxOutputTokens\":8192,\"elapsedMs\":72812,\"usage\":{\"prompt_tokens\":291,\"completion_tokens\":8192,\"total_tokens\":8483},\"output\":\"\",\"diagnostics\":{\"contentPresent\":false,\"contentChars\":0,\"reasoningPresent\":true,\"reasoningChars\":33895,\"reasoningTokens\":null},\"verification\":\"Untrusted candidate; not executed or independently verified.\"}"
+        }
+      ],
+      "isError": true
+    },
+    "wallMs": 72911
+  },
+  {
+    "id": "I2",
+    "budget": 8192,
+    "request": {
+      "role": "implementer",
+      "task": "Return only executable JavaScript ES module code. Export function topoOrder(nodes, edges). nodes is an array of distinct ASCII string IDs, edges array [prerequisite,dependent] (valid known IDs; duplicate edges allowed). Return all nodes in deterministic topological order: at EACH step select lexicographically smallest currently available node (using normal JS string sort). Duplicate edges have same meaning as one. If any cycle incl self-loop return null, including cycles in disconnected components. Input must remain unchanged. No packages. No code fences.",
+      "maxOutputTokens": 8192
+    },
+    "response": {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"status\":\"truncated\",\"message\":\"Provider returned no usable completion content\",\"role\":\"implementer\",\"modelRequested\":\"models\\\\Ternary-Bonsai-2.5-27B-PTQ1_0-mtp.gguf\",\"modelReported\":\"models\\\\Ternary-Bonsai-2.5-27B-PTQ1_0-mtp.gguf\",\"finishReason\":\"length\",\"files\":[],\"inputBytes\":1159,\"maxOutputTokens\":8192,\"elapsedMs\":81914,\"usage\":{\"prompt_tokens\":255,\"completion_tokens\":8192,\"total_tokens\":8447},\"output\":\"\",\"diagnostics\":{\"contentPresent\":false,\"contentChars\":0,\"reasoningPresent\":true,\"reasoningChars\":31168,\"reasoningTokens\":null},\"verification\":\"Untrusted candidate; not executed or independently verified.\"}"
+        }
+      ],
+      "isError": true
+    },
+    "wallMs": 82013
+  },
+  {
+    "id": "A1",
+    "budget": 3072,
+    "request": {
+      "role": "explorer",
+      "files": [
+        "apps/desktop/src/graphProjection.ts"
+      ],
+      "task": "Ответь только по данному файлу, кратко, с именами функций. Нумерованные ответы 1–8: 1) Какие отношения включаются в workspaceProjection current? 2) Что именно включается в mode history? 3) Как формируются узлы history? 4) Какие ребра отбрасываются в current, кроме флага active/current? 5) Что возвращает artifactNeighborhood если root отсутствует? 6) Как отличается фильтрация соседей с аргументом version и без него? 7) Какие файлы входят в узлы checkpointProjection? 8) Как устанавливается inactive для ребер checkpointProjection? Не выводи свойства, которых нет в коде.",
+      "maxOutputTokens": 3072
+    },
+    "response": {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"status\":\"truncated\",\"message\":\"Provider returned no usable completion content\",\"role\":\"explorer\",\"modelRequested\":\"models\\\\Ternary-Bonsai-2.5-27B-PTQ1_0-mtp.gguf\",\"modelReported\":\"models\\\\Ternary-Bonsai-2.5-27B-PTQ1_0-mtp.gguf\",\"finishReason\":\"length\",\"files\":[\"apps/desktop/src/graphProjection.ts\"],\"inputBytes\":4621,\"maxOutputTokens\":3072,\"elapsedMs\":28684,\"usage\":{\"prompt_tokens\":1057,\"completion_tokens\":3072,\"total_tokens\":4129},\"output\":\"\",\"diagnostics\":{\"contentPresent\":false,\"contentChars\":0,\"reasoningPresent\":true,\"reasoningChars\":13148,\"reasoningTokens\":null},\"verification\":\"Untrusted candidate; not executed or independently verified.\"}"
+        }
+      ],
+      "isError": true
+    },
+    "wallMs": 28805
+  },
+  {
+    "id": "A1",
+    "budget": 8192,
+    "request": {
+      "role": "explorer",
+      "files": [
+        "apps/desktop/src/graphProjection.ts"
+      ],
+      "task": "Ответь только по данному файлу, кратко, с именами функций. Нумерованные ответы 1–8: 1) Какие отношения включаются в workspaceProjection current? 2) Что именно включается в mode history? 3) Как формируются узлы history? 4) Какие ребра отбрасываются в current, кроме флага active/current? 5) Что возвращает artifactNeighborhood если root отсутствует? 6) Как отличается фильтрация соседей с аргументом version и без него? 7) Какие файлы входят в узлы checkpointProjection? 8) Как устанавливается inactive для ребер checkpointProjection? Не выводи свойства, которых нет в коде.",
+      "maxOutputTokens": 8192
+    },
+    "response": {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"status\":\"ok\",\"role\":\"explorer\",\"modelRequested\":\"models\\\\Ternary-Bonsai-2.5-27B-PTQ1_0-mtp.gguf\",\"modelReported\":\"models\\\\Ternary-Bonsai-2.5-27B-PTQ1_0-mtp.gguf\",\"finishReason\":\"stop\",\"files\":[\"apps/desktop/src/graphProjection.ts\"],\"inputBytes\":4621,\"maxOutputTokens\":8192,\"elapsedMs\":44753,\"usage\":{\"prompt_tokens\":1057,\"completion_tokens\":5107,\"total_tokens\":6164},\"output\":\"По `apps/desktop/src/graphProjection.ts`:\\n\\n1. `workspaceProjection`: в `current` включаются отношения, где `(edge.current && edge.active) === true` — строка 19.  \\n2. `workspaceProjection`: в `history` включаются отношения, где `(edge.current && edge.active) === false` — строка 19.  \\n3. `workspaceProjection`: узлы `history` формируются в `Map` по `source_revision_id`, `source_artifact_id`, `source_path` и `target_revision_id`, `target_artifact_id`, `target_path` для каждого включённого relationship — строки 24–32.  \\n4. `workspaceProjection`: в `current` `displayableEdges` отбрасывает ребра, где `source_revision_id` или `target_revision_id` отсутствуют в `revision_id` узлов `graph.nodes` — строки 13–15, 22.  \\n5. `artifactNeighborhood`: если `root` отсутствует, возвращает `{ nodes: [], edges: [] }` — строка 39.  \\n6. `artifactNeighborhood`: без `version` дополнительно отбрасываются ребра, где `!edge.active || !edge.current`; с `version` эта проверка не применяется — строка 43.  \\n7. `checkpointProjection`: в узлы входят записи `checkpoint.files`, где `state === 'present' && revision_id` — строки 57–59.  \\n8. `checkpointProjection`: `inactive` устанавливается в `false` для всех `checkpoint.relationships` перед `displayableEdges` — строка 60.\",\"diagnostics\":{\"contentPresent\":true,\"contentChars\":1254,\"reasoningPresent\":true,\"reasoningChars\":20267,\"reasoningTokens\":null},\"verification\":\"Untrusted candidate; not executed or independently verified.\"}"
+        }
+      ],
+      "isError": false
+    },
+    "wallMs": 44853
+  },
+  {
+    "id": "A2",
+    "budget": 8192,
+    "request": {
+      "role": "explorer",
+      "files": [
+        "apps/desktop/src/graphRelationshipRequest.ts",
+        "apps/desktop/src/groupCapture.ts",
+        "apps/desktop/src/captureRelationships.ts"
+      ],
+      "task": "Ответь 1–8 строго по переданным файлам, с именами функций как доказательством и без предположений о backend. 1) graphRelationshipRequest: два saved version с разными revision_id, каких scope, files, artifact_ids ожидать? 2) Два working разных artifact_id/path без title: что происходит? 3) Working managed_by_git=true и state modified: какой результат и почему? 4) Если working endpoint.guard='old', file.guard='new', readWorkingFile возвращает 'new', что происходит? 5) Что происходит с inheritance если type.id='influenced_by' и явно задано persistent? 6) В groupCaptureRequest выбран changed и unchanged: допустимо ли, какие участники в files? 7) captureRelationshipEdits: два saved endpoint допустимы? 8) Можно ли по этим файлам утверждать, что фактическая запись в базе атомарна? Дай конкретные краткие ответы.",
+      "maxOutputTokens": 8192
+    },
+    "response": {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"status\":\"truncated\",\"message\":\"Provider returned no usable completion content\",\"role\":\"explorer\",\"modelRequested\":\"models\\\\Ternary-Bonsai-2.5-27B-PTQ1_0-mtp.gguf\",\"modelReported\":\"models\\\\Ternary-Bonsai-2.5-27B-PTQ1_0-mtp.gguf\",\"finishReason\":\"length\",\"files\":[\"apps/desktop/src/graphRelationshipRequest.ts\",\"apps/desktop/src/groupCapture.ts\",\"apps/desktop/src/captureRelationships.ts\"],\"inputBytes\":12676,\"maxOutputTokens\":8192,\"elapsedMs\":72686,\"usage\":{\"prompt_tokens\":2920,\"completion_tokens\":8192,\"total_tokens\":11112},\"output\":\"\",\"diagnostics\":{\"contentPresent\":false,\"contentChars\":0,\"reasoningPresent\":true,\"reasoningChars\":32895,\"reasoningTokens\":null},\"verification\":\"Untrusted candidate; not executed or independently verified.\"}"
+        }
+      ],
+      "isError": true
+    },
+    "wallMs": 72790
+  }
+]

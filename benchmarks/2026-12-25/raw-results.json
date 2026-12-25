@@ -1,0 +1,225 @@
+[
+  {
+    "request": {
+      "id": "T1",
+      "role": "test_writer",
+      "task": "Write JavaScript node:test tests for export parsePort(s) from './subject.mjs'. Use node:assert/strict. Exact cases: '1'->1, '65535'->65535, '0'->null, '65536'->null, ' 80'->null, '80x'->null, '080'->null, ''->null, 80->null. No additional behavior. Each case must have its own test or distinct parameterized assertion. Return ONLY JavaScript, no Markdown, no production implementation.",
+      "maxOutputTokens": 3072
+    },
+    "response": {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"status\":\"ok\",\"role\":\"test_writer\",\"modelRequested\":\"models\\\\Ternary-Bonsai-2.5-27B-PTQ1_0-mtp.gguf\",\"modelReported\":\"models\\\\Ternary-Bonsai-2.5-27B-PTQ1_0-mtp.gguf\",\"finishReason\":\"stop\",\"files\":[],\"inputBytes\":1022,\"elapsedMs\":7114,\"usage\":{\"prompt_tokens\":281,\"completion_tokens\":826,\"total_tokens\":1107},\"output\":\"import test from 'node:test';\\nimport assert from 'node:assert/strict';\\nimport { parsePort } from './subject.mjs';\\n\\ntest('parsePort(\\\"1\\\") returns 1', () => {\\n  assert.strictEqual(parsePort('1'), 1);\\n});\\n\\ntest('parsePort(\\\"65535\\\") returns 65535', () => {\\n  assert.strictEqual(parsePort('65535'), 65535);\\n});\\n\\ntest('parsePort(\\\"0\\\") returns null', () => {\\n  assert.strictEqual(parsePort('0'), null);\\n});\\n\\ntest('parsePort(\\\"65536\\\") returns null', () => {\\n  assert.strictEqual(parsePort('65536'), null);\\n});\\n\\ntest('parsePort(\\\" 80\\\") returns null', () => {\\n  assert.strictEqual(parsePort(' 80'), null);\\n});\\n\\ntest('parsePort(\\\"80x\\\") returns null', () => {\\n  assert.strictEqual(parsePort('80x'), null);\\n});\\n\\ntest('parsePort(\\\"080\\\") returns null', () => {\\n  assert.strictEqual(parsePort('080'), null);\\n});\\n\\ntest('parsePort(\\\"\\\") returns null', () => {\\n  assert.strictEqual(parsePort(''), null);\\n});\\n\\ntest('parsePort(80) returns null', () => {\\n  assert.strictEqual(parsePort(80), null);\\n});\",\"verification\":\"Untrusted candidate; not executed or independently verified.\"}"
+        }
+      ],
+      "isError": false
+    }
+  },
+  {
+    "request": {
+      "id": "T2",
+      "role": "test_writer",
+      "task": "Write executable JavaScript node:test tests for async export saveOnce(key,value,store) from './subject.mjs'. Store has async get(key) and put(key,value). Contract: if get returns undefined, await put exactly once, return true; if get returns any other value (including null or 0), return false without put; if get rejects, propagate error and never put; if put rejects, propagate error. Verify exact arguments and order, all five scenarios (absent, 0, null, get rejection, put rejection). Use independent mocks using functions and arrays (no packages), assert from node:assert/strict. Return only runnable JavaScript, no production code.",
+      "maxOutputTokens": 4096
+    },
+    "response": {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"status\":\"error\",\"message\":\"Invalid or empty completion response\"}"
+        }
+      ],
+      "isError": true
+    }
+  },
+  {
+    "request": {
+      "id": "I1",
+      "role": "implementer",
+      "task": "Return only executable JavaScript ES module code, no markdown. Export function mergeIntervals(intervals). Input is a valid array of closed integer intervals [start,end] with start<=end. Sort by start ascending, merge overlaps including equal endpoints, but not adjacent separated integer intervals (e.g. [1,2],[3,4] stay separate). Return new nested arrays without changing input and do not return input arrays by reference. Empty input -> []. No external dependencies or validation needed.",
+      "maxOutputTokens": 3072
+    },
+    "response": {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"status\":\"ok\",\"role\":\"implementer\",\"modelRequested\":\"models\\\\Ternary-Bonsai-2.5-27B-PTQ1_0-mtp.gguf\",\"modelReported\":\"models\\\\Ternary-Bonsai-2.5-27B-PTQ1_0-mtp.gguf\",\"finishReason\":\"stop\",\"files\":[],\"inputBytes\":1088,\"elapsedMs\":12234,\"usage\":{\"prompt_tokens\":247,\"completion_tokens\":1331,\"total_tokens\":1578},\"output\":\"export function mergeIntervals(intervals) {\\n  if (!intervals || intervals.length === 0) {\\n    return [];\\n  }\\n\\n  const sorted = intervals\\n    .map(([start, end]) => [start, end])\\n    .sort((a, b) => {\\n      if (a[0] !== b[0]) {\\n        return a[0] < b[0] ? -1 : 1;\\n      }\\n      if (a[1] !== b[1]) {\\n        return a[1] < b[1] ? -1 : 1;\\n      }\\n      return 0;\\n    });\\n\\n  const merged = [];\\n\\n  for (const [start, end] of sorted) {\\n    const last = merged[merged.length - 1];\\n\\n    if (last && start <= last[1]) {\\n      if (end > last[1]) {\\n        last[1] = end;\\n      }\\n    } else {\\n      merged.push([start, end]);\\n    }\\n  }\\n\\n  return merged;\\n}\",\"verification\":\"Untrusted candidate; not executed or independently verified.\"}"
+        }
+      ],
+      "isError": false
+    }
+  },
+  {
+    "request": {
+      "id": "I2",
+      "role": "implementer",
+      "task": "Return only executable JavaScript ES module code. Export function topoOrder(nodes, edges). nodes is an array of distinct ASCII string IDs, edges array [prerequisite,dependent] (valid known IDs; duplicate edges allowed). Return all nodes in deterministic topological order: at EACH step select lexicographically smallest currently available node (using normal JS string sort). Duplicate edges have same meaning as one. If any cycle incl self-loop return null, including cycles in disconnected components. Input must remain unchanged. No packages. No code fences.",
+      "maxOutputTokens": 4096
+    },
+    "response": {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"status\":\"error\",\"message\":\"Invalid or empty completion response\"}"
+        }
+      ],
+      "isError": true
+    }
+  },
+  {
+    "request": {
+      "id": "A1",
+      "role": "explorer",
+      "files": [
+        "apps/desktop/src/graphProjection.ts"
+      ],
+      "task": "Ответь только по данному файлу, кратко, с именами функций. Нумерованные ответы 1–8: 1) Какие отношения включаются в workspaceProjection current? 2) Что именно включается в mode history? 3) Как формируются узлы history? 4) Какие ребра отбрасываются в current, кроме флага active/current? 5) Что возвращает artifactNeighborhood если root отсутствует? 6) Как отличается фильтрация соседей с аргументом version и без него? 7) Какие файлы входят в узлы checkpointProjection? 8) Как устанавливается inactive для ребер checkpointProjection? Не выводи свойства, которых нет в коде.",
+      "maxOutputTokens": 3072
+    },
+    "response": {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"status\":\"error\",\"message\":\"ENOENT: no such file or directory, lstat 'D:\\\\workspace\\\\local-agent-toolkit\\\\apps'\"}"
+        }
+      ],
+      "isError": true
+    }
+  },
+  {
+    "request": {
+      "id": "A2",
+      "role": "explorer",
+      "files": [
+        "apps/desktop/src/graphRelationshipRequest.ts",
+        "apps/desktop/src/groupCapture.ts",
+        "apps/desktop/src/captureRelationships.ts"
+      ],
+      "task": "Ответь 1–8 строго по переданным файлам, с именами функций как доказательством и без предположений о backend. 1) graphRelationshipRequest: два saved version с разными revision_id, каких scope, files, artifact_ids ожидать? 2) Два working разных artifact_id/path без title: что происходит? 3) Working managed_by_git=true и state modified: какой результат и почему? 4) Если working endpoint.guard='old', file.guard='new', readWorkingFile возвращает 'new', что происходит? 5) Что происходит с inheritance если type.id='influenced_by' и явно задано persistent? 6) В groupCaptureRequest выбран changed и unchanged: допустимо ли, какие участники в files? 7) captureRelationshipEdits: два saved endpoint допустимы? 8) Можно ли по этим файлам утверждать, что фактическая запись в базе атомарна? Дай конкретные краткие ответы.",
+      "maxOutputTokens": 4096
+    },
+    "response": {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"status\":\"error\",\"message\":\"ENOENT: no such file or directory, lstat 'D:\\\\workspace\\\\local-agent-toolkit\\\\apps'\"}"
+        }
+      ],
+      "isError": true
+    }
+  },
+  {
+    "request": {
+      "id": "T2a",
+      "role": "test_writer",
+      "task": "Write runnable JavaScript ONLY, using node:test and node:assert/strict, import saveOnce from './subject.mjs' as named export. Test three cases: get returns undefined -> returns true, calls [['get','k'],['put','k',123]]; get returns 0 -> returns false, calls [['get','k']]; get returns null -> returns false, calls [['get','k']]. Use async get/put methods that append these exact call arrays. Use a single loop with parameter table for these three cases. No other scenarios, no markdown.",
+      "maxOutputTokens": 3072
+    },
+    "response": {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"status\":\"error\",\"message\":\"Invalid or empty completion response\"}"
+        }
+      ],
+      "isError": true
+    }
+  },
+  {
+    "request": {
+      "id": "T2b",
+      "role": "test_writer",
+      "task": "Write runnable JavaScript ONLY, using node:test and node:assert/strict, import named saveOnce from './subject.mjs'. Two async tests: (1) get('k') throws Error('read failure'); assert rejection with /read failure/, calls exactly [['get','k']] and no put; (2) get('k') returns undefined, put('k',123) throws Error('write failure'); assert rejection with /write failure/, calls exactly [['get','k'],['put','k',123]]. Construct inline async mock methods with call arrays. No markdown.",
+      "maxOutputTokens": 3072
+    },
+    "response": {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"status\":\"error\",\"message\":\"Invalid or empty completion response\"}"
+        }
+      ],
+      "isError": true
+    }
+  },
+  {
+    "request": {
+      "id": "I2b",
+      "role": "implementer",
+      "task": "Implement JS export function topoOrder(nodes,edges). Use Kahn algorithm as specified: Set of outgoing neighbors for each node; deduplicate edges before incrementing indegree; initial queue all indegree 0; each loop sort queue with JS .sort(), shift smallest, decrement its neighbors and enqueue when zero. If result length differs from nodes.length return null (cycle), otherwise return result. Edges [prerequisite,dependent], valid node IDs, no input mutation. Return only simple JavaScript code, no markdown or explanation.",
+      "maxOutputTokens": 3072
+    },
+    "response": {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"status\":\"ok\",\"role\":\"implementer\",\"modelRequested\":\"models\\\\Ternary-Bonsai-2.5-27B-PTQ1_0-mtp.gguf\",\"modelReported\":\"models\\\\Ternary-Bonsai-2.5-27B-PTQ1_0-mtp.gguf\",\"finishReason\":\"stop\",\"files\":[],\"inputBytes\":1123,\"elapsedMs\":22548,\"usage\":{\"prompt_tokens\":254,\"completion_tokens\":2342,\"total_tokens\":2596},\"output\":\"function topoOrder(nodes, edges) {\\n  const adjacency = new Map();\\n  const indegree = new Map();\\n\\n  for (const node of nodes) {\\n    adjacency.set(node, new Set());\\n    indegree.set(node, 0);\\n  }\\n\\n  for (const [prerequisite, dependent] of edges) {\\n    const neighbors = adjacency.get(prerequisite);\\n    if (!neighbors || neighbors.has(dependent)) continue;\\n\\n    neighbors.add(dependent);\\n    indegree.set(dependent, indegree.get(dependent) + 1);\\n  }\\n\\n  const queue = [];\\n  for (const node of nodes) {\\n    if (indegree.get(node) === 0) {\\n      queue.push(node);\\n    }\\n  }\\n\\n  const result = [];\\n\\n  while (queue.length > 0) {\\n    queue.sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));\\n    const node = queue.shift();\\n    result.push(node);\\n\\n    for (const neighbor of adjacency.get(node)) {\\n      const nextIndegree = indegree.get(neighbor) - 1;\\n      indegree.set(neighbor, nextIndegree);\\n\\n      if (nextIndegree === 0) {\\n        queue.push(neighbor);\\n      }\\n    }\\n  }\\n\\n  return result.length === nodes.length ? result : null;\\n}\",\"verification\":\"Untrusted candidate; not executed or independently verified.\"}"
+        }
+      ],
+      "isError": false
+    }
+  },
+  {
+    "request": {
+      "id": "A1b",
+      "role": "explorer",
+      "files": [
+        "smoke.mjs"
+      ],
+      "task": "Ответь только по исходнику smoke.mjs, нумерованно 1–6, очень кратко. 1. Как проверяет доступность модели? 2. Что делает если ID отсутствует в списке? 3. Какую роль, задание и лимит передает run? 4. Условие passed=true? 5. Какие выходные метрики печатает? 6. Как обозначает ошибку для вызывающего процесса? Не додумывай; укажи имена методов/переменных.",
+      "maxOutputTokens": 2048
+    },
+    "response": {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"status\":\"ok\",\"role\":\"explorer\",\"modelRequested\":\"models\\\\Ternary-Bonsai-2.5-27B-PTQ1_0-mtp.gguf\",\"modelReported\":\"models\\\\Ternary-Bonsai-2.5-27B-PTQ1_0-mtp.gguf\",\"finishReason\":\"stop\",\"files\":[\"smoke.mjs\"],\"inputBytes\":2291,\"elapsedMs\":14946,\"usage\":{\"prompt_tokens\":531,\"completion_tokens\":1706,\"total_tokens\":2237},\"output\":\"1. `agent.listModels()` и `models.includes(config.model)` — smoke.mjs:6,8.  \\n2. `throw new Error('Configured model ID is absent from /models. Set LOCAL_AGENT_MODEL to an exact listed ID.')` — smoke.mjs:8.  \\n3. `agent.run({role:'explorer', task:'Connectivity check only. Return exactly LOCAL_AGENT_OK, no explanation.', maxOutputTokens:128})` — smoke.mjs:9.  \\n4. `result.status==='ok' && result.output.trim()==='LOCAL_AGENT_OK'` — smoke.mjs:10.  \\n5. `passed, status, modelRequested, modelReported, usage, elapsedMs, output` — smoke.mjs:11-12; также `availableModels, configuredModel` — smoke.mjs:7.  \\n6. `process.exitCode=1` и `console.error('Smoke test:', ...)` — smoke.mjs:13,15-16.\",\"verification\":\"Untrusted candidate; not executed or independently verified.\"}"
+        }
+      ],
+      "isError": false
+    }
+  },
+  {
+    "request": {
+      "id": "A2b",
+      "role": "explorer",
+      "files": [
+        "agent.mjs",
+        "server.mjs"
+      ],
+      "task": "Ответь по двум файлам строго кратко, 1–8: 1) Где выбирается корень файлов при отсутствии LOCAL_AGENT_ROOT? 2) Можно ли через run_local_task менять root или URL? 3) Какой максимум файлов и что происходит с символическими ссылками? 4) Какие HTTP путь и метод используются для генерации? 5) Что делает при finish_reason='length' (status и isError MCP)? 6) Как ведет себя, если ответ не содержит непустого message.content? 7) Есть ли автоматический fallback на OpenAI? 8) Может ли локальная модель исполнять команды или писать файлы, что именно возвращается основному агенту? Укажи функцию для каждого ответа, не заявляй о том, что не подтверждено кодом.",
+      "maxOutputTokens": 4096
+    },
+    "response": {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"status\":\"error\",\"message\":\"Invalid or empty completion response\"}"
+        }
+      ],
+      "isError": true
+    }
+  },
+  {
+    "request": {
+      "id": "A2c",
+      "role": "explorer",
+      "files": [
+        "agent.mjs",
+        "server.mjs"
+      ],
+      "task": "Ответь двумя короткими строками по исходникам, без дополнительного анализа: 1) Если finish_reason=length и непустой content, какой status у LocalAgent.run? 2) При этом status, какой isError возвращает MCP tools/call? Укажи имена функций.",
+      "maxOutputTokens": 3072
+    },
+    "response": {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"status\":\"error\",\"message\":\"Invalid or empty completion response\"}"
+        }
+      ],
+      "isError": true
+    }
+  }
+]

@@ -1,0 +1,20 @@
+# Append this block to the existing user Codex config.toml (do not replace it).
+# Node and this workspace must be reachable from the local Codex client.
+[mcp_servers.local_agent]
+command = 'C:\Program Files\nodejs\node.exe'
+args = ['D:\workspace\local-agent-toolkit\server.mjs', '--root', 'D:\Stratum']
+cwd = 'D:\workspace\local-agent-toolkit'
+env_vars = ['LOCAL_AGENT_API_KEY']
+startup_timeout_sec = 10
+tool_timeout_sec = 330
+required = false
+
+[mcp_servers.local_agent.env]
+LOCAL_AGENT_ROOT = 'D:\Stratum'
+LOCAL_AGENT_URL = 'http://192.168.0.110:8080/v1'
+LOCAL_AGENT_MODEL = 'models\Ternary-Bonsai-2.5-27B-PTQ1_0-mtp.gguf'
+LOCAL_AGENT_CONTEXT_WINDOW = '262000'
+LOCAL_AGENT_MAX_INPUT_BYTES = '131072'
+LOCAL_AGENT_DEFAULT_OUTPUT_TOKENS = '8192'
+LOCAL_AGENT_MAX_OUTPUT_TOKENS = '16384'
+LOCAL_AGENT_TIMEOUT_MS = '300000'

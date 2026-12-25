@@ -1,0 +1,148 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdtemp, mkdir, writeFile, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { loadConfig, LocalAgent } from './agent.mjs';
+
+async function fixture(t, overrides = {}) {
+  const root = await mkdtemp(path.join(tmpdir(), 'local-agent-'));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  await mkdir(path.join(root, 'src'));
+  await writeFile(path.join(root, 'src', 'demo.ts'), 'export const double = (n: number) => n * 2;');
+  await writeFile(path.join(root, '.env'), 'SECRET=hidden');
+  const config = loadConfig({
+    LOCAL_AGENT_ROOT: root, LOCAL_AGENT_API_KEY: 'test-key',
+    ...overrides
+  });
+  const calls = [];
+  const fetcher = async (url, opts) => {
+    calls.push({ url: String(url), opts });
+    if (String(url).endsWith('/models')) return Response.json({data:[{id:'alternative'}]});
+    return Response.json({model:'alternative', choices:[{message:{content:'test result'},finish_reason:'stop'}],
+      usage:{prompt_tokens:100,completion_tokens:10,total_tokens:110}});
+  };
+  return {agent: new LocalAgent(config, fetcher), calls, config};
+}
+
+test('defaults use the requested provider and declared context', () => {
+  const c = loadConfig({LOCAL_AGENT_API_KEY:'fake'});
+  assert.equal(c.baseUrl, 'http://192.168.0.110:8080/v1');
+  assert.equal(c.model, 'models\\Ternary-Bonsai-2.5-27B-PTQ1_0-mtp.gguf');
+  assert.equal(c.contextWindow, 262144);
+});
+test('delegates task and reads only explicitly selected paths, with bounded output', async t => {
+  const {agent,calls} = await fixture(t);
+  const result = await agent.run({role:'test_writer',task:'Write two tests for double with supplied expected values',files:['src/demo.ts'],model:'alternative',maxOutputTokens:256});
+  assert.equal(result.status,'ok'); assert.equal(result.output,'test result');
+  assert.equal(result.modelRequested,'alternative'); assert.equal(result.modelReported,'alternative');
+  assert.equal(result.usage.total_tokens,110);
+  assert.equal(calls.length,1); assert.match(calls[0].url,/\/chat\/completions$/);
+  assert.equal(calls[0].opts.headers.Authorization,'Bearer test-key');
+  const body = JSON.parse(calls[0].opts.body);
+  assert.equal(body.model,'alternative'); assert.equal(body.max_tokens,256);
+  assert.match(body.messages[1].content,/export const double/);
+  assert.doesNotMatch(body.messages[1].content,/SECRET=hidden/);
+  assert.doesNotMatch(JSON.stringify(result),/test-key/);
+  assert.deepEqual(result.files,['src/demo.ts']);
+});
+test('rejects absolute paths, traversal, restricted files and unknown roles before network', async t => {
+  const {agent,calls,config} = await fixture(t);
+  for (const file of ['../outside.ts','.env',path.join(config.root,'src','demo.ts'),'src/../.env','src/demo.ts:stream']) {
+    await assert.rejects(agent.run({role:'explorer',task:'Inspect',files:[file]}));
+  }
+  await assert.rejects(agent.run({role:'unknown',task:'Inspect'}));
+  await assert.rejects(agent.run({role:'explorer',task:'Inspect',maxOutputTokens:999999}));
+  assert.equal(calls.length,0);
+});
+test('fails closed on input size limits', async t => {
+  const {agent,calls} = await fixture(t,{LOCAL_AGENT_MAX_INPUT_BYTES:'1024'});
+  await assert.rejects(agent.run({role:'explorer',task:'x'.repeat(1500)}),/budget|limit/i);
+  assert.equal(calls.length,0);
+});
+test('lists models dynamically', async t => {
+  const {agent,calls} = await fixture(t);
+  assert.deepEqual(await agent.listModels(),['alternative']);
+  assert.match(calls[0].url,/\/models$/);
+});
+test('rejects missing credential, invalid endpoint and unsupported arguments', async t => {
+  const {agent,calls} = await fixture(t);
+  assert.throws(()=>loadConfig({LOCAL_AGENT_URL:'file:///etc/passwd'}));
+  assert.throws(()=>loadConfig({LOCAL_AGENT_URL:'http://user:pass@localhost/v1'}));
+  await assert.rejects(new LocalAgent(loadConfig({}), async()=>assert.fail('network')).listModels(),/API_KEY/);
+  await assert.rejects(agent.run({role:'explorer',task:'Inspect',endpoint:'http://example.org'}),/argument/i);
+  assert.equal(calls.length,0);
+});
+test('does not silently treat HTTP or malformed output as success; handles truncation', async t => {
+  const {config} = await fixture(t);
+  await assert.rejects(new LocalAgent(config,async()=>new Response('private error', {status:503})).run({role:'explorer',task:'Inspect'}),/503/);
+  assert.equal((await new LocalAgent(config,async()=>Response.json({choices:[]})).run({role:'explorer',task:'Inspect'})).status,'error');
+  const truncated = new LocalAgent(config,async()=>Response.json({choices:[{message:{content:'partial'},finish_reason:'length'}]}));
+  assert.equal((await truncated.run({role:'explorer',task:'Inspect'})).status,'truncated');
+});
+test('timeout is explicit and has no automatic fallback', async t => {
+  const {config} = await fixture(t,{LOCAL_AGENT_TIMEOUT_MS:'20'});
+  let count=0;
+  const agent = new LocalAgent(config,async (_url,opts)=>{
+    count++;
+    return new Promise((_,reject)=>opts.signal.addEventListener('abort',()=>reject(opts.signal.reason),{once:true}));
+  });
+  // Keep the process alive while AbortSignal.timeout uses an unref'd timer.
+  const keepAlive = setInterval(()=>{},100);
+  try { await assert.rejects(agent.run({role:'explorer',task:'Inspect'}),/timeout/i); }
+  finally {clearInterval(keepAlive);}
+  assert.equal(count,1);
+});
+
+test('explicit launch root takes precedence and reports effective safe settings', async t=>{
+  const {config}=await fixture(t);
+  const c=loadConfig({LOCAL_AGENT_ROOT:'other-root',LOCAL_AGENT_API_KEY:'do-not-return',LOCAL_AGENT_MAX_OUTPUT_TOKENS:'16384',LOCAL_AGENT_DEFAULT_OUTPUT_TOKENS:'8192'},['--root',config.root]);
+  assert.equal(c.root,config.root);
+  assert.equal(c.rootSource,'argument');
+  const status=await new LocalAgent(c).status();
+  assert.equal(status.root,config.root);
+  assert.equal(status.rootIsDirectory,true);
+  assert.equal(status.defaultOutputTokens,8192);
+  assert.equal(status.maxOutputTokens,16384);
+  assert.equal(status.apiKeyConfigured,true);
+  assert.doesNotMatch(JSON.stringify(status),/do-not-return/);
+  assert.throws(()=>loadConfig({},['--root','relative']),/absolute/i);
+  assert.throws(()=>loadConfig({},['--root',config.root,'--root',config.root]),/argument/i);
+});
+
+test('default generation budget and explicit larger cap are independent', async t=>{
+  const {agent,calls}=await fixture(t);
+  await agent.run({role:'explorer',task:'Small task'});
+  assert.equal(JSON.parse(calls[0].opts.body).max_tokens,8192);
+  await agent.run({role:'explorer',task:'Larger task',maxOutputTokens:16384});
+  assert.equal(JSON.parse(calls[1].opts.body).max_tokens,16384);
+  assert.throws(()=>loadConfig({LOCAL_AGENT_MAX_OUTPUT_TOKENS:'1024',LOCAL_AGENT_DEFAULT_OUTPUT_TOKENS:'2048'}));
+  assert.equal(loadConfig({LOCAL_AGENT_MAX_OUTPUT_TOKENS:'1024'}).defaultOutputTokens,1024);
+});
+
+test('reasoning-only truncated completion preserves metrics without returning reasoning text', async t=>{
+  const {config}=await fixture(t);
+  const agent=new LocalAgent(config,async()=>Response.json({
+    model:'another',choices:[{message:{content:null,reasoning_content:'private reasoning'},finish_reason:'length'}],
+    usage:{prompt_tokens:150,completion_tokens:4096,total_tokens:4246,completion_tokens_details:{reasoning_tokens:4096}}
+  }));
+  const r=await agent.run({role:'test_writer',task:'Tests',maxOutputTokens:4096});
+  assert.equal(r.status,'truncated');
+  assert.equal(r.output,'');
+  assert.equal(r.finishReason,'length');
+  assert.equal(r.maxOutputTokens,4096);
+  assert.equal(r.usage.completion_tokens,4096);
+  assert.equal(r.diagnostics.reasoningTokens,4096);
+  assert.equal(r.diagnostics.reasoningPresent,true);
+  assert.equal(r.diagnostics.contentPresent,false);
+  assert.doesNotMatch(JSON.stringify(r),/private reasoning/);
+});
+
+test('empty stopped and malformed completion return explicit non-success with available metrics', async t=>{
+  const {config}=await fixture(t);
+  for(const sample of [{choices:[{message:{content:''},finish_reason:'stop'}]}, {choices:[]}]){
+    const r=await new LocalAgent(config,async()=>Response.json({...sample,usage:{completion_tokens:12}})).run({role:'explorer',task:'Inspect'});
+    assert.equal(r.status,'error'); assert.equal(r.output,''); assert.equal(r.usage.completion_tokens,12);
+    assert.ok(r.message);
+  }
+});
