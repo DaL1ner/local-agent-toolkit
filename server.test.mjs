@@ -135,3 +135,16 @@ test('MCP advertises and forwards optional thinking budget including zero', asyn
   assert.equal(r.result.isError,false);
   assert.deepEqual(forwarded,args);
 });
+
+test('MCP advertises and forwards profile and evidence mode',async()=>{
+  let forwarded;
+  const dispatch=createDispatcher({run:async args=>{forwarded=args;return {status:'ok'};}});
+  await dispatch(request(1,'initialize',{protocolVersion:'2025-11-25'}));
+  await dispatch({jsonrpc:'2.0',method:'notifications/initialized'});
+  const schema=(await dispatch(request(2,'tools/list'))).result.tools.find(t=>t.name==='run_local_task').inputSchema;
+  assert.deepEqual(schema.properties.profile.enum,['fast','standard','deep']);
+  assert.deepEqual(schema.properties.evidenceMode.enum,['verified']);
+  const args={role:'explorer',task:'Inspect',files:['src/demo.ts'],profile:'standard',evidenceMode:'verified'};
+  await dispatch(request(3,'tools/call',{name:'run_local_task',arguments:args}));
+  assert.deepEqual(forwarded,args);
+});

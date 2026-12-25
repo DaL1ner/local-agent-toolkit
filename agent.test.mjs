@@ -173,3 +173,53 @@ test('rejects invalid reasoning budgets before any provider request and reserves
   await agent.run({role:'explorer',task:'Test',maxOutputTokens:4096,reasoningBudgetTokens:4032});
   assert.equal(calls.length,1);
 });
+
+test('named profiles use fixed reasoning budgets while omission retains legacy behavior', async t=>{
+  const {agent,calls}=await fixture(t);
+  for(const [profile,budget] of [['fast',0],['standard',1024],['deep',4096]]){
+    const r=await agent.run({role:'implementer',task:'Candidate',profile});
+    const body=JSON.parse(calls.at(-1).opts.body);
+    assert.equal(body.thinking_budget_tokens,budget);
+    assert.equal(body.max_tokens,8192);
+    assert.equal(r.profile,profile);
+  }
+  for(const args of [{profile:'unknown'},{profile:'standard',reasoningBudgetTokens:0},{profile:'deep',maxOutputTokens:4096}]){
+    await assert.rejects(agent.run({role:'implementer',task:'Candidate',...args}));
+  }
+  assert.equal(calls.length,3);
+});
+
+test('numbered evidence validates exact quotes and line ranges against sent snapshots',async t=>{
+  const {config}=await fixture(t);
+  await writeFile(path.join(config.root,'src','demo.ts'),'first\r\nsecond\r\n');
+  let body;
+  const result={claims:[{claim:'Second line',evidence:[{path:'src/demo.ts',startLine:2,endLine:2,quote:'second'}]}],unknowns:[]};
+  const agent=new LocalAgent(config,async(_url,opts)=>{
+    body=JSON.parse(opts.body);
+    return Response.json({choices:[{message:{content:JSON.stringify(result)},finish_reason:'stop'}]});
+  });
+  const args={role:'explorer',task:'Inspect',files:['src/demo.ts'],evidenceMode:'verified'};
+  const r=await agent.run(args);
+  assert.equal(r.status,'ok');
+  assert.equal(r.evidence.status,'valid');
+  assert.equal(r.evidence.checked,1);
+  assert.match(JSON.parse(body.messages[1].content).files[0].content,/1\tfirst\n2\tsecond/);
+  for(const bad of [{path:'../private.ts'},{startLine:3,endLine:3},{quote:'invented'},{startLine:2,endLine:1}]){
+    const old=result.claims[0].evidence[0];
+    result.claims[0].evidence[0]={...old,...bad};
+    const invalid=await agent.run(args);
+    assert.equal(invalid.status,'invalid_evidence');
+    assert.equal(invalid.evidence.status,'invalid');
+    result.claims[0].evidence[0]=old;
+  }
+  result.claims[0].evidence=[];
+  assert.equal((await agent.run(args)).status,'invalid_evidence');
+});
+
+test('verified evidence rejects wrong mode and does not widen file access',async t=>{
+  const {agent,calls}=await fixture(t);
+  for(const args of [{role:'explorer',evidenceMode:'verified'},{role:'implementer',evidenceMode:'verified',files:['src/demo.ts']},{role:'explorer',evidenceMode:'unknown'},{role:'explorer',evidenceMode:'verified',files:['.env']}]){
+    await assert.rejects(agent.run({task:'Inspect',...args}));
+  }
+  assert.equal(calls.length,0);
+});
