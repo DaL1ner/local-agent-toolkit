@@ -1,0 +1,1 @@
+export async function saveOnce(key,value,store){const current=await store.get(key);if(current!==undefined)return false;await store.put(key,value);return true;}

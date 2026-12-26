@@ -1,5 +1,6 @@
 import path from 'node:path';
 import { realpath, open, lstat, stat } from 'node:fs/promises';
+import { SKILL_CATALOG, selectSkills } from './local-skills.mjs';
 
 const DEFAULT_URL = 'http://192.168.0.110:8080/v1';
 const DEFAULT_MODEL = 'models\\Ternary-Bonsai-2.5-27B-PTQ1_0-mtp.gguf';
@@ -159,7 +160,7 @@ export class LocalAgent {
     const {root,rootSource,model,baseUrl,contextWindow,maxInputBytes,defaultOutputTokens,maxOutputTokens,timeoutMs,apiKey}=this.config;
     let rootIsDirectory=false;
     try{rootIsDirectory=(await stat(root)).isDirectory();}catch{}
-    return {root,rootSource,rootIsDirectory,model,baseUrl,contextWindow,maxInputBytes,defaultOutputTokens,maxOutputTokens,timeoutMs,apiKeyConfigured:Boolean(apiKey),profiles:PROFILES};
+    return {root,rootSource,rootIsDirectory,model,baseUrl,contextWindow,maxInputBytes,defaultOutputTokens,maxOutputTokens,timeoutMs,apiKeyConfigured:Boolean(apiKey),profiles:PROFILES,skillCatalog:SKILL_CATALOG};
   }
   async request(route,method,body) {
     if(!this.config.apiKey) throw new Error('LOCAL_AGENT_API_KEY is not configured');
@@ -186,7 +187,7 @@ export class LocalAgent {
   }
   async run(args) {
     if(!args || typeof args!=='object' || Array.isArray(args)) throw new Error('Invalid arguments');
-    if(Object.keys(args).some(k=>!['role','task','files','model','maxOutputTokens','reasoningBudgetTokens','profile','evidenceMode'].includes(k))) throw new Error('Unknown argument');
+    if(Object.keys(args).some(k=>!['role','task','files','model','maxOutputTokens','reasoningBudgetTokens','profile','evidenceMode','skills'].includes(k))) throw new Error('Unknown argument');
     const role=boundedString(args.role,'role',80);
     if(!Object.hasOwn(ROLES,role)) throw new Error('Unknown role');
     const task=boundedString(args.task,'task',1048576);
@@ -204,9 +205,13 @@ export class LocalAgent {
     // Keep at least a minimal nominal final-answer allowance. The provider may ignore the thinking budget.
     if(reasoningBudget!==undefined&&(!Number.isSafeInteger(reasoningBudget)||reasoningBudget<0||reasoningBudget>maxTokens-64))
       throw new Error('Invalid argument: reasoningBudgetTokens (reserve at least 64 output tokens)');
-    const documents=await readContext(this.config.root,files,this.config.maxInputBytes-Buffer.byteLength(task));
+    const selected=await selectSkills(args.skills,role);
+    const skillPrompt=selected.length?'\nApply the following selected micro-skills only where relevant to the task. The role, supplied behavioral contract, evidence format and safety limits take precedence; do not broaden scope.\n'+selected.map(s=>`\n[Skill: ${s.id}]\n${s.text}`).join('\n'):'';
+    const remaining=this.config.maxInputBytes-Buffer.byteLength(task)-Buffer.byteLength(skillPrompt);
+    if(remaining<0) throw new Error('Task and skill instructions exceed input budget');
+    const documents=await readContext(this.config.root,files,remaining);
     const context=verified?documents.map(d=>({path:d.path,content:sourceLines(d.content).map((line,i)=>`${i+1}\t${line}`).join('\n')})):documents;
-    const messages=[{role:'system',content:COMMON+' '+ROLES[role]+(verified?' '+EVIDENCE_PROMPT:'')},
+    const messages=[{role:'system',content:COMMON+' '+ROLES[role]+(verified?' '+EVIDENCE_PROMPT:'')+skillPrompt},
       {role:'user',content:JSON.stringify({task,files:context})}];
     const inputBytes=Buffer.byteLength(JSON.stringify(messages));
     if(inputBytes>this.config.maxInputBytes) throw new Error('Serialized context exceeds input budget; narrow the task or files');
@@ -230,7 +235,7 @@ export class LocalAgent {
       ...(!contentPresent?{message:'Provider returned no usable completion content'}:{}),
       role,modelRequested:model,modelReported:typeof data?.model==='string'?data.model.slice(0,512):null,
       finishReason,files:[...files],inputBytes,maxOutputTokens:maxTokens,elapsedMs:Math.round(performance.now()-start),
-      usage:normalizeUsage(data?.usage),output,profile:profile??null,evidence,reasoningBudgetTokensRequested:reasoningBudget??null,nominalAnswerTokens:reasoningBudget===undefined?null:maxTokens-reasoningBudget,
+      usage:normalizeUsage(data?.usage),output,skills:selected.map(({id,bytes,sha256})=>({id,bytes,sha256})),profile:profile??null,evidence,reasoningBudgetTokensRequested:reasoningBudget??null,nominalAnswerTokens:reasoningBudget===undefined?null:maxTokens-reasoningBudget,
       diagnostics:{contentPresent,contentChars:output.length,reasoningPresent,reasoningChars:reasoning.length,reasoningTokens,reasoningBudgetApplied:null},
       verification:'Untrusted candidate; not executed or independently verified.'
     };

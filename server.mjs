@@ -1,6 +1,7 @@
 import readline from 'node:readline';
 import { pathToFileURL } from 'node:url';
 import { LocalAgent, ROLES, PROFILES, loadConfig } from './agent.mjs';
+import { SKILL_CATALOG, MAX_SKILLS } from './local-skills.mjs';
 
 const VERSIONS=['2025-11-25','2025-06-18','2025-03-26','2024-11-05'];
 const TOOLS=[
@@ -25,7 +26,8 @@ const TOOLS=[
       maxOutputTokens:{type:'integer',minimum:64,description:'Optional total generation limit (thinking and final answer) within configured cap.'},
       reasoningBudgetTokens:{type:'integer',minimum:0,description:'Optional provider-dependent thinking budget; 0 requests immediate end of thinking. Must be at least 64 below maxOutputTokens. Cannot combine with profile. Application is not guaranteed.'},
       profile:{type:'string',enum:Object.keys(PROFILES),description:'Experimental reasoning presets: fast=0, standard=1024, deep=4096. Omit for legacy handling or use explicit reasoningBudgetTokens instead. Main agent chooses and verifies; no automatic retry.'},
-      evidenceMode:{type:'string',enum:['verified'],description:'Optional explorer-only mode with explicit files: number source lines and require JSON claims with exact quotes and ranges. Checks references against the sent snapshot, not semantic truth.'}
+      evidenceMode:{type:'string',enum:['verified'],description:'Optional explorer-only mode with explicit files: number source lines and require JSON claims with exact quotes and ranges. Checks references against the sent snapshot, not semantic truth.'},
+      skills:{type:'array',maxItems:MAX_SKILLS,uniqueItems:true,items:{type:'string',enum:SKILL_CATALOG.map(s=>s.id)},description:'Optional focused instruction IDs, no paths or custom text. Select only relevant role-compatible skills; none by default. '+SKILL_CATALOG.map(s=>`${s.id} (${s.roles.join('/')}): ${s.description}`).join(' ')}
     }},
     annotations:{readOnlyHint:true,destructiveHint:false,idempotentHint:false,openWorldHint:true}
   }
@@ -49,7 +51,7 @@ export function createDispatcher(agent) {
       if(!params || typeof params.protocolVersion!=='string') return rpcError(id,-32602,'Missing protocol version');
       phase='initializing';
       return rpcResult(id,{protocolVersion:VERSIONS.includes(params.protocolVersion)?params.protocolVersion:VERSIONS[0],
-        capabilities:{tools:{listChanged:false}},serverInfo:{name:'local-agent-toolkit',version:'0.4.0'},
+        capabilities:{tools:{listChanged:false}},serverInfo:{name:'local-agent-toolkit',version:'0.5.0'},
         instructions:'Use only for bounded, independently verifiable local tasks. Output is an unverified candidate; confirm before applying.'});
     }
     if(phase!=='ready') return rpcError(id,-32002,'Server not initialized');

@@ -223,3 +223,51 @@ test('verified evidence rejects wrong mode and does not widen file access',async
   }
   assert.equal(calls.length,0);
 });
+
+test('loads only explicitly selected role-compatible micro-skills into the system message and reports fingerprints',async t=>{
+  const {agent,calls}=await fixture(t);
+  const task='Generate tests for demo';
+  const args={role:'test_writer',task,files:['src/demo.ts'],profile:'standard',skills:['contract-tests','node-tests','async-js-tests']};
+  const r=await agent.run(args);
+  const {messages,max_tokens,thinking_budget_tokens}=JSON.parse(calls[0].opts.body);
+  assert.match(messages[0].content,/contract-tests/);
+  assert.match(messages[0].content,/assert\.rejects/);
+  assert.match(messages[0].content,/pending promise/i);
+  assert.doesNotMatch(messages[0].content,/rust-tests/);
+  assert.equal(JSON.parse(messages[1].content).task,task);
+  assert.equal(max_tokens,8192);assert.equal(thinking_budget_tokens,1024);
+  assert.deepEqual(r.skills.map(s=>s.id),args.skills);
+  for(const s of r.skills){assert.match(s.sha256,/^[a-f0-9]{64}$/);assert.ok(s.bytes>0&&s.bytes<=4096);}
+  const b=await agent.run({role:'test_writer',task});
+  assert.deepEqual(b.skills,[]);
+  assert.doesNotMatch(JSON.parse(calls[1].opts.body).messages[0].content,/contract-tests|assert\.rejects/);
+  const status=await agent.status();
+  assert.ok(status.skillCatalog.some(s=>s.id==='node-tests'&&s.roles.includes('test_writer')));
+});
+
+test('rejects unknown, duplicate, wrong-role, traversal and excessive skill selections before provider call',async t=>{
+  const {agent,calls}=await fixture(t);
+  for(const skills of [null,'node-tests',['../node-tests'],['unknown'],['node-tests','node-tests'],['source-trace'],['node-tests','rust-tests'],['node-tests','contract-tests','async-js-tests','rust-tests']]){
+    await assert.rejects(agent.run({role:'test_writer',task:'Tests',skills}),/skill/i);
+  }
+  assert.equal(calls.length,0);
+});
+
+test('selected skill instructions count toward the serialized input cap',async t=>{
+  const {agent,calls}=await fixture(t,{LOCAL_AGENT_MAX_INPUT_BYTES:'1024'});
+  await assert.rejects(agent.run({role:'test_writer',task:'Tests',skills:['contract-tests','node-tests','async-js-tests']}),/budget/i);
+  assert.equal(calls.length,0);
+});
+
+test('all catalogue entries load as bounded exact versioned content',async()=>{
+  const {SKILL_CATALOG,selectSkills}=await import('./local-skills.mjs');
+  const {createHash}=await import('node:crypto');
+  const {readFile}=await import('node:fs/promises');
+  for(const {id,roles} of SKILL_CATALOG){
+    const [actual]=await selectSkills([id],roles[0]);
+    const expected=await readFile(new URL(`./skills/${id}.md`,import.meta.url));
+    assert.equal(actual.sha256,createHash('sha256').update(expected).digest('hex'));
+    assert.equal(actual.bytes,expected.length);
+    assert.ok(actual.text.trim());
+  }
+});

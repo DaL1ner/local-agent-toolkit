@@ -1,0 +1,22 @@
+{
+  "status": "ok",
+  "role": "test_writer",
+  "modelRequested": "models\\Ternary-Bonsai-2.5-27B-PTQ1_0-mtp.gguf",
+  "modelReported": "models\\Ternary-Bonsai-2.5-27B-PTQ1_0-mtp.gguf",
+  "finishReason": "stop",
+  "files": [],
+  "inputBytes": 1274,
+  "elapsedMs": 15252,
+  "output": "import { test } from 'node:test';\nimport assert from 'node:assert/strict';\nimport { saveOnce } from './subject.mjs';\n\nfunction makeStore({ getReturn, getReject, putReturn, putReject }) {\n  const calls = [];\n\n  const get = async (key) => {\n    calls.push(['get', key]);\n    if (getReject) throw getReject;\n    return getReturn;\n  };\n\n  const put = async (key, value) => {\n    calls.push(['put', key, value]);\n    if (putReject) throw putReject;\n    return putReturn;\n  };\n\n  return { get, put, calls };\n}\n\ntest('saveOnce saves once when key is absent', async () => {\n  const store = makeStore({ getReturn: undefined });\n  const result = await saveOnce('key', 'value', store);\n\n  assert.equal(result, true);\n  assert.deepEqual(store.calls, [\n    ['get', 'key'],\n    ['put', 'key', 'value'],\n  ]);\n});\n\ntest('saveOnce does not put when get returns 0', async () => {\n  const store = makeStore({ getReturn: 0 });\n  const result = await saveOnce('key', 'value', store);\n\n  assert.equal(result, false);\n  assert.deepEqual(store.calls, [\n    ['get', 'key'],\n  ]);\n});\n\ntest('saveOnce does not put when get returns null', async () => {\n  const store = makeStore({ getReturn: null });\n  const result = await saveOnce('key', 'value', store);\n\n  assert.equal(result, false);\n  assert.deepEqual(store.calls, [\n    ['get', 'key'],\n  ]);\n});\n\ntest('saveOnce propagates get rejection and never puts', async () => {\n  const getError = new Error('get failed');\n  const store = makeStore({ getReject: getError });\n\n  await assert.rejects(\n    () => saveOnce('key', 'value', store),\n    getError,\n  );\n\n  assert.deepEqual(store.calls, [\n    ['get', 'key'],\n  ]);\n});\n\ntest('saveOnce propagates put rejection', async () => {\n  const putError = new Error('put failed');\n  const store = makeStore({ getReturn: undefined, putReject: putError });\n\n  await assert.rejects(\n    () => saveOnce('key', 'value', store),\n    putError,\n  );\n\n  assert.deepEqual(store.calls, [\n    ['get', 'key'],\n    ['put', 'key', 'value'],\n  ]);\n});",
+  "profile": "standard",
+  "evidence": null,
+  "diagnostics": {
+    "contentPresent": true,
+    "contentChars": 2002,
+    "reasoningPresent": true,
+    "reasoningChars": 4364,
+    "reasoningTokens": null,
+    "reasoningBudgetApplied": null
+  },
+  "verification": "Untrusted candidate; not executed or independently verified."
+}

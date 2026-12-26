@@ -1,0 +1,10 @@
+{
+  "T2": {
+    "role": "test_writer",
+    "task": "Write executable JavaScript node:test tests for async export saveOnce(key,value,store) from './subject.mjs'. Store has async get(key) and put(key,value). Contract: if get returns undefined, await put exactly once, return true; if get returns any other value (including null or 0), return false without put; if get rejects, propagate error and never put; if put rejects, propagate error. Verify exact arguments and order, all five scenarios (absent, 0, null, get rejection, put rejection). Use independent mocks using functions and arrays (no packages), assert from node:assert/strict. Return only runnable JavaScript, no production code."
+  },
+  "T3": {
+    "role": "test_writer",
+    "task": "Write complete runnable JavaScript ESM node:test tests for async export loadOrFetch(key,cache,fetcher) from './subject.mjs'. Contract: await cache.get(key) exactly once. If it returns anything except undefined (including null and 0), return that value and never call fetcher or cache.put. On undefined, await fetcher(key) exactly once, then await cache.put(key,fetchedValue) exactly once, then return the fetched value unchanged. Fetched values can be null or 0. If any of get, fetcher or put rejects, propagate exactly the same error instance, and do not call subsequent operations. Verify exact argument lists (including no extra arguments), order, normal and negative cases, and that each async stage is awaited before the next stage or final settlement. Use independent mocks and deterministic controlled promises, no packages. Use node:assert/strict. Return only runnable JavaScript, no production code or Markdown fences."
+  }
+}

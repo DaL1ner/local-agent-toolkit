@@ -1,0 +1,30 @@
+{
+  "status": "ok",
+  "role": "test_writer",
+  "modelRequested": "models\\Ternary-Bonsai-2.5-27B-PTQ1_0-mtp.gguf",
+  "modelReported": "models\\Ternary-Bonsai-2.5-27B-PTQ1_0-mtp.gguf",
+  "finishReason": "stop",
+  "files": [],
+  "inputBytes": 1274,
+  "maxOutputTokens": 8192,
+  "elapsedMs": 17871,
+  "usage": {
+    "prompt_tokens": 291,
+    "completion_tokens": 2059,
+    "total_tokens": 2350
+  },
+  "output": "```js\nimport { test } from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { saveOnce } from \"./subject.mjs\";\n\nfunction makeStore({ getImpl, putImpl }) {\n  const getCalls = [];\n  const putCalls = [];\n  const callLog = [];\n\n  const store = {\n    async get(key) {\n      getCalls.push([key]);\n      callLog.push({ method: \"get\", args: [key] });\n      return getImpl(key);\n    },\n    async put(key, value) {\n      putCalls.push([key, value]);\n      callLog.push({ method: \"put\", args: [key, value] });\n      return putImpl(key, value);\n    },\n  };\n\n  return { store, getCalls, putCalls, callLog };\n}\n\ntest(\"saveOnce saves when get returns undefined\", async () => {\n  const key = \"key-1\";\n  const value = \"value-1\";\n\n  const { store, getCalls, putCalls, callLog } = makeStore({\n    getImpl: async () => undefined,\n    putImpl: async () => undefined,\n  });\n\n  const result = await saveOnce(key, value, store);\n\n  assert.equal(result, true);\n  assert.deepEqual(getCalls, [[key]]);\n  assert.deepEqual(putCalls, [[key, value]]);\n  assert.deepEqual(callLog, [\n    { method: \"get\", args: [key] },\n    { method: \"put\", args: [key, value] },\n  ]);\n});\n\ntest(\"saveOnce does not save when get returns 0\", async () => {\n  const key = \"key-2\";\n  const value = \"value-2\";\n\n  const { store, getCalls, putCalls, callLog } = makeStore({\n    getImpl: async () => 0,\n    putImpl: async () => {\n      throw new Error(\"put should not be called\");\n    },\n  });\n\n  const result = await saveOnce(key, value, store);\n\n  assert.equal(result, false);\n  assert.deepEqual(getCalls, [[key]]);\n  assert.deepEqual(putCalls, []);\n  assert.deepEqual(callLog, [{ method: \"get\", args: [key] }]);\n});\n\ntest(\"saveOnce does not save when get returns null\", async () => {\n  const key = \"key-3\";\n  const value = \"value-3\";\n\n  const { store, getCalls, putCalls, callLog } = makeStore({\n    getImpl: async () => null,\n    putImpl: async () => {\n      throw new Error(\"put should not be called\");\n    },\n  });\n\n  const result = await saveOnce(key, value, store);\n\n  assert.equal(result, false);\n  assert.deepEqual(getCalls, [[key]]);\n  assert.deepEqual(putCalls, []);\n  assert.deepEqual(callLog, [{ method: \"get\", args: [key] }]);\n});\n\ntest(\"saveOnce propagates get rejection and never calls put\", async () => {\n  const key = \"key-4\";\n  const value = \"value-4\";\n\n  const { store, getCalls, putCalls, callLog } = makeStore({\n    getImpl: async () => {\n      throw new Error(\"get failed\");\n    },\n    putImpl: async () => {\n      throw new Error(\"put should not be called\");\n    },\n  });\n\n  await assert.rejects(\n    saveOnce(key, value, store),\n    assert.match(/get failed/)\n  );\n\n  assert.deepEqual(getCalls, [[key]]);\n  assert.deepEqual(putCalls, []);\n  assert.deepEqual(callLog, [{ method: \"get\", args: [key] }]);\n});\n\ntest(\"saveOnce propagates put rejection\", async () => {\n  const key = \"key-5\";\n  const value = \"value-5\";\n\n  const { store, getCalls, putCalls, callLog } = makeStore({\n    getImpl: async () => undefined,\n    putImpl: async () => {\n      throw new Error(\"put failed\");\n    },\n  });\n\n  await assert.rejects(\n    saveOnce(key, value, store),\n    assert.match(/put failed/)\n  );\n\n  assert.deepEqual(getCalls, [[key]]);\n  assert.deepEqual(putCalls, [[key, value]]);\n  assert.deepEqual(callLog, [\n    { method: \"get\", args: [key] },\n    { method: \"put\", args: [key, value] },\n  ]);\n});\n```",
+  "profile": "standard",
+  "evidence": null,
+  "reasoningBudgetTokensRequested": 1024,
+  "nominalAnswerTokens": 7168,
+  "diagnostics": {
+    "contentPresent": true,
+    "contentChars": 3370,
+    "reasoningPresent": true,
+    "reasoningChars": 4308,
+    "reasoningTokens": null,
+    "reasoningBudgetApplied": null
+  },
+  "verification": "Untrusted candidate; not executed or independently verified."
+}
