@@ -1,0 +1,203 @@
+[
+  {
+    "mode": "A",
+    "image": "sha256:36555893e15d0d6f0422f22d3a99aa6ad643bcdcaccab0680fde5706c854c266",
+    "sourceSha256": "8496fdb6dde805c8f78fd02f3c209065ced3c593e5f4045223b3bfee7cc92a2e",
+    "candidateSha256": "e343db557a8296757ee06417611b797f36c930ed2a16346096a7340cdbd299b4",
+    "elapsedMs": 57942,
+    "baselinePass": true,
+    "mutants": 10,
+    "detected": 10,
+    "outcomes": [
+      {
+        "name": "baseline",
+        "kind": "pass",
+        "testCount": 8
+      },
+      {
+        "name": "workspace-ignored",
+        "kind": "test",
+        "testCount": null
+      },
+      {
+        "name": "history-truthy",
+        "kind": "test",
+        "testCount": null
+      },
+      {
+        "name": "nodes-default-unlocked",
+        "kind": "test",
+        "testCount": null
+      },
+      {
+        "name": "nonstring-type-coerced",
+        "kind": "test",
+        "testCount": null
+      },
+      {
+        "name": "id-prefix-ignored",
+        "kind": "test",
+        "testCount": null
+      },
+      {
+        "name": "oversize-tuple-accepted",
+        "kind": "test",
+        "testCount": null
+      },
+      {
+        "name": "nonfinite-x-accepted",
+        "kind": "test",
+        "testCount": null
+      },
+      {
+        "name": "nonfinite-y-accepted",
+        "kind": "test",
+        "testCount": null
+      },
+      {
+        "name": "duplicate-first-wins",
+        "kind": "test",
+        "testCount": null
+      },
+      {
+        "name": "write-failure-propagates",
+        "kind": "test",
+        "testCount": null
+      }
+    ]
+  },
+  {
+    "mode": "B",
+    "image": "sha256:36555893e15d0d6f0422f22d3a99aa6ad643bcdcaccab0680fde5706c854c266",
+    "sourceSha256": "8496fdb6dde805c8f78fd02f3c209065ced3c593e5f4045223b3bfee7cc92a2e",
+    "candidateSha256": "88b7c10846e01fb1b54bf7126ccffd918c3f04466bbcba562fd369d61e97ab1c",
+    "elapsedMs": 58221,
+    "baselinePass": true,
+    "mutants": 10,
+    "detected": 9,
+    "outcomes": [
+      {
+        "name": "baseline",
+        "kind": "pass",
+        "testCount": 32
+      },
+      {
+        "name": "workspace-ignored",
+        "kind": "test",
+        "testCount": null
+      },
+      {
+        "name": "history-truthy",
+        "kind": "test",
+        "testCount": null
+      },
+      {
+        "name": "nodes-default-unlocked",
+        "kind": "pass",
+        "testCount": 32
+      },
+      {
+        "name": "nonstring-type-coerced",
+        "kind": "test",
+        "testCount": null
+      },
+      {
+        "name": "id-prefix-ignored",
+        "kind": "test",
+        "testCount": null
+      },
+      {
+        "name": "oversize-tuple-accepted",
+        "kind": "test",
+        "testCount": null
+      },
+      {
+        "name": "nonfinite-x-accepted",
+        "kind": "test",
+        "testCount": null
+      },
+      {
+        "name": "nonfinite-y-accepted",
+        "kind": "test",
+        "testCount": null
+      },
+      {
+        "name": "duplicate-first-wins",
+        "kind": "test",
+        "testCount": null
+      },
+      {
+        "name": "write-failure-propagates",
+        "kind": "test",
+        "testCount": null
+      }
+    ]
+  },
+  {
+    "mode": "C",
+    "image": "sha256:36555893e15d0d6f0422f22d3a99aa6ad643bcdcaccab0680fde5706c854c266",
+    "sourceSha256": "8496fdb6dde805c8f78fd02f3c209065ced3c593e5f4045223b3bfee7cc92a2e",
+    "candidateSha256": "16f8f1610d224f78a1d93f9e1b3a9510a558506fcca796f7c160021579cbfa5b",
+    "elapsedMs": 57907,
+    "baselinePass": true,
+    "mutants": 10,
+    "detected": 9,
+    "outcomes": [
+      {
+        "name": "baseline",
+        "kind": "pass",
+        "testCount": 29
+      },
+      {
+        "name": "workspace-ignored",
+        "kind": "test",
+        "testCount": null
+      },
+      {
+        "name": "history-truthy",
+        "kind": "test",
+        "testCount": null
+      },
+      {
+        "name": "nodes-default-unlocked",
+        "kind": "pass",
+        "testCount": 29
+      },
+      {
+        "name": "nonstring-type-coerced",
+        "kind": "test",
+        "testCount": null
+      },
+      {
+        "name": "id-prefix-ignored",
+        "kind": "test",
+        "testCount": null
+      },
+      {
+        "name": "oversize-tuple-accepted",
+        "kind": "test",
+        "testCount": null
+      },
+      {
+        "name": "nonfinite-x-accepted",
+        "kind": "test",
+        "testCount": null
+      },
+      {
+        "name": "nonfinite-y-accepted",
+        "kind": "test",
+        "testCount": null
+      },
+      {
+        "name": "duplicate-first-wins",
+        "kind": "test",
+        "testCount": null
+      },
+      {
+        "name": "write-failure-propagates",
+        "kind": "test",
+        "testCount": null
+      }
+    ]
+  }
+]

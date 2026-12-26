@@ -1,0 +1,187 @@
+{
+  "note": "Observed telemetry, not subscription allowance or a measured counterfactual. Planned order B,C,A; observed A,B,C. All final candidates saved directly. Raw logs and candidate bodies not copied.",
+  "rows": [
+    {
+      "mode": "A",
+      "rollout": "rollout-2026-12-26T18-41-44-01a2b303-ddfa-76a2-ade2-9cb0f6811a33.jsonl",
+      "model": "gpt-6.2-sol",
+      "effort": "medium",
+      "wallMs": 89574,
+      "baseline": null,
+      "end": "2026-12-26T15:43:16.829Z",
+      "count": 5,
+      "usage": {
+        "input_tokens": 132680,
+        "cached_input_tokens": 117046,
+        "output_tokens": 3669,
+        "reasoning_output_tokens": 523,
+        "total_tokens": 136349,
+        "uncached_input_tokens": 15634
+      },
+      "waiting": {
+        "calls": 0,
+        "shortCalls": 0,
+        "unknownDurationCalls": 0,
+        "ambiguousUpdates": 0,
+        "usage": {
+          "input_tokens": 0,
+          "cached_input_tokens": 0,
+          "output_tokens": 0,
+          "reasoning_output_tokens": 0,
+          "total_tokens": 0,
+          "uncached_input_tokens": 0
+        }
+      },
+      "scope": "Full recorded cumulative usage; use a fresh isolated session",
+      "note": "Counters are client telemetry, not subscription allowance. Reasoning is reported separately; do not add it again to total_tokens. Waiting usage is attributed only to isolated wait-call updates, not measured savings.",
+      "waitIntervalsMs": [],
+      "local": [],
+      "score": {
+        "baselinePass": true,
+        "mutants": 10,
+        "detected": 10,
+        "testCount": 8,
+        "missed": [],
+        "candidateSha256": "e343db557a8296757ee06417611b797f36c930ed2a16346096a7340cdbd299b4",
+        "candidateBytes": 7925
+      }
+    },
+    {
+      "mode": "B",
+      "rollout": "rollout-2026-12-26T18-43-42-01a2b305-aa34-79b2-ba5d-f542e18de2bb.jsonl",
+      "model": "gpt-6.2-sol",
+      "effort": "medium",
+      "wallMs": 168503,
+      "baseline": null,
+      "end": "2026-12-26T15:46:35.517Z",
+      "count": 10,
+      "usage": {
+        "input_tokens": 327300,
+        "cached_input_tokens": 301252,
+        "output_tokens": 5266,
+        "reasoning_output_tokens": 175,
+        "total_tokens": 332566,
+        "uncached_input_tokens": 26048
+      },
+      "waiting": {
+        "calls": 2,
+        "shortCalls": 0,
+        "unknownDurationCalls": 0,
+        "ambiguousUpdates": 0,
+        "usage": {
+          "input_tokens": 65596,
+          "cached_input_tokens": 65120,
+          "output_tokens": 56,
+          "reasoning_output_tokens": 0,
+          "total_tokens": 65652,
+          "uncached_input_tokens": 476
+        }
+      },
+      "scope": "Full recorded cumulative usage; use a fresh isolated session",
+      "note": "Counters are client telemetry, not subscription allowance. Reasoning is reported separately; do not add it again to total_tokens. Waiting usage is attributed only to isolated wait-call updates, not measured savings.",
+      "waitIntervalsMs": [
+        60000,
+        60000
+      ],
+      "local": [
+        {
+          "status": "ok",
+          "model": "models\\Ternary-Bonsai-2.5-27B-PTQ1_0-mtp.gguf",
+          "modelCalls": 1,
+          "elapsedMs": 48700,
+          "usage": {
+            "prompt_tokens": 1757,
+            "completion_tokens": 6066,
+            "total_tokens": 7823
+          }
+        }
+      ],
+      "score": {
+        "baselinePass": true,
+        "mutants": 10,
+        "detected": 9,
+        "testCount": 32,
+        "missed": [
+          "nodes-default-unlocked"
+        ],
+        "candidateSha256": "88b7c10846e01fb1b54bf7126ccffd918c3f04466bbcba562fd369d61e97ab1c",
+        "candidateBytes": 16185
+      }
+    },
+    {
+      "mode": "C",
+      "rollout": "rollout-2026-12-26T18-46-47-01a2b308-7cb6-72b1-82e3-0cfadd1c7952.jsonl",
+      "model": "gpt-6.2-sol",
+      "effort": "medium",
+      "wallMs": 218622,
+      "baseline": null,
+      "end": "2026-12-26T15:50:42.015Z",
+      "count": 9,
+      "usage": {
+        "input_tokens": 273692,
+        "cached_input_tokens": 250572,
+        "output_tokens": 5005,
+        "reasoning_output_tokens": 209,
+        "total_tokens": 278697,
+        "uncached_input_tokens": 23120
+      },
+      "waiting": {
+        "calls": 1,
+        "shortCalls": 0,
+        "unknownDurationCalls": 0,
+        "ambiguousUpdates": 0,
+        "usage": {
+          "input_tokens": 26308,
+          "cached_input_tokens": 26017,
+          "output_tokens": 28,
+          "reasoning_output_tokens": 0,
+          "total_tokens": 26336,
+          "uncached_input_tokens": 291
+        }
+      },
+      "scope": "Full recorded cumulative usage; use a fresh isolated session",
+      "note": "Counters are client telemetry, not subscription allowance. Reasoning is reported separately; do not add it again to total_tokens. Waiting usage is attributed only to isolated wait-call updates, not measured savings.",
+      "waitIntervalsMs": [
+        60000
+      ],
+      "local": [
+        {
+          "status": "passed_checks",
+          "model": "models\\Ternary-Bonsai-2.5-27B-PTQ1_0-mtp.gguf",
+          "modelCalls": 2,
+          "elapsedMs": 101521,
+          "usage": {
+            "prompt_tokens": 8651,
+            "completion_tokens": 9996,
+            "total_tokens": 18647
+          },
+          "attempts": [
+            {
+              "number": 1,
+              "checkKind": "compile",
+              "testCount": null,
+              "generationStatus": "ok"
+            },
+            {
+              "number": 2,
+              "checkKind": "pass",
+              "testCount": 29,
+              "generationStatus": "ok"
+            }
+          ]
+        }
+      ],
+      "score": {
+        "baselinePass": true,
+        "mutants": 10,
+        "detected": 9,
+        "testCount": 29,
+        "missed": [
+          "nodes-default-unlocked"
+        ],
+        "candidateSha256": "16f8f1610d224f78a1d93f9e1b3a9510a558506fcca796f7c160021579cbfa5b",
+        "candidateBytes": 13583
+      }
+    }
+  ]
+}

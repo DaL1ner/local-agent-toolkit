@@ -235,6 +235,36 @@ test('verified evidence rejects wrong mode and does not widen file access',async
   assert.equal(calls.length,0);
 });
 
+test('range evidence uses the original numbered snapshot even when the file changes during provider execution',async t=>{
+  const {config}=await fixture(t);
+  const file=path.join(config.root,'src','demo.ts');
+  await writeFile(file,'before\r\n  exact indentation\r\n');
+  let sent;
+  const response={claims:[{claim:'Observed',evidence:[{path:'src/demo.ts',startLine:2,endLine:2}]}],unknowns:[]};
+  const a=new LocalAgent(config,async(_url,opts)=>{
+    sent=JSON.parse(opts.body);
+    await writeFile(file,'changed after request');
+    return Response.json({choices:[{message:{content:JSON.stringify(response)},finish_reason:'stop'}]});
+  });
+  const args={role:'explorer',task:'Inspect',files:['src/demo.ts'],evidenceMode:'ranges'};
+  const r=await a.run(args);
+  assert.equal(r.status,'ok');assert.equal(r.evidence.status,'valid');assert.match(sent.messages[0].content,/Do NOT reproduce or include quotes/);
+  assert.match(JSON.parse(sent.messages[1].content).files[0].content,/2\t  exact indentation/);
+  assert.equal(JSON.parse(r.output).excerpts[0].quote,'  exact indentation');
+  assert.equal(r.diagnostics.rawOutputBytes,Buffer.byteLength(JSON.stringify(response)));
+  assert.equal(r.diagnostics.returnedOutputBytes,Buffer.byteLength(r.output));
+});
+
+test('range mode rejects unauthorized roles/paths, malformed model output and truncated packets without fallback',async t=>{
+  const {agent,calls,config}=await fixture(t);
+  for(const args of [{role:'explorer'},{role:'implementer',files:['src/demo.ts']},{role:'explorer',files:['.env']}])await assert.rejects(agent.run({task:'Inspect',evidenceMode:'ranges',...args}));
+  assert.equal(calls.length,0);
+  const args={role:'explorer',task:'Inspect',files:['src/demo.ts'],evidenceMode:'ranges'};
+  let finish='stop';const a=new LocalAgent(config,async()=>Response.json({choices:[{message:{content:'untrusted invalid text'},finish_reason:finish}]}));
+  const invalid=await a.run(args);assert.equal(invalid.status,'invalid_evidence');assert.equal(invalid.output,'');assert.equal(invalid.evidence.status,'invalid');
+  finish='length';const truncated=await a.run(args);assert.equal(truncated.status,'truncated');assert.equal(truncated.output,'');assert.equal(truncated.evidence,null);
+});
+
 test('loads only explicitly selected role-compatible micro-skills into the system message and reports fingerprints',async t=>{
   const {agent,calls}=await fixture(t);
   const task='Generate tests for demo';
@@ -281,6 +311,14 @@ test('all catalogue entries load as bounded exact versioned content',async()=>{
     assert.equal(actual.bytes,expected.length);
     assert.ok(actual.text.trim());
   }
+});
+
+test('range-trace is an explorer-only alternative to source-trace',async()=>{
+  const {selectSkills}=await import('./local-skills.mjs');
+  const selected=await selectSkills(['range-trace','extract-facts'],'explorer');
+  assert.equal(selected.length,2);assert.match(selected[0].text,/never quote text/);
+  await assert.rejects(selectSkills(['range-trace','source-trace'],'explorer'),/variants/);
+  await assert.rejects(selectSkills(['range-trace'],'implementer'),/role/);
 });
 
 test('example variants retain original instructions and are independently selectable',async t=>{

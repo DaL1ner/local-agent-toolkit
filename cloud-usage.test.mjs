@@ -20,3 +20,14 @@ test('fails on unavailable baseline, counters reset, malformed usage or empty in
   await assert.rejects(measureUsage([event(t1,10,20,1,1)]),/invalid/i);
   await assert.rejects(measureUsage([event(t1,100,60,20,10)],{from:t1}),/interval/i);
 });
+const call=(name,args)=>JSON.stringify({type:'response_item',payload:{type:'function_call',name,arguments:JSON.stringify(args)}});
+test('attributes only isolated wait-call deltas and counts short waits without exposing call arguments',async()=>{
+  const r=await measureUsage([event(t1,100,60,20,10),call('wait',{cell_id:'private-id',yield_time_ms:1000}),event(t2,200,130,50,20),call('wait',{yield_time_ms:30000}),event(t3,300,200,60,25)]);
+  assert.equal(r.waiting.calls,2);assert.equal(r.waiting.shortCalls,1);assert.equal(r.waiting.ambiguousUpdates,0);
+  assert.equal(r.waiting.usage.total_tokens,240);assert.equal(r.waiting.usage.uncached_input_tokens,60);
+  assert.doesNotMatch(JSON.stringify(r),/private-id/);
+});
+test('does not attribute mixed tool requests to waiting',async()=>{
+  const r=await measureUsage([event(t1,100,60,20,10),call('wait',{}),call('other',{}),event(t2,200,130,50,20)]);
+  assert.equal(r.waiting.calls,1);assert.equal(r.waiting.shortCalls,1);assert.equal(r.waiting.ambiguousUpdates,1);assert.equal(r.waiting.usage.total_tokens,0);
+});

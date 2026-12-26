@@ -1,0 +1,11 @@
+{
+  "root": "D:/Stratum",
+  "files": [
+    {"path":"apps/desktop/src/CheckpointDetails.tsx","sha256":"af146949f243a4bf7f85768d2478b3a9aea78aa68763b297e8f09f21aa926aa7"},
+    {"path":"apps/desktop/src/SavedContentSearch.tsx","sha256":"d959a7a63866787571e48949bbddbded429bf73085c7801ce861580b1686cb19"},
+    {"path":"apps/desktop/src/desktop.ts","sha256":"1ed196f9892c06cef9b7f1db2911060e4a501687efee96a002c3adfc39d7aae0"},
+    {"path":"apps/desktop/src/pdfSavedSearch.ts","sha256":"380978d9d36166a6b26bcd36072c6fee49a0f40b9bf02f75d5129c7ca90945b9"},
+    {"path":"apps/desktop/src/versionContentSearch.ts","sha256":"04c47a47a08ca8f2a580fcff5fcaab0f2619d6475a142ae2057e754872f632d1"},
+    {"path":"apps/desktop/src/PdfPane.tsx","sha256":"bf788496037079fdc9b61a63d4a6c2a2880af13274564ff137b5bd9ccbe08c6e"}
+  ]
+}

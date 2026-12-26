@@ -1,0 +1,11 @@
+{
+  "root": "D:/Stratum",
+  "files": [
+    { "path": "apps/desktop/src/GraphWorkbench.tsx", "sha256": "17e0a633c3302b3b8ae67272d7ecbd46ecfd0a755e91f878655373cef5ea2900" },
+    { "path": "apps/desktop/src/GraphCanvas.tsx", "sha256": "ac14c03f6d0a8c01983cddd87cf23c9c811fe9e9ed26741461e76c06fc1c97ba" },
+    { "path": "apps/desktop/src/graphViewState.ts", "sha256": "8496fdb6dde805c8f78fd02f3c209065ced3c593e5f4045223b3bfee7cc92a2e" },
+    { "path": "apps/desktop/src/GraphExplorer.tsx", "sha256": "25f27f199fb820f965534fbe69db6200c61c309e85918e005922ddbaaee4158b" },
+    { "path": "apps/desktop/src/GraphWorkspaceTools.tsx", "sha256": "52abc01029373be1d84182f90a766b32d3dc8cba5f50c5e31ec3307cdf251b6f" },
+    { "path": "apps/desktop/src/graphWorkspace.ts", "sha256": "cfbff078203837d2c87db36483653f4f446e2f80453d260e5db26a021bdbbb9a" }
+  ]
+}

@@ -1,0 +1,163 @@
+{
+  "note": "Observed telemetry, interrupted run preserved separately; task_complete does not establish a final answer. Source payload bytes include tool wrappers and are not tokenizer counts. Manual strict binary rubric; exact quote validity separate from semantic completeness. No raw content copied.",
+  "rows": [
+    {
+      "mode": "A",
+      "rollout": "rollout-2026-12-26T19-07-14-01a2b31b-33df-71f3-b701-d1d881ee4b9a.jsonl",
+      "model": "gpt-6.2-sol",
+      "effort": "medium",
+      "wallMs": 72719,
+      "completedFinal": true,
+      "baseline": null,
+      "end": "2026-12-26T16:08:37.403Z",
+      "count": 5,
+      "usage": {
+        "input_tokens": 177534,
+        "cached_input_tokens": 146853,
+        "output_tokens": 3196,
+        "reasoning_output_tokens": 52,
+        "total_tokens": 180730,
+        "uncached_input_tokens": 30681
+      },
+      "waiting": {
+        "calls": 0,
+        "shortCalls": 0,
+        "unknownDurationCalls": 0,
+        "ambiguousUpdates": 0,
+        "usage": {
+          "input_tokens": 0,
+          "cached_input_tokens": 0,
+          "output_tokens": 0,
+          "reasoning_output_tokens": 0,
+          "total_tokens": 0,
+          "uncached_input_tokens": 0
+        }
+      },
+      "scope": "Full recorded cumulative usage; use a fresh isolated session",
+      "note": "Counters are client telemetry, not subscription allowance. Reasoning is reported separately; do not add it again to total_tokens. Waiting usage is attributed only to isolated wait-call updates, not measured savings.",
+      "local": [],
+      "sourceCalls": 4,
+      "sourcePayloadBytes": 76848,
+      "finalSemanticScore": 16,
+      "rawSemanticScore": null
+    },
+    {
+      "mode": "B-interrupted",
+      "rollout": "rollout-2026-12-26T19-08-40-01a2b31c-84f6-7a11-b859-7a221cdf82cf.jsonl",
+      "model": "gpt-6.2-sol",
+      "effort": "medium",
+      "wallMs": 123671,
+      "completedFinal": false,
+      "baseline": null,
+      "end": "2026-12-26T16:10:48.663Z",
+      "count": 7,
+      "usage": {
+        "input_tokens": 180658,
+        "cached_input_tokens": 149116,
+        "output_tokens": 1286,
+        "reasoning_output_tokens": 0,
+        "total_tokens": 181944,
+        "uncached_input_tokens": 31542
+      },
+      "waiting": {
+        "calls": 2,
+        "shortCalls": 0,
+        "unknownDurationCalls": 0,
+        "ambiguousUpdates": 0,
+        "usage": {
+          "input_tokens": 51394,
+          "cached_input_tokens": 50677,
+          "output_tokens": 56,
+          "reasoning_output_tokens": 0,
+          "total_tokens": 51450,
+          "uncached_input_tokens": 717
+        }
+      },
+      "scope": "Full recorded cumulative usage; use a fresh isolated session",
+      "note": "Counters are client telemetry, not subscription allowance. Reasoning is reported separately; do not add it again to total_tokens. Waiting usage is attributed only to isolated wait-call updates, not measured savings.",
+      "local": [
+        {
+          "status": "invalid_evidence",
+          "model": "models\\Ternary-Bonsai-2.5-27B-PTQ1_0-mtp.gguf",
+          "usage": {
+            "prompt_tokens": 22714,
+            "completion_tokens": 7891,
+            "total_tokens": 30605
+          },
+          "inputBytes": 84309,
+          "outputBytes": 28722,
+          "elapsedMs": 92477,
+          "claims": 29,
+          "verifiedQuotes": 15,
+          "quoteErrors": 30,
+          "unknowns": 6,
+          "indentOnly": 26,
+          "otherQuoteMismatches": 4
+        }
+      ],
+      "sourceCalls": 2,
+      "sourcePayloadBytes": 45498,
+      "finalSemanticScore": null,
+      "rawSemanticScore": 7
+    },
+    {
+      "mode": "B",
+      "rollout": "rollout-2026-12-26T20-54-16-01a2b37d-330c-7e31-ba75-55b0337a33cc.jsonl",
+      "model": "gpt-6.2-sol",
+      "effort": "medium",
+      "wallMs": 154462,
+      "completedFinal": true,
+      "baseline": null,
+      "end": "2026-12-26T17:58:34.699Z",
+      "count": 7,
+      "usage": {
+        "input_tokens": 232021,
+        "cached_input_tokens": 202387,
+        "output_tokens": 3513,
+        "reasoning_output_tokens": 107,
+        "total_tokens": 235534,
+        "uncached_input_tokens": 29634
+      },
+      "waiting": {
+        "calls": 1,
+        "shortCalls": 0,
+        "unknownDurationCalls": 0,
+        "ambiguousUpdates": 0,
+        "usage": {
+          "input_tokens": 25644,
+          "cached_input_tokens": 25010,
+          "output_tokens": 34,
+          "reasoning_output_tokens": 0,
+          "total_tokens": 25678,
+          "uncached_input_tokens": 634
+        }
+      },
+      "scope": "Full recorded cumulative usage; use a fresh isolated session",
+      "note": "Counters are client telemetry, not subscription allowance. Reasoning is reported separately; do not add it again to total_tokens. Waiting usage is attributed only to isolated wait-call updates, not measured savings.",
+      "local": [
+        {
+          "status": "invalid_evidence",
+          "model": "models\\Ternary-Bonsai-2.5-27B-PTQ1_0-mtp.gguf",
+          "usage": {
+            "prompt_tokens": 22702,
+            "completion_tokens": 5883,
+            "total_tokens": 28585
+          },
+          "inputBytes": 84179,
+          "outputBytes": 19792,
+          "elapsedMs": 75616,
+          "claims": 25,
+          "verifiedQuotes": 10,
+          "quoteErrors": 24,
+          "unknowns": 2,
+          "indentOnly": 23,
+          "otherQuoteMismatches": 1
+        }
+      ],
+      "sourceCalls": 3,
+      "sourcePayloadBytes": 40751,
+      "finalSemanticScore": 16,
+      "rawSemanticScore": 5
+    }
+  ]
+}

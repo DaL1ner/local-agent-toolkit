@@ -22,7 +22,7 @@ const make=async()=>{
 test('MCP discovery, model list and local task return compatible content', async()=>{
   const dispatch=await make();
   const list=await dispatch(request(2,'tools/list'));
-  assert.deepEqual(list.result.tools.map(t=>t.name),['get_local_agent_status','list_local_models','run_local_task','run_verified_test_task']);
+  assert.deepEqual(list.result.tools.map(t=>t.name),['get_local_agent_status','list_local_models','run_local_task','check_test_candidate','run_verified_test_task']);
   const models=await dispatch(request(3,'tools/call',{name:'list_local_models',arguments:{}}));
   assert.deepEqual(JSON.parse(models.result.content[0].text).models,['test-model']);
   const task=await dispatch(request(4,'tools/call',{name:'run_local_task',arguments:{role:'test_writer',task:'test'}}));
@@ -50,7 +50,7 @@ test('real stdio server starts, lists tools and returns explicit offline configu
   };
   assert.equal((await call(request(1,'initialize',{protocolVersion:'2024-11-05',capabilities:{},clientInfo:{name:'test',version:'1'}}))).result.protocolVersion,'2024-11-05');
   child.stdin.write(JSON.stringify({jsonrpc:'2.0',method:'notifications/initialized'})+'\n');
-  assert.equal((await call(request(2,'tools/list'))).result.tools.length,4);
+    assert.deepEqual((await call(request(2,'tools/list'))).result.tools.map(t=>t.name).sort(),['check_test_candidate','get_local_agent_status','list_local_models','run_local_task','run_verified_test_task']);
   const result=await call(request(3,'tools/call',{name:'list_local_models',arguments:{}}));
   assert.equal(result.result.isError,true);
   assert.match(result.result.content[0].text,/API_KEY/);
@@ -143,10 +143,12 @@ test('MCP advertises and forwards profile and evidence mode',async()=>{
   await dispatch({jsonrpc:'2.0',method:'notifications/initialized'});
   const schema=(await dispatch(request(2,'tools/list'))).result.tools.find(t=>t.name==='run_local_task').inputSchema;
   assert.deepEqual(schema.properties.profile.enum,['fast','standard','deep']);
-  assert.deepEqual(schema.properties.evidenceMode.enum,['verified']);
+  assert.deepEqual(schema.properties.evidenceMode.enum,['verified','ranges']);
   const args={role:'explorer',task:'Inspect',files:['src/demo.ts'],profile:'standard',evidenceMode:'verified'};
   await dispatch(request(3,'tools/call',{name:'run_local_task',arguments:args}));
   assert.deepEqual(forwarded,args);
+  await dispatch(request(4,'tools/call',{name:'run_local_task',arguments:{...args,evidenceMode:'ranges'}}));
+  assert.deepEqual(forwarded,{...args,evidenceMode:'ranges'});
 });
 
 test('MCP exposes the allowlisted micro-skill identifiers and forwards selection',async()=>{

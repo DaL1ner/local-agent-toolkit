@@ -1,0 +1,24 @@
+# Closed semantic rubric (do not give to experimental agents)
+
+16 binary points, two per question. Full credit requires materially correct statements and supporting ranges for essential cross-file links; exact citation validity is separate. Grade A final, B raw claims and B final independently. Do not repair answers after scoring. Unknowns earn credit only where genuinely not established.
+
+| ID | Expected fact and source anchors |
+|---|---|
+| Q1a | CheckpointDetails:90–91 passes scope `{kind:'checkpoint',capture_id:checkpoint.capture.capture_id}`. SavedContentSearch:52–59,72–74 permits defined scope, no operation/review, no empty artifact_revisions scope, trimmed nonempty query; default mode all_terms. |
+| Q1b | Normal submit `search(false)` (SavedContentSearch:98–101), rebuild true (121–123), guarded `view.run`, request `{scope,query:{mode,text},rebuild}` and controller signal (72–81), not a trimmed text value in request. |
+| Q2a | Clear on text/mode edits (106–118) aborts previous and resets result/opened (66–70), on unmount abort (64), new search aborts previous and creates controller (75–80), callback updates only if no abort. |
+| Q2b | `desktop.searchContent` alias to searchSavedContent (desktop:12,429), concurrently invoke search_content(request) and list_pdf_search_sources(scope), abort check before/after, no PDF returns base unchanged (pdfSavedSearch:161–168). |
+| Q3a | 24 PDFs, 5200ms per document, 10000ms overall after base calls, `limit??25`, sequential loop with min(per-document, remaining time) (pdfSavedSearch:19–22,170–180). |
+| Q3b | Skipped documents each reported partial with zero items and limit_exceeded or time_budget, continue; abort checks before base, after base, during loop and before merge; per-PDF abort fails time_budget (pdfSavedSearch:75–78,92–95,161–183). |
+| Q4a | Direct open_pdf_document(source), separate valid origin and 36-char ticket pattern, hidden sandbox iframe/referrer policy/viewer URL (pdfSavedSearch:96–113); validate peer and origin/ticket, send search once after ready with requestId/ticket/query/limit, parse only started (79–90). |
+| Q4b | finish once clears timer/listeners/removes iframe, releases ticket only if not delivered; timeout/abort unavailable time_budget, late open ticket released, file_too_large -> limit_exceeded else unavailable (pdfSavedSearch:61–78,92–100,114–117). Do not assert successful release backend behavior beyond invocation. |
+| Q5a | parsePdfSearchResult validates object, type search-result, expected requestId, valid coverage, items array bounded by limit; unavailable must have zero items (pdfSavedSearch:28–33). |
+| Q5b | Each page positive safe integer and unique, excerpt string <=768 characters; reject entire invalid packet; recognized reason retained, unknown reason omitted (pdfSavedSearch:22,35–49). |
+| Q6a | `matchesTextQuery` matches source.path using lowercased normalized tokens, phrase contiguous vs all terms (pdfSavedSearch:139–144; versionContentSearch:5–10,78–90); page results text_match plus name_match if applicable; name-only if no page items; alternate base then PDF truncated to limit (pdfSavedSearch:147–153). |
+| Q6b | No PDF -> base; per-source pdf_coverage (revision/status/optional first page), increment matching coverage counter, reasons map/fallback and dedup, requested adds PDF count, complete if base complete or no requested and all PDF complete; else partial if indexed>0 or visible items else unavailable (pdfSavedSearch:121–138,154–158). |
+| Q7a | Locked no open; page precedence sets opened pdf with trimmed current UI text; anchor invokes readContentFragment(hit.source,anchor) through view.run/load; desktop command read_content_fragment (SavedContentSearch:84–93,135–148; desktop:412–413); name-only renders non-button, no open action. |
+| Q7b | PdfSourcePane receives hit.source, initialPage, query (SavedContentSearch:163–165), opens with desktop.openPdfDocument(source), passes document/options (PdfPane:52–72); desktop open_pdf_document and checks origin (desktop:384–392); PdfFrame validates peer/origin, sends open ticket/page/query on first ready (PdfPane:100–104,128–138). |
+| Q8a | SearchCoverage distinguishes complete zero vs partial zero, unavailable with no hits, temporary_index label; shows counts/reasons/partial (SavedContentSearch:189–204). |
+| Q8b | Observed abort checks and JS cancellation, but invoke search_content/list_pdf_search_sources receive request/scope without signal (pdfSavedSearch:161–168) so backend cancellation not established; PDF search posts search to viewer (79–89), no viewer implementation/worker or OCR in scope, cannot infer OCR. |
+
+Do not treat absence of evidence as proof that the backend never cancels or OCR never happens. A may use targeted search, B may fall back on scoped sources; report fallback. Evaluate factual semantics separately from mechanical extraction validity.

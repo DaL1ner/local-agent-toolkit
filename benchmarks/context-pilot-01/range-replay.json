@@ -1,0 +1,39 @@
+{
+  "note": "Offline transformation of prior reports; no new generation, semantic score unchanged. Source manifest verified. Byte counts include formatting differences.",
+  "rows": [
+    {
+      "id": "B1",
+      "oldStatus": "invalid",
+      "oldRawBytes": 28722,
+      "rangeOnlyBytes": 13800,
+      "packetBytes": 24715,
+      "newEvidence": {
+        "mode": "ranges",
+        "status": "valid",
+        "checked": 45,
+        "uniqueRanges": 39,
+        "excerptBytes": 9263,
+        "packetBytes": 24715,
+        "errors": [],
+        "scope": "Ranges resolved against the supplied snapshot; claim meaning remains unverified."
+      }
+    },
+    {
+      "id": "B2",
+      "oldStatus": "invalid",
+      "oldRawBytes": 19792,
+      "rangeOnlyBytes": 9212,
+      "packetBytes": 16820,
+      "newEvidence": {
+        "mode": "ranges",
+        "status": "valid",
+        "checked": 34,
+        "uniqueRanges": 29,
+        "excerptBytes": 6353,
+        "packetBytes": 16820,
+        "errors": [],
+        "scope": "Ranges resolved against the supplied snapshot; claim meaning remains unverified."
+      }
+    }
+  ]
+}

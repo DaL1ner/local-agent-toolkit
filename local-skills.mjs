@@ -18,6 +18,7 @@ export const SKILL_CATALOG=Object.freeze([
   {id:'typed-async-tests',roles:['test_writer'],runner:'typescript',description:'Deterministic strict TypeScript async tests with typed deferred promises.'},
   {id:'implement-contract',roles:['implementer'],description:'Small implementation against an explicit contract; preserve public API and constraints.'},
   {id:'source-trace',roles:['explorer'],description:'Trace data and control flow across supplied functions, including guards and failure paths.'},
+  {id:'range-trace',roles:['explorer'],variantOf:'source-trace',description:'Trace complete question-specific evidence chains using compact numbered source ranges, without copying quotes.'},
   {id:'extract-facts',roles:['explorer'],description:'Extract compact, source-grounded facts and distinguish unknowns from interpretation.'},
   {id:'evidence-docs',roles:['documentation'],description:'Draft concise documentation from facts; separate proposals and implementation status.'}
 ].map(s=>Object.freeze({...s,roles:Object.freeze(s.roles)})));

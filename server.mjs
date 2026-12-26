@@ -3,6 +3,7 @@ import { pathToFileURL } from 'node:url';
 import { LocalAgent, ROLES, PROFILES, loadConfig } from './agent.mjs';
 import { SKILL_CATALOG, MAX_SKILLS } from './local-skills.mjs';
 import {runVerifiedTask} from './verified-task.mjs';
+import {checkTestCandidate} from './candidate-check.mjs';
 
 const VERSIONS=['2025-11-25','2025-06-18','2025-03-26','2024-11-05'];
 const TOOLS=[
@@ -27,10 +28,16 @@ const TOOLS=[
       maxOutputTokens:{type:'integer',minimum:64,description:'Optional total generation limit (thinking and final answer) within configured cap.'},
       reasoningBudgetTokens:{type:'integer',minimum:0,description:'Optional provider-dependent thinking budget; 0 requests immediate end of thinking. Must be at least 64 below maxOutputTokens. Cannot combine with profile. Application is not guaranteed.'},
       profile:{type:'string',enum:Object.keys(PROFILES),description:'Experimental reasoning presets: fast=0, standard=1024, deep=4096. Omit for legacy handling or use explicit reasoningBudgetTokens instead. Main agent chooses and verifies; no automatic retry.'},
-      evidenceMode:{type:'string',enum:['verified'],description:'Optional explorer-only mode with explicit files: number source lines and require JSON claims with exact quotes and ranges. Checks references against the sent snapshot, not semantic truth.'},
+      evidenceMode:{type:'string',enum:['verified','ranges'],description:'Explorer-only with explicit files. verified requires exact model quotes; ranges requires only references and returns deduplicated toolkit-extracted excerpts from the sent snapshot. Neither validates semantic truth.'},
       skills:{type:'array',maxItems:MAX_SKILLS,uniqueItems:true,items:{type:'string',enum:SKILL_CATALOG.map(s=>s.id)},description:'Optional focused instruction IDs, no paths or custom text. Select only relevant role-compatible skills; none by default. '+SKILL_CATALOG.map(s=>`${s.id} (${s.roles.join('/')}): ${s.description}`).join(' ')}
     }},
     annotations:{readOnlyHint:true,destructiveHint:false,idempotentHint:false,openWorldHint:true}
+  },
+  {
+    name:'check_test_candidate',
+    description:'Explicit service-only verifier: check one supplied candidate against an exact SHA-256-pinned, self-contained workspace source snapshot using the disconnected Docker service. No generation, no host execution, no repository writes, no arbitrary commands or fallback. Passing checks is not semantic proof.',
+    inputSchema:{type:'object',required:['runner','sourceFile','sourceSha256','candidate'],additionalProperties:false,properties:{runner:{type:'string',enum:['rust','typescript','javascript']},sourceFile:{type:'string',minLength:1,maxLength:1024},sourceSha256:{type:'string',pattern:'^[a-f0-9]{64}$'},candidate:{type:'string',minLength:1,maxLength:48000}}},
+    annotations:{readOnlyHint:false,destructiveHint:false,idempotentHint:false,openWorldHint:false}
   },
   {
     name:'run_verified_test_task',
@@ -47,7 +54,7 @@ const TOOLS=[
 const rpcResult=(id,result)=>({jsonrpc:'2.0',id,result});
 const rpcError=(id,code,message)=>({jsonrpc:'2.0',id:id??null,error:{code,message}});
 const toolResult=(body,isError=false)=>({content:[{type:'text',text:JSON.stringify(body)}],isError});
-export function createDispatcher(agent,{verifiedRunner=args=>runVerifiedTask(args,{agent})}={}) {
+export function createDispatcher(agent,{verifiedRunner=args=>runVerifiedTask(args,{agent}),candidateChecker=args=>checkTestCandidate(args,{agent})}={}) {
   let phase='new';
   return async msg=>{
     if(!msg || msg.jsonrpc!=='2.0' || typeof msg.method!=='string') return rpcError(msg?.id,-32600,'Invalid request');
@@ -85,6 +92,7 @@ export function createDispatcher(agent,{verifiedRunner=args=>runVerifiedTask(arg
         const result=await verifiedRunner(args);
         return rpcResult(id,toolResult(result,['error','blocked'].includes(result.status)));
       }
+      if(params.name==='check_test_candidate') return rpcResult(id,toolResult(await candidateChecker(args)));
       const result=await agent.run(args);
       return rpcResult(id,toolResult(result,result.status!=='ok'));
     } catch(e) {

@@ -1,0 +1,186 @@
+{
+  "note": "Observed session telemetry. Poll attribution identifies requests whose output was a wait call, not a measured cost counterfactual. Raw logs and candidate bodies are not copied.",
+  "rows": [
+    {
+      "mode": "A",
+      "rollout": "rollout-2026-12-26T18-10-24-01a2b2e7-2b21-7fc1-a179-24738e57362f.jsonl",
+      "model": "gpt-6.2-sol",
+      "effort": "medium",
+      "wallMs": 115743,
+      "cloud": {
+        "input_tokens": 135805,
+        "cached_input_tokens": 120500,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 4764,
+        "reasoning_output_tokens": 331,
+        "total_tokens": 140569,
+        "uncached_input_tokens": 15305
+      },
+      "poll": {
+        "calls": 0,
+        "input_tokens": 0,
+        "cached_input_tokens": 0,
+        "output_tokens": 0,
+        "reasoning_output_tokens": 0,
+        "total_tokens": 0
+      },
+      "tokenUpdates": 5,
+      "localUsage": {
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "total_tokens": 0
+      },
+      "calls": [
+        {
+          "tool": "check_test_candidate",
+          "kind": "pass",
+          "testCount": 7,
+          "usage": null,
+          "modelCalls": 0,
+          "durationMs": 6576.1272
+        },
+        {
+          "tool": "check_test_candidate",
+          "kind": "pass",
+          "testCount": 7,
+          "usage": null,
+          "modelCalls": 0,
+          "durationMs": 5803.8389
+        }
+      ],
+      "candidateSha256": "fe0c2d990cbcd31a7652665370b45c158a5f157b2395bbecb616fb222aab962d",
+      "manualTransfer": true
+    },
+    {
+      "mode": "B",
+      "rollout": "rollout-2026-12-26T18-14-43-01a2b2eb-2063-76c0-91ce-f49fc10e7858.jsonl",
+      "model": "gpt-6.2-sol",
+      "effort": "medium",
+      "wallMs": 191156,
+      "cloud": {
+        "input_tokens": 727588,
+        "cached_input_tokens": 697654,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 6995,
+        "reasoning_output_tokens": 317,
+        "total_tokens": 734583,
+        "uncached_input_tokens": 29934
+      },
+      "poll": {
+        "calls": 16,
+        "input_tokens": 445085,
+        "cached_input_tokens": 443747,
+        "output_tokens": 448,
+        "reasoning_output_tokens": 0,
+        "total_tokens": 445533
+      },
+      "tokenUpdates": 24,
+      "localUsage": {
+        "prompt_tokens": 1773,
+        "completion_tokens": 5221,
+        "total_tokens": 6994
+      },
+      "calls": [
+        {
+          "tool": "run_local_task",
+          "kind": "ok",
+          "testCount": null,
+          "usage": {
+            "prompt_tokens": 1773,
+            "completion_tokens": 5221,
+            "total_tokens": 6994
+          },
+          "modelCalls": 1,
+          "durationMs": 41426.9135
+        },
+        {
+          "tool": "check_test_candidate",
+          "kind": "pass",
+          "testCount": 33,
+          "usage": null,
+          "modelCalls": 0,
+          "durationMs": 5847.7256
+        }
+      ],
+      "candidateSha256": "b833d1f101d85a18d49a51c45e5f52cff1b2233d7cdcf33b1feb8a2ad187610c",
+      "manualTransfer": false
+    },
+    {
+      "mode": "C",
+      "rollout": "rollout-2026-12-26T18-18-12-01a2b2ee-51ad-7fd2-95e4-86b796382a96.jsonl",
+      "model": "gpt-6.2-sol",
+      "effort": "medium",
+      "wallMs": 240262,
+      "cloud": {
+        "input_tokens": 975212,
+        "cached_input_tokens": 949831,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 3318,
+        "reasoning_output_tokens": 287,
+        "total_tokens": 978530,
+        "uncached_input_tokens": 25381
+      },
+      "poll": {
+        "calls": 30,
+        "input_tokens": 812889,
+        "cached_input_tokens": 808125,
+        "output_tokens": 1017,
+        "reasoning_output_tokens": 146,
+        "total_tokens": 813906
+      },
+      "tokenUpdates": 35,
+      "localUsage": {
+        "prompt_tokens": 18702,
+        "completion_tokens": 18148,
+        "total_tokens": 36850
+      },
+      "calls": [
+        {
+          "tool": "run_verified_test_task",
+          "kind": "passed_checks",
+          "testCount": null,
+          "usage": {
+            "prompt_tokens": 18702,
+            "completion_tokens": 18148,
+            "total_tokens": 36850
+          },
+          "modelCalls": 3,
+          "attempts": [
+            {
+              "number": 1,
+              "kind": "compile",
+              "testCount": null,
+              "generationMs": 45374,
+              "verificationMs": 5910
+            },
+            {
+              "number": 2,
+              "kind": "test",
+              "testCount": null,
+              "generationMs": 53995,
+              "verificationMs": 6254
+            },
+            {
+              "number": 3,
+              "kind": "pass",
+              "testCount": 31,
+              "generationMs": 56163,
+              "verificationMs": 6011
+            }
+          ],
+          "durationMs": 180106.7561
+        },
+        {
+          "tool": "check_test_candidate",
+          "kind": "pass",
+          "testCount": 31,
+          "usage": null,
+          "modelCalls": 0,
+          "durationMs": 6098.6307
+        }
+      ],
+      "candidateSha256": "812188e71ba635c94737e4f3dc19bd75b40813dd8371a633c94f780b536ce4cf",
+      "manualTransfer": false
+    }
+  ]
+}
