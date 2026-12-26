@@ -1,0 +1,20 @@
+{
+  "id": "T5",
+  "repetition": 1,
+  "pairId": "T5-1",
+  "strategy": "paired",
+  "profile": "standard",
+  "maxRepairs": 2,
+  "retryRegression": true,
+  "attemptCount": 1,
+  "usage": {
+    "prompt_tokens": 978,
+    "completion_tokens": 2434,
+    "total_tokens": 3412
+  },
+  "cycleElapsedMs": 28666,
+  "generationAndVerificationMs": 28664,
+  "hiddenChecks": 1,
+  "hiddenElapsedMs": 3218,
+  "physicalElapsedMs": 31884
+}

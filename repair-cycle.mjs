@@ -10,8 +10,9 @@ function normalizeCandidate(output){
 
 // generate and verify are trusted caller-supplied adapters. Neither this module nor
 // the MCP server executes returned code. The verifier must enforce isolation itself.
-export async function runRepairCycle({request,generate,verify,maxRepairs=2,onAttempt=async()=>{}}){
+export async function runRepairCycle({request,generate,verify,maxRepairs=2,retryRegression=false,onAttempt=async()=>{}}){
   if(!Number.isInteger(maxRepairs)||maxRepairs<0||maxRepairs>2) throw new Error('Invalid maxRepairs (0..2)');
+  if(typeof retryRegression!=='boolean')throw new Error('Invalid retryRegression');
   if(request?.role!=='test_writer') throw new Error('Only test_writer supported');
   if(typeof request.task!=='string'||!request.task.trim()||Buffer.byteLength(request.task)>16384||
      !['standard','deep'].includes(request.profile)||request.maxOutputTokens!==8192||
@@ -50,7 +51,17 @@ export async function runRepairCycle({request,generate,verify,maxRepairs=2,onAtt
             next={...next,...initial,task:next.task};
           }
           best=attempt;
-        }else reason=attempt.comparison.reason;
+        }else {
+          reason=attempt.comparison.reason;
+          if(retryRegression&&reason==='coverage-regression'&&i<=maxRepairs){
+            const accepted=best.verification;
+            next=buildRepairRequest({contract:initial.task,candidate:best.candidate,report:accepted.report,
+              diagnostic:accepted.diagnostic,regressedReport:report});
+            next={...next,...initial,task:next.task};
+            attempt.recoveryFrom=best.number;
+            reason='repair-limit';
+          }
+        }
       }catch(error){attempt.error='verification-error';attempt.verificationError=String(error?.message??'Unknown verifier error').slice(0,512);}
       attempt.verificationMs=Date.now()-v;
     }

@@ -1,0 +1,21 @@
+{
+  "id": "T5",
+  "repetition": 1,
+  "pairId": "T5-1",
+  "strategy": "deep",
+  "profile": "deep",
+  "maxRepairs": 0,
+  "retryRegression": false,
+  "image": "sha256:57701ab7c5e907b8a28c043c4ae5dad66156fc2016bc05602f07d688cf2c0202",
+  "request": {
+    "role": "test_writer",
+    "task": "Write runnable JavaScript ESM node:test tests for export applyCommand(state,command) from './subject.mjs'. Input state has id (nonempty string), status from draft/submitted/approved/rejected, revision a nonnegative safe integer below MAX_SAFE_INTEGER. Command is a string. Valid transitions: draft + submit -> submitted; submitted + approve -> approved; submitted + reject -> rejected; rejected + reopen -> draft. All other state/command combinations, including unknown commands, return null. Every valid transition returns a fresh object exactly {id,status,revision}, preserving id and incrementing revision exactly once; input state is never mutated. Cover the transition matrix, invalid commands, boundary revision and identity/immutability. Use node:assert/strict and no dependencies. Return only complete test code.",
+    "profile": "deep",
+    "maxOutputTokens": 8192,
+    "skills": [
+      "contract-tests",
+      "node-tests-examples"
+    ],
+    "model": "models\\Ternary-Bonsai-2.5-27B-PTQ1_0-mtp.gguf"
+  }
+}

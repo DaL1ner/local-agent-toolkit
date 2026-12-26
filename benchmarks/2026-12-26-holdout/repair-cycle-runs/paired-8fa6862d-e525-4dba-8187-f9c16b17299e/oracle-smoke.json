@@ -1,0 +1,44 @@
+[
+  {
+    "id": "T4",
+    "hidden": false,
+    "baselinePass": true,
+    "detected": 11,
+    "mutants": 11
+  },
+  {
+    "id": "T4",
+    "hidden": true,
+    "baselinePass": true,
+    "detected": 4,
+    "mutants": 4
+  },
+  {
+    "id": "T5",
+    "hidden": false,
+    "baselinePass": true,
+    "detected": 11,
+    "mutants": 11
+  },
+  {
+    "id": "T5",
+    "hidden": true,
+    "baselinePass": true,
+    "detected": 4,
+    "mutants": 4
+  },
+  {
+    "id": "T6",
+    "hidden": false,
+    "baselinePass": true,
+    "detected": 10,
+    "mutants": 10
+  },
+  {
+    "id": "T6",
+    "hidden": true,
+    "baselinePass": true,
+    "detected": 4,
+    "mutants": 4
+  }
+]

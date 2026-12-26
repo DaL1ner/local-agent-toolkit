@@ -1,0 +1,233 @@
+{
+  "number": 1,
+  "request": {
+    "role": "test_writer",
+    "task": "Write complete runnable JavaScript ESM node:test tests for async export loadOrFetch(key,cache,fetcher) from './subject.mjs'. Contract: await cache.get(key) exactly once. If it returns anything except undefined (including null and 0), return that value and never call fetcher or cache.put. On undefined, await fetcher(key) exactly once, then await cache.put(key,fetchedValue) exactly once, then return the fetched value unchanged. Fetched values can be null or 0. If any of get, fetcher or put rejects, propagate exactly the same error instance, and do not call subsequent operations. Verify exact argument lists (including no extra arguments), order, normal and negative cases, and that each async stage is awaited before the next stage or final settlement. Use independent mocks and deterministic controlled promises, no packages. Use node:assert/strict. Return only runnable JavaScript, no production code or Markdown fences.",
+    "profile": "standard",
+    "maxOutputTokens": 8192,
+    "skills": [
+      "contract-tests",
+      "node-tests-examples",
+      "async-js-tests-examples"
+    ],
+    "model": "models\\Ternary-Bonsai-2.5-27B-PTQ1_0-mtp.gguf"
+  },
+  "response": {
+    "status": "ok",
+    "role": "test_writer",
+    "modelRequested": "models\\Ternary-Bonsai-2.5-27B-PTQ1_0-mtp.gguf",
+    "modelReported": "models\\Ternary-Bonsai-2.5-27B-PTQ1_0-mtp.gguf",
+    "finishReason": "stop",
+    "files": [],
+    "inputBytes": 7473,
+    "maxOutputTokens": 8192,
+    "elapsedMs": 28597,
+    "usage": {
+      "prompt_tokens": 1595,
+      "completion_tokens": 3690,
+      "total_tokens": 5285
+    },
+    "output": "import { test } from 'node:test';\nimport assert from 'node:assert/strict';\nimport { setImmediate } from 'node:timers/promises';\nimport { loadOrFetch } from './subject.mjs';\n\nfunction gate() {\n  let resolve;\n  let reject;\n  const promise = new Promise((res, rej) => {\n    resolve = res;\n    reject = rej;\n  });\n  return { promise, resolve, reject };\n}\n\nfunction recordingMock(name, fn, log) {\n  return async (...args) => {\n    log.push([name, ...args]);\n    return fn(...args);\n  };\n}\n\nfunction makeCache(getImpl, putImpl, log) {\n  return {\n    get: recordingMock('get', getImpl, log),\n    put: recordingMock('put', putImpl, log),\n  };\n}\n\nfunction makeFetcher(fetcherImpl, log) {\n  return recordingMock('fetcher', fetcherImpl, log);\n}\n\ntest('returns cached null and does not call fetcher or put', async () => {\n  const log = [];\n  const cache = makeCache(async () => null, async () => undefined, log);\n  const fetcher = makeFetcher(async () => 'fetched', log);\n\n  const result = await loadOrFetch('key', cache, fetcher);\n\n  assert.equal(result, null);\n  assert.deepEqual(log, [['get', 'key']]);\n});\n\ntest('returns cached zero and does not call fetcher or put', async () => {\n  const log = [];\n  const cache = makeCache(async () => 0, async () => undefined, log);\n  const fetcher = makeFetcher(async () => 'fetched', log);\n\n  const result = await loadOrFetch('key', cache, fetcher);\n\n  assert.equal(result, 0);\n  assert.deepEqual(log, [['get', 'key']]);\n});\n\ntest('returns cached object unchanged and does not call fetcher or put', async () => {\n  const cached = { value: 1 };\n  const log = [];\n  const cache = makeCache(async () => cached, async () => undefined, log);\n  const fetcher = makeFetcher(async () => 'fetched', log);\n\n  const result = await loadOrFetch('key', cache, fetcher);\n\n  assert.equal(result, cached);\n  assert.deepEqual(log, [['get', 'key']]);\n});\n\ntest('fetches undefined cache value, stores it, and returns it', async () => {\n  const log = [];\n  const cache = makeCache(async () => undefined, async () => undefined, log);\n  const fetcher = makeFetcher(async () => 'fetched', log);\n\n  const result = await loadOrFetch('key', cache, fetcher);\n\n  assert.equal(result, 'fetched');\n  assert.deepEqual(log, [\n    ['get', 'key'],\n    ['fetcher', 'key'],\n    ['put', 'key', 'fetched'],\n  ]);\n});\n\ntest('fetches undefined cache value, stores null, and returns null', async () => {\n  const log = [];\n  const cache = makeCache(async () => undefined, async () => undefined, log);\n  const fetcher = makeFetcher(async () => null, log);\n\n  const result = await loadOrFetch('key', cache, fetcher);\n\n  assert.equal(result, null);\n  assert.deepEqual(log, [\n    ['get', 'key'],\n    ['fetcher', 'key'],\n    ['put', 'key', null],\n  ]);\n});\n\ntest('fetches undefined cache value, stores zero, and returns zero', async () => {\n  const log = [];\n  const cache = makeCache(async () => undefined, async () => undefined, log);\n  const fetcher = makeFetcher(async () => 0, log);\n\n  const result = await loadOrFetch('key', cache, fetcher);\n\n  assert.equal(result, 0);\n  assert.deepEqual(log, [\n    ['get', 'key'],\n    ['fetcher', 'key'],\n    ['put', 'key', 0],\n  ]);\n});\n\ntest('propagates the same error from cache.get and does not call fetcher or put', async () => {\n  const expectedError = new Error('get failed');\n  const log = [];\n  const cache = makeCache(async () => {\n    throw expectedError;\n  }, async () => undefined, log);\n  const fetcher = makeFetcher(async () => 'fetched', log);\n\n  await assert.rejects(\n    () => loadOrFetch('key', cache, fetcher),\n    (actual) => actual === expectedError\n  );\n\n  assert.deepEqual(log, [['get', 'key']]);\n});\n\ntest('propagates the same error from fetcher and does not call put', async () => {\n  const expectedError = new Error('fetcher failed');\n  const log = [];\n  const cache = makeCache(async () => undefined, async () => undefined, log);\n  const fetcher = makeFetcher(async () => {\n    throw expectedError;\n  }, log);\n\n  await assert.rejects(\n    () => loadOrFetch('key', cache, fetcher),\n    (actual) => actual === expectedError\n  );\n\n  assert.deepEqual(log, [\n    ['get', 'key'],\n    ['fetcher', 'key'],\n  ]);\n});\n\ntest('propagates the same error from cache.put and does not return a value', async () => {\n  const expectedError = new Error('put failed');\n  const log = [];\n  const cache = makeCache(async () => undefined, async () => {\n    throw expectedError;\n  }, log);\n  const fetcher = makeFetcher(async () => 'fetched', log);\n\n  await assert.rejects(\n    () => loadOrFetch('key', cache, fetcher),\n    (actual) => actual === expectedError\n  );\n\n  assert.deepEqual(log, [\n    ['get', 'key'],\n    ['fetcher', 'key'],\n    ['put', 'key', 'fetched'],\n  ]);\n});\n\ntest('awaits cache.get before calling fetcher', async () => {\n  const log = [];\n  const getGate = gate();\n  const cache = makeCache(async () => getGate.promise, async () => undefined, log);\n  const fetcher = makeFetcher(async () => 'fetched', log);\n\n  const operation = loadOrFetch('key', cache, fetcher);\n  let settled = false;\n  operation.then(\n    () => {\n      settled = true;\n    },\n    () => {\n      settled = true;\n    }\n  );\n\n  try {\n    await setImmediate();\n    assert.equal(settled, false);\n    assert.deepEqual(log, [['get', 'key']]);\n  } finally {\n    getGate.resolve(undefined);\n  }\n\n  assert.equal(await operation, 'fetched');\n  assert.deepEqual(log, [\n    ['get', 'key'],\n    ['fetcher', 'key'],\n    ['put', 'key', 'fetched'],\n  ]);\n});\n\ntest('awaits fetcher before calling cache.put', async () => {\n  const log = [];\n  const fetcherGate = gate();\n  const cache = makeCache(async () => undefined, async () => undefined, log);\n  const fetcher = makeFetcher(async () => fetcherGate.promise, log);\n\n  const operation = loadOrFetch('key', cache, fetcher);\n  let settled = false;\n  operation.then(\n    () => {\n      settled = true;\n    },\n    () => {\n      settled = true;\n    }\n  );\n\n  try {\n    await setImmediate();\n    assert.equal(settled, false);\n    assert.deepEqual(log, [\n      ['get', 'key'],\n      ['fetcher', 'key'],\n    ]);\n  } finally {\n    fetcherGate.resolve('fetched');\n  }\n\n  assert.equal(await operation, 'fetched');\n  assert.deepEqual(log, [\n    ['get', 'key'],\n    ['fetcher', 'key'],\n    ['put', 'key', 'fetched'],\n  ]);\n});\n\ntest('awaits cache.put before final settlement', async () => {\n  const log = [];\n  const putGate = gate();\n  const cache = makeCache(async () => undefined, async () => putGate.promise, log);\n  const fetcher = makeFetcher(async () => 'fetched', log);\n\n  const operation = loadOrFetch('key', cache, fetcher);\n  let settled = false;\n  operation.then(\n    () => {\n      settled = true;\n    },\n    () => {\n      settled = true;\n    }\n  );\n\n  try {\n    await setImmediate();\n    assert.equal(settled, false);\n    assert.deepEqual(log, [\n      ['get', 'key'],\n      ['fetcher', 'key'],\n      ['put', 'key', 'fetched'],\n    ]);\n  } finally {\n    putGate.resolve(undefined);\n  }\n\n  assert.equal(await operation, 'fetched');\n  assert.deepEqual(log, [\n    ['get', 'key'],\n    ['fetcher', 'key'],\n    ['put', 'key', 'fetched'],\n  ]);\n});\n\ntest('awaits a rejected cache.get before final rejection', async () => {\n  const expectedError = new Error('get failed');\n  const log = [];\n  const getGate = gate();\n  const cache = makeCache(async () => getGate.promise, async () => undefined, log);\n  const fetcher = makeFetcher(async () => 'fetched', log);\n\n  const operation = loadOrFetch('key', cache, fetcher);\n  const check = assert.rejects(\n    operation,\n    (actual) => actual === expectedError\n  );\n  check.catch(() => {});\n\n  try {\n    await setImmediate();\n    assert.deepEqual(log, [['get', 'key']]);\n  } finally {\n    getGate.reject(expectedError);\n  }\n\n  await check;\n});\n\ntest('awaits a rejected fetcher before final rejection', async () => {\n  const expectedError = new Error('fetcher failed');\n  const log = [];\n  const fetcherGate = gate();\n  const cache = makeCache(async () => undefined, async () => undefined, log);\n  const fetcher = makeFetcher(async () => fetcherGate.promise, log);\n\n  const operation = loadOrFetch('key', cache, fetcher);\n  const check = assert.rejects(\n    operation,\n    (actual) => actual === expectedError\n  );\n  check.catch(() => {});\n\n  try {\n    await setImmediate();\n    assert.deepEqual(log, [\n      ['get', 'key'],\n      ['fetcher', 'key'],\n    ]);\n  } finally {\n    fetcherGate.reject(expectedError);\n  }\n\n  await check;\n});\n\ntest('awaits a rejected cache.put before final rejection', async () => {\n  const expectedError = new Error('put failed');\n  const log = [];\n  const putGate = gate();\n  const cache = makeCache(async () => undefined, async () => putGate.promise, log);\n  const fetcher = makeFetcher(async () => 'fetched', log);\n\n  const operation = loadOrFetch('key', cache, fetcher);\n  const check = assert.rejects(\n    operation,\n    (actual) => actual === expectedError\n  );\n  check.catch(() => {});\n\n  try {\n    await setImmediate();\n    assert.deepEqual(log, [\n      ['get', 'key'],\n      ['fetcher', 'key'],\n      ['put', 'key', 'fetched'],\n    ]);\n  } finally {\n    putGate.reject(expectedError);\n  }\n\n  await check;\n});",
+    "skills": [
+      {
+        "id": "contract-tests",
+        "bytes": 860,
+        "sha256": "9351da1feabace3d9d8f3e8d4fb4796b9060d521c531a3d6dbf59d6b1d0683b4"
+      },
+      {
+        "id": "node-tests-examples",
+        "bytes": 1949,
+        "sha256": "61217bcaa450c8776758022a17fb3bb991c130e81a2b6d04cb77c1cd0f460e98"
+      },
+      {
+        "id": "async-js-tests-examples",
+        "bytes": 2726,
+        "sha256": "b36598152c304e2907906809bf5d44a01951671f810d3184ec925b084268f989"
+      }
+    ],
+    "profile": "standard",
+    "evidence": null,
+    "reasoningBudgetTokensRequested": 1024,
+    "nominalAnswerTokens": 7168,
+    "diagnostics": {
+      "contentPresent": true,
+      "contentChars": 9130,
+      "reasoningPresent": true,
+      "reasoningChars": 4509,
+      "reasoningTokens": null,
+      "reasoningBudgetApplied": null
+    },
+    "verification": "Untrusted candidate; not executed or independently verified."
+  },
+  "generationMs": 28609,
+  "candidate": "import { test } from 'node:test';\nimport assert from 'node:assert/strict';\nimport { setImmediate } from 'node:timers/promises';\nimport { loadOrFetch } from './subject.mjs';\n\nfunction gate() {\n  let resolve;\n  let reject;\n  const promise = new Promise((res, rej) => {\n    resolve = res;\n    reject = rej;\n  });\n  return { promise, resolve, reject };\n}\n\nfunction recordingMock(name, fn, log) {\n  return async (...args) => {\n    log.push([name, ...args]);\n    return fn(...args);\n  };\n}\n\nfunction makeCache(getImpl, putImpl, log) {\n  return {\n    get: recordingMock('get', getImpl, log),\n    put: recordingMock('put', putImpl, log),\n  };\n}\n\nfunction makeFetcher(fetcherImpl, log) {\n  return recordingMock('fetcher', fetcherImpl, log);\n}\n\ntest('returns cached null and does not call fetcher or put', async () => {\n  const log = [];\n  const cache = makeCache(async () => null, async () => undefined, log);\n  const fetcher = makeFetcher(async () => 'fetched', log);\n\n  const result = await loadOrFetch('key', cache, fetcher);\n\n  assert.equal(result, null);\n  assert.deepEqual(log, [['get', 'key']]);\n});\n\ntest('returns cached zero and does not call fetcher or put', async () => {\n  const log = [];\n  const cache = makeCache(async () => 0, async () => undefined, log);\n  const fetcher = makeFetcher(async () => 'fetched', log);\n\n  const result = await loadOrFetch('key', cache, fetcher);\n\n  assert.equal(result, 0);\n  assert.deepEqual(log, [['get', 'key']]);\n});\n\ntest('returns cached object unchanged and does not call fetcher or put', async () => {\n  const cached = { value: 1 };\n  const log = [];\n  const cache = makeCache(async () => cached, async () => undefined, log);\n  const fetcher = makeFetcher(async () => 'fetched', log);\n\n  const result = await loadOrFetch('key', cache, fetcher);\n\n  assert.equal(result, cached);\n  assert.deepEqual(log, [['get', 'key']]);\n});\n\ntest('fetches undefined cache value, stores it, and returns it', async () => {\n  const log = [];\n  const cache = makeCache(async () => undefined, async () => undefined, log);\n  const fetcher = makeFetcher(async () => 'fetched', log);\n\n  const result = await loadOrFetch('key', cache, fetcher);\n\n  assert.equal(result, 'fetched');\n  assert.deepEqual(log, [\n    ['get', 'key'],\n    ['fetcher', 'key'],\n    ['put', 'key', 'fetched'],\n  ]);\n});\n\ntest('fetches undefined cache value, stores null, and returns null', async () => {\n  const log = [];\n  const cache = makeCache(async () => undefined, async () => undefined, log);\n  const fetcher = makeFetcher(async () => null, log);\n\n  const result = await loadOrFetch('key', cache, fetcher);\n\n  assert.equal(result, null);\n  assert.deepEqual(log, [\n    ['get', 'key'],\n    ['fetcher', 'key'],\n    ['put', 'key', null],\n  ]);\n});\n\ntest('fetches undefined cache value, stores zero, and returns zero', async () => {\n  const log = [];\n  const cache = makeCache(async () => undefined, async () => undefined, log);\n  const fetcher = makeFetcher(async () => 0, log);\n\n  const result = await loadOrFetch('key', cache, fetcher);\n\n  assert.equal(result, 0);\n  assert.deepEqual(log, [\n    ['get', 'key'],\n    ['fetcher', 'key'],\n    ['put', 'key', 0],\n  ]);\n});\n\ntest('propagates the same error from cache.get and does not call fetcher or put', async () => {\n  const expectedError = new Error('get failed');\n  const log = [];\n  const cache = makeCache(async () => {\n    throw expectedError;\n  }, async () => undefined, log);\n  const fetcher = makeFetcher(async () => 'fetched', log);\n\n  await assert.rejects(\n    () => loadOrFetch('key', cache, fetcher),\n    (actual) => actual === expectedError\n  );\n\n  assert.deepEqual(log, [['get', 'key']]);\n});\n\ntest('propagates the same error from fetcher and does not call put', async () => {\n  const expectedError = new Error('fetcher failed');\n  const log = [];\n  const cache = makeCache(async () => undefined, async () => undefined, log);\n  const fetcher = makeFetcher(async () => {\n    throw expectedError;\n  }, log);\n\n  await assert.rejects(\n    () => loadOrFetch('key', cache, fetcher),\n    (actual) => actual === expectedError\n  );\n\n  assert.deepEqual(log, [\n    ['get', 'key'],\n    ['fetcher', 'key'],\n  ]);\n});\n\ntest('propagates the same error from cache.put and does not return a value', async () => {\n  const expectedError = new Error('put failed');\n  const log = [];\n  const cache = makeCache(async () => undefined, async () => {\n    throw expectedError;\n  }, log);\n  const fetcher = makeFetcher(async () => 'fetched', log);\n\n  await assert.rejects(\n    () => loadOrFetch('key', cache, fetcher),\n    (actual) => actual === expectedError\n  );\n\n  assert.deepEqual(log, [\n    ['get', 'key'],\n    ['fetcher', 'key'],\n    ['put', 'key', 'fetched'],\n  ]);\n});\n\ntest('awaits cache.get before calling fetcher', async () => {\n  const log = [];\n  const getGate = gate();\n  const cache = makeCache(async () => getGate.promise, async () => undefined, log);\n  const fetcher = makeFetcher(async () => 'fetched', log);\n\n  const operation = loadOrFetch('key', cache, fetcher);\n  let settled = false;\n  operation.then(\n    () => {\n      settled = true;\n    },\n    () => {\n      settled = true;\n    }\n  );\n\n  try {\n    await setImmediate();\n    assert.equal(settled, false);\n    assert.deepEqual(log, [['get', 'key']]);\n  } finally {\n    getGate.resolve(undefined);\n  }\n\n  assert.equal(await operation, 'fetched');\n  assert.deepEqual(log, [\n    ['get', 'key'],\n    ['fetcher', 'key'],\n    ['put', 'key', 'fetched'],\n  ]);\n});\n\ntest('awaits fetcher before calling cache.put', async () => {\n  const log = [];\n  const fetcherGate = gate();\n  const cache = makeCache(async () => undefined, async () => undefined, log);\n  const fetcher = makeFetcher(async () => fetcherGate.promise, log);\n\n  const operation = loadOrFetch('key', cache, fetcher);\n  let settled = false;\n  operation.then(\n    () => {\n      settled = true;\n    },\n    () => {\n      settled = true;\n    }\n  );\n\n  try {\n    await setImmediate();\n    assert.equal(settled, false);\n    assert.deepEqual(log, [\n      ['get', 'key'],\n      ['fetcher', 'key'],\n    ]);\n  } finally {\n    fetcherGate.resolve('fetched');\n  }\n\n  assert.equal(await operation, 'fetched');\n  assert.deepEqual(log, [\n    ['get', 'key'],\n    ['fetcher', 'key'],\n    ['put', 'key', 'fetched'],\n  ]);\n});\n\ntest('awaits cache.put before final settlement', async () => {\n  const log = [];\n  const putGate = gate();\n  const cache = makeCache(async () => undefined, async () => putGate.promise, log);\n  const fetcher = makeFetcher(async () => 'fetched', log);\n\n  const operation = loadOrFetch('key', cache, fetcher);\n  let settled = false;\n  operation.then(\n    () => {\n      settled = true;\n    },\n    () => {\n      settled = true;\n    }\n  );\n\n  try {\n    await setImmediate();\n    assert.equal(settled, false);\n    assert.deepEqual(log, [\n      ['get', 'key'],\n      ['fetcher', 'key'],\n      ['put', 'key', 'fetched'],\n    ]);\n  } finally {\n    putGate.resolve(undefined);\n  }\n\n  assert.equal(await operation, 'fetched');\n  assert.deepEqual(log, [\n    ['get', 'key'],\n    ['fetcher', 'key'],\n    ['put', 'key', 'fetched'],\n  ]);\n});\n\ntest('awaits a rejected cache.get before final rejection', async () => {\n  const expectedError = new Error('get failed');\n  const log = [];\n  const getGate = gate();\n  const cache = makeCache(async () => getGate.promise, async () => undefined, log);\n  const fetcher = makeFetcher(async () => 'fetched', log);\n\n  const operation = loadOrFetch('key', cache, fetcher);\n  const check = assert.rejects(\n    operation,\n    (actual) => actual === expectedError\n  );\n  check.catch(() => {});\n\n  try {\n    await setImmediate();\n    assert.deepEqual(log, [['get', 'key']]);\n  } finally {\n    getGate.reject(expectedError);\n  }\n\n  await check;\n});\n\ntest('awaits a rejected fetcher before final rejection', async () => {\n  const expectedError = new Error('fetcher failed');\n  const log = [];\n  const fetcherGate = gate();\n  const cache = makeCache(async () => undefined, async () => undefined, log);\n  const fetcher = makeFetcher(async () => fetcherGate.promise, log);\n\n  const operation = loadOrFetch('key', cache, fetcher);\n  const check = assert.rejects(\n    operation,\n    (actual) => actual === expectedError\n  );\n  check.catch(() => {});\n\n  try {\n    await setImmediate();\n    assert.deepEqual(log, [\n      ['get', 'key'],\n      ['fetcher', 'key'],\n    ]);\n  } finally {\n    fetcherGate.reject(expectedError);\n  }\n\n  await check;\n});\n\ntest('awaits a rejected cache.put before final rejection', async () => {\n  const expectedError = new Error('put failed');\n  const log = [];\n  const putGate = gate();\n  const cache = makeCache(async () => undefined, async () => putGate.promise, log);\n  const fetcher = makeFetcher(async () => 'fetched', log);\n\n  const operation = loadOrFetch('key', cache, fetcher);\n  const check = assert.rejects(\n    operation,\n    (actual) => actual === expectedError\n  );\n  check.catch(() => {});\n\n  try {\n    await setImmediate();\n    assert.deepEqual(log, [\n      ['get', 'key'],\n      ['fetcher', 'key'],\n      ['put', 'key', 'fetched'],\n    ]);\n  } finally {\n    putGate.reject(expectedError);\n  }\n\n  await check;\n});\n",
+  "verification": {
+    "report": {
+      "id": "T3",
+      "baselinePass": true,
+      "mutants": 21,
+      "detected": 21,
+      "outcomes": [
+        {
+          "name": "correct",
+          "expectedPass": true,
+          "actualPass": true,
+          "verified": true,
+          "exit": 0
+        },
+        {
+          "name": "falsy cache miss",
+          "expectedPass": false,
+          "actualPass": false,
+          "verified": true,
+          "exit": 1
+        },
+        {
+          "name": "wrong get key",
+          "expectedPass": false,
+          "actualPass": false,
+          "verified": true,
+          "exit": 1
+        },
+        {
+          "name": "extra get argument",
+          "expectedPass": false,
+          "actualPass": false,
+          "verified": true,
+          "exit": 1
+        },
+        {
+          "name": "wrong fetch key",
+          "expectedPass": false,
+          "actualPass": false,
+          "verified": true,
+          "exit": 1
+        },
+        {
+          "name": "extra fetch argument",
+          "expectedPass": false,
+          "actualPass": false,
+          "verified": true,
+          "exit": 1
+        },
+        {
+          "name": "wrong put value",
+          "expectedPass": false,
+          "actualPass": false,
+          "verified": true,
+          "exit": 1
+        },
+        {
+          "name": "extra put argument",
+          "expectedPass": false,
+          "actualPass": false,
+          "verified": true,
+          "exit": 1
+        },
+        {
+          "name": "duplicate get",
+          "expectedPass": false,
+          "actualPass": false,
+          "verified": true,
+          "exit": 1
+        },
+        {
+          "name": "duplicate fetch",
+          "expectedPass": false,
+          "actualPass": false,
+          "verified": true,
+          "exit": 1
+        },
+        {
+          "name": "duplicate put",
+          "expectedPass": false,
+          "actualPass": false,
+          "verified": true,
+          "exit": 1
+        },
+        {
+          "name": "fetch before read settles",
+          "expectedPass": false,
+          "actualPass": false,
+          "verified": true,
+          "exit": 1
+        },
+        {
+          "name": "write before fetch settles",
+          "expectedPass": false,
+          "actualPass": false,
+          "verified": true,
+          "exit": 1
+        },
+        {
+          "name": "premature return for pending put",
+          "expectedPass": false,
+          "actualPass": false,
+          "verified": true,
+          "exit": 1
+        },
+        {
+          "name": "wrong return after fetch",
+          "expectedPass": false,
+          "actualPass": false,
+          "verified": true,
+          "exit": 1
+        },
+        {
+          "name": "coerce fetched value",
+          "expectedPass": false,
+          "actualPass": false,
+          "verified": true,
+          "exit": 1
+        },
+        {
+          "name": "swallow read error",
+          "expectedPass": false,
+          "actualPass": false,
+          "verified": true,
+          "exit": 1
+        },
+        {
+          "name": "swallow fetch error",
+          "expectedPass": false,
+          "actualPass": false,
+          "verified": true,
+          "exit": 1
+        },
+        {
+          "name": "swallow put error",
+          "expectedPass": false,
+          "actualPass": false,
+          "verified": true,
+          "exit": 1
+        },
+        {
+          "name": "clone read error",
+          "expectedPass": false,
+          "actualPass": false,
+          "verified": true,
+          "exit": 1
+        },
+        {
+          "name": "clone fetch error",
+          "expectedPass": false,
+          "actualPass": false,
+          "verified": true,
+          "exit": 1
+        },
+        {
+          "name": "clone put error",
+          "expectedPass": false,
+          "actualPass": false,
+          "verified": true,
+          "exit": 1
+        }
+      ]
+    }
+  },
+  "comparison": {
+    "accept": true,
+    "reason": "initial"
+  },
+  "verificationMs": 13029
+}

@@ -1,0 +1,78 @@
+{
+  "image": "sha256:57701ab7c5e907b8a28c043c4ae5dad66156fc2016bc05602f07d688cf2c0202",
+  "model": "models\\Ternary-Bonsai-2.5-27B-PTQ1_0-mtp.gguf",
+  "plan": [
+    {
+      "id": "T4",
+      "strategy": "deep",
+      "profile": "deep",
+      "maxRepairs": 0,
+      "retryRegression": false,
+      "repetition": 1
+    },
+    {
+      "id": "T4",
+      "strategy": "standard",
+      "profile": "standard",
+      "maxRepairs": 0,
+      "retryRegression": false,
+      "repetition": 1
+    },
+    {
+      "id": "T4",
+      "strategy": "repair",
+      "profile": "standard",
+      "maxRepairs": 2,
+      "retryRegression": true,
+      "repetition": 1
+    },
+    {
+      "id": "T5",
+      "strategy": "standard",
+      "profile": "standard",
+      "maxRepairs": 0,
+      "retryRegression": false,
+      "repetition": 1
+    },
+    {
+      "id": "T5",
+      "strategy": "repair",
+      "profile": "standard",
+      "maxRepairs": 2,
+      "retryRegression": true,
+      "repetition": 1
+    },
+    {
+      "id": "T5",
+      "strategy": "deep",
+      "profile": "deep",
+      "maxRepairs": 0,
+      "retryRegression": false,
+      "repetition": 1
+    },
+    {
+      "id": "T6",
+      "strategy": "repair",
+      "profile": "standard",
+      "maxRepairs": 2,
+      "retryRegression": true,
+      "repetition": 1
+    },
+    {
+      "id": "T6",
+      "strategy": "deep",
+      "profile": "deep",
+      "maxRepairs": 0,
+      "retryRegression": false,
+      "repetition": 1
+    },
+    {
+      "id": "T6",
+      "strategy": "standard",
+      "profile": "standard",
+      "maxRepairs": 0,
+      "retryRegression": false,
+      "repetition": 1
+    }
+  ]
+}

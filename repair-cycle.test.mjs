@@ -50,3 +50,21 @@ test('rejects invalid limits and task roles before generating',async()=>{
   await assert.rejects(runRepairCycle({...f.options,request:{...request,role:'implementer'}}),/test_writer/);
   assert.equal(f.calls.length,0);
 });
+test('experimental recovery retries from the saved best after a coverage regression',async()=>{
+  const f=fixture([verification(true,['extra argument']),verification(true,['premature settlement']),verification(true,['extra argument','premature settlement'])]);
+  const r=await runRepairCycle({...f.options,retryRegression:true});
+  assert.equal(r.status,'complete');assert.equal(r.bestAttempt,3);
+  assert.equal(f.calls.length,3);assert.equal(r.attempts[1].comparison.accept,false);
+  const payload=JSON.parse(f.calls[2].task.split('\n').at(-1));
+  assert.equal(payload.priorCandidate,'// candidate 1\n');
+  assert.deepEqual(payload.verificationFeedback.regressedBehaviors,['extra argument']);
+  assert.deepEqual(payload.verificationFeedback.behaviors,['premature settlement']);
+});
+test('recovery cannot exceed the existing limit or accept a second regression',async()=>{
+  const f=fixture([verification(true,['extra argument']),verification(true,['premature settlement']),verification(true,['premature settlement'])]);
+  const r=await runRepairCycle({...f.options,retryRegression:true});
+  assert.equal(r.bestAttempt,1);assert.equal(r.reason,'coverage-regression');assert.equal(f.calls.length,3);
+  const g=fixture([verification(true,['extra argument']),verification(true,['premature settlement'])]);
+  assert.equal((await runRepairCycle({...g.options,retryRegression:true,maxRepairs:1})).bestAttempt,1);
+  assert.equal(g.calls.length,2);
+});

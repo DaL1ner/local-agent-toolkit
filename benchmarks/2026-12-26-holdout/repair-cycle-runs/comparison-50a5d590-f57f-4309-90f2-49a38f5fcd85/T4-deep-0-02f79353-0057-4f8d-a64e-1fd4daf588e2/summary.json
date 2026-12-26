@@ -1,0 +1,32 @@
+{
+  "id": "T4",
+  "strategy": "deep",
+  "profile": "deep",
+  "maxRepairs": 0,
+  "retryRegression": false,
+  "repetition": 1,
+  "image": "sha256:57701ab7c5e907b8a28c043c4ae5dad66156fc2016bc05602f07d688cf2c0202",
+  "model": "models\\Ternary-Bonsai-2.5-27B-PTQ1_0-mtp.gguf",
+  "status": "partial",
+  "reason": "repair-limit",
+  "bestAttempt": 1,
+  "attemptCount": 1,
+  "expectedMutants": 11,
+  "baselinePass": true,
+  "detected": 10,
+  "mutants": 11,
+  "usage": {
+    "prompt_tokens": 982,
+    "completion_tokens": 6119,
+    "total_tokens": 7101
+  },
+  "elapsedMs": 65854,
+  "runDirectory": "D:\\workspace\\local-agent-toolkit\\benchmarks\\2026-12-26-holdout\\repair-cycle-runs\\comparison-50a5d590-f57f-4309-90f2-49a38f5fcd85\\T4-deep-0-02f79353-0057-4f8d-a64e-1fd4daf588e2\\",
+  "hidden": {
+    "baselinePass": true,
+    "detected": 3,
+    "mutants": 4
+  },
+  "hiddenElapsedMs": 3249,
+  "totalElapsedMs": 69103
+}

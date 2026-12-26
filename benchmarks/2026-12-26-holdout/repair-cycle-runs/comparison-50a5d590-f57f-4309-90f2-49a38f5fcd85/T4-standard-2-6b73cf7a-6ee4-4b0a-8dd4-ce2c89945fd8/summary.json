@@ -1,0 +1,32 @@
+{
+  "id": "T4",
+  "strategy": "repair",
+  "profile": "standard",
+  "maxRepairs": 2,
+  "retryRegression": true,
+  "repetition": 1,
+  "image": "sha256:57701ab7c5e907b8a28c043c4ae5dad66156fc2016bc05602f07d688cf2c0202",
+  "model": "models\\Ternary-Bonsai-2.5-27B-PTQ1_0-mtp.gguf",
+  "status": "failed",
+  "reason": "baseline-failure",
+  "bestAttempt": 1,
+  "attemptCount": 2,
+  "expectedMutants": 11,
+  "baselinePass": false,
+  "detected": null,
+  "mutants": 11,
+  "usage": {
+    "prompt_tokens": 6589,
+    "completion_tokens": 6542,
+    "total_tokens": 13131
+  },
+  "elapsedMs": 73214,
+  "runDirectory": "D:\\workspace\\local-agent-toolkit\\benchmarks\\2026-12-26-holdout\\repair-cycle-runs\\comparison-50a5d590-f57f-4309-90f2-49a38f5fcd85\\T4-standard-2-6b73cf7a-6ee4-4b0a-8dd4-ce2c89945fd8\\",
+  "hidden": {
+    "baselinePass": false,
+    "detected": null,
+    "mutants": 4
+  },
+  "hiddenElapsedMs": 2995,
+  "totalElapsedMs": 76209
+}

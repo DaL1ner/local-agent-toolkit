@@ -1,0 +1,156 @@
+{
+  "number": 1,
+  "request": {
+    "role": "test_writer",
+    "task": "Write runnable JavaScript ESM node:test tests for async export collectResults(ids,fetchOne) from './subject.mjs'. ids is an array of strings or numbers and may contain duplicates. For each id in original order call async fetchOne(id) exactly once with exactly one argument, await its completion before starting the next, and return a fresh array of {id,value} preserving order, original id type and fetched value unchanged (including null, 0, and object identity). Empty input returns [] and makes no calls. On any rejection propagate exactly the same Error instance and never call later ids. Do not mutate input. Verify the asynchronous stage ordering and final promise remains pending until last fetch resolves using controlled promises; no arbitrary sleeps. Use node:assert/strict and no dependencies. Return only complete test code.",
+    "profile": "deep",
+    "maxOutputTokens": 8192,
+    "skills": [
+      "contract-tests",
+      "node-tests-examples",
+      "async-js-tests-examples"
+    ],
+    "model": "models\\Ternary-Bonsai-2.5-27B-PTQ1_0-mtp.gguf"
+  },
+  "response": {
+    "status": "ok",
+    "role": "test_writer",
+    "modelRequested": "models\\Ternary-Bonsai-2.5-27B-PTQ1_0-mtp.gguf",
+    "modelReported": "models\\Ternary-Bonsai-2.5-27B-PTQ1_0-mtp.gguf",
+    "finishReason": "stop",
+    "files": [],
+    "inputBytes": 7382,
+    "maxOutputTokens": 8192,
+    "elapsedMs": 55491,
+    "usage": {
+      "prompt_tokens": 1567,
+      "completion_tokens": 5759,
+      "total_tokens": 7326
+    },
+    "output": "import { test } from 'node:test';\nimport assert from 'node:assert/strict';\nimport { setImmediate } from 'node:timers/promises';\nimport { collectResults } from './subject.mjs';\n\nfunction gate() {\n  let resolve, reject;\n  const promise = new Promise((res, rej) => {\n    resolve = res;\n    reject = rej;\n  });\n  return { promise, resolve, reject };\n}\n\ntest('returns an empty array and makes no fetch calls for empty input', async () => {\n  const ids = [];\n  const log = [];\n  const fetchOne = (...args) => {\n    log.push(args);\n    return 'should-not-be-called';\n  };\n\n  const result = await collectResults(ids, fetchOne);\n\n  assert.deepEqual(result, []);\n  assert.deepEqual(log, []);\n  assert.deepEqual(ids, []);\n});\n\ntest('calls fetchOne once per id in original order with exactly one argument', async () => {\n  const ids = ['a', 'b', 'c'];\n  const log = [];\n  const fetchOne = (...args) => {\n    log.push(args);\n    return args[0];\n  };\n\n  const result = await collectResults(ids, fetchOne);\n\n  assert.deepEqual(log, [['a'], ['b'], ['c']]);\n  assert.deepEqual(result, [\n    { id: 'a', value: 'a' },\n    { id: 'b', value: 'b' },\n    { id: 'c', value: 'c' },\n  ]);\n  assert.deepEqual(ids, ['a', 'b', 'c']);\n});\n\ntest('awaits each fetch before starting the next and stays pending until the last fetch resolves', async () => {\n  const ids = ['a', 'b', 'c'];\n  const log = [];\n  const gates = {\n    a: gate(),\n    b: gate(),\n    c: gate(),\n  };\n\n  const fetchOne = (id) => {\n    log.push(id);\n    return gates[id].promise;\n  };\n\n  const operation = collectResults(ids, fetchOne);\n  let settled = false;\n  operation.then(\n    () => {\n      settled = true;\n    },\n    () => {\n      settled = true;\n    },\n  );\n\n  await setImmediate();\n  assert.equal(settled, false);\n  assert.deepEqual(log, ['a']);\n\n  gates.a.resolve('value-a');\n  await setImmediate();\n  assert.equal(settled, false);\n  assert.deepEqual(log, ['a', 'b']);\n\n  gates.b.resolve('value-b');\n  await setImmediate();\n  assert.equal(settled, false);\n  assert.deepEqual(log, ['a', 'b', 'c']);\n\n  gates.c.resolve('value-c');\n  assert.deepEqual(await operation, [\n    { id: 'a', value: 'value-a' },\n    { id: 'b', value: 'value-b' },\n    { id: 'c', value: 'value-c' },\n  ]);\n});\n\ntest('preserves original id types and fetched values, including null, 0, and object identity', async () => {\n  const ids = [1, '1', 2];\n  const objectValue = { marker: 'keep' };\n  const log = [];\n  const fetchOne = (...args) => {\n    log.push(args);\n    if (args[0] === 1) return null;\n    if (args[0] === '1') return 0;\n    return objectValue;\n  };\n\n  const result = await collectResults(ids, fetchOne);\n\n  assert.deepEqual(log, [[1], ['1'], [2]]);\n  assert.equal(result.length, 3);\n\n  assert.equal(result[0].id, 1);\n  assert.equal(result[0].value, null);\n\n  assert.equal(result[1].id, '1');\n  assert.equal(result[1].value, 0);\n\n  assert.equal(result[2].id, 2);\n  assert.equal(result[2].value, objectValue);\n\n  assert.deepEqual(ids, [1, '1', 2]);\n});\n\ntest('supports duplicate ids and calls fetchOne once for each occurrence', async () => {\n  const ids = ['a', 'a', 1, 1];\n  const log = [];\n  const fetchOne = (...args) => {\n    log.push(args);\n    return args[0];\n  };\n\n  const result = await collectResults(ids, fetchOne);\n\n  assert.deepEqual(log, [['a'], ['a'], [1], [1]]);\n  assert.deepEqual(result, [\n    { id: 'a', value: 'a' },\n    { id: 'a', value: 'a' },\n    { id: 1, value: 1 },\n    { id: 1, value: 1 },\n  ]);\n  assert.deepEqual(ids, ['a', 'a', 1, 1]);\n});\n\ntest('does not mutate the input array', async () => {\n  const ids = ['a', 'b', 'c'];\n  const originalIds = [...ids];\n  const fetchOne = (id) => id;\n\n  await collectResults(ids, fetchOne);\n\n  assert.deepEqual(ids, originalIds);\n  assert.equal(ids.length, 3);\n  assert.equal(ids[0], 'a');\n  assert.equal(ids[1], 'b');\n  assert.equal(ids[2], 'c');\n});\n\ntest('propagates the same Error instance when the first fetch rejects and never calls later ids', async () => {\n  const ids = ['a', 'b', 'c'];\n  const log = [];\n  const gates = {\n    a: gate(),\n    b: gate(),\n    c: gate(),\n  };\n  const expectedError = new Error('first fetch failed');\n\n  const fetchOne = (id) => {\n    log.push(id);\n    return gates[id].promise;\n  };\n\n  const operation = collectResults(ids, fetchOne);\n  const check = assert.rejects(operation, (actual) => actual === expectedError);\n  check.catch(() => {});\n\n  await setImmediate();\n  assert.deepEqual(log, ['a']);\n\n  gates.a.reject(expectedError);\n  await setImmediate();\n  assert.deepEqual(log, ['a']);\n\n  await check;\n});\n\ntest('propagates the same Error instance when a later fetch rejects and never calls subsequent ids', async () => {\n  const ids = ['a', 'b', 'c'];\n  const log = [];\n  const gates = {\n    a: gate(),\n    b: gate(),\n    c: gate(),\n  };\n  const expectedError = new Error('second fetch failed');\n\n  const fetchOne = (id) => {\n    log.push(id);\n    return gates[id].promise;\n  };\n\n  const operation = collectResults(ids, fetchOne);\n  const check = assert.rejects(operation, (actual) => actual === expectedError);\n  check.catch(() => {});\n\n  await setImmediate();\n  assert.deepEqual(log, ['a']);\n\n  gates.a.resolve('value-a');\n  await setImmediate();\n  assert.deepEqual(log, ['a', 'b']);\n\n  gates.b.reject(expectedError);\n  await setImmediate();\n  assert.deepEqual(log, ['a', 'b']);\n\n  await check;\n});",
+    "skills": [
+      {
+        "id": "contract-tests",
+        "bytes": 860,
+        "sha256": "9351da1feabace3d9d8f3e8d4fb4796b9060d521c531a3d6dbf59d6b1d0683b4"
+      },
+      {
+        "id": "node-tests-examples",
+        "bytes": 1949,
+        "sha256": "61217bcaa450c8776758022a17fb3bb991c130e81a2b6d04cb77c1cd0f460e98"
+      },
+      {
+        "id": "async-js-tests-examples",
+        "bytes": 2726,
+        "sha256": "b36598152c304e2907906809bf5d44a01951671f810d3184ec925b084268f989"
+      }
+    ],
+    "profile": "deep",
+    "evidence": null,
+    "reasoningBudgetTokensRequested": 4096,
+    "nominalAnswerTokens": 4096,
+    "diagnostics": {
+      "contentPresent": true,
+      "contentChars": 5338,
+      "reasoningPresent": true,
+      "reasoningChars": 17819,
+      "reasoningTokens": null,
+      "reasoningBudgetApplied": null
+    },
+    "verification": "Untrusted candidate; not executed or independently verified."
+  },
+  "generationMs": 55501,
+  "candidate": "import { test } from 'node:test';\nimport assert from 'node:assert/strict';\nimport { setImmediate } from 'node:timers/promises';\nimport { collectResults } from './subject.mjs';\n\nfunction gate() {\n  let resolve, reject;\n  const promise = new Promise((res, rej) => {\n    resolve = res;\n    reject = rej;\n  });\n  return { promise, resolve, reject };\n}\n\ntest('returns an empty array and makes no fetch calls for empty input', async () => {\n  const ids = [];\n  const log = [];\n  const fetchOne = (...args) => {\n    log.push(args);\n    return 'should-not-be-called';\n  };\n\n  const result = await collectResults(ids, fetchOne);\n\n  assert.deepEqual(result, []);\n  assert.deepEqual(log, []);\n  assert.deepEqual(ids, []);\n});\n\ntest('calls fetchOne once per id in original order with exactly one argument', async () => {\n  const ids = ['a', 'b', 'c'];\n  const log = [];\n  const fetchOne = (...args) => {\n    log.push(args);\n    return args[0];\n  };\n\n  const result = await collectResults(ids, fetchOne);\n\n  assert.deepEqual(log, [['a'], ['b'], ['c']]);\n  assert.deepEqual(result, [\n    { id: 'a', value: 'a' },\n    { id: 'b', value: 'b' },\n    { id: 'c', value: 'c' },\n  ]);\n  assert.deepEqual(ids, ['a', 'b', 'c']);\n});\n\ntest('awaits each fetch before starting the next and stays pending until the last fetch resolves', async () => {\n  const ids = ['a', 'b', 'c'];\n  const log = [];\n  const gates = {\n    a: gate(),\n    b: gate(),\n    c: gate(),\n  };\n\n  const fetchOne = (id) => {\n    log.push(id);\n    return gates[id].promise;\n  };\n\n  const operation = collectResults(ids, fetchOne);\n  let settled = false;\n  operation.then(\n    () => {\n      settled = true;\n    },\n    () => {\n      settled = true;\n    },\n  );\n\n  await setImmediate();\n  assert.equal(settled, false);\n  assert.deepEqual(log, ['a']);\n\n  gates.a.resolve('value-a');\n  await setImmediate();\n  assert.equal(settled, false);\n  assert.deepEqual(log, ['a', 'b']);\n\n  gates.b.resolve('value-b');\n  await setImmediate();\n  assert.equal(settled, false);\n  assert.deepEqual(log, ['a', 'b', 'c']);\n\n  gates.c.resolve('value-c');\n  assert.deepEqual(await operation, [\n    { id: 'a', value: 'value-a' },\n    { id: 'b', value: 'value-b' },\n    { id: 'c', value: 'value-c' },\n  ]);\n});\n\ntest('preserves original id types and fetched values, including null, 0, and object identity', async () => {\n  const ids = [1, '1', 2];\n  const objectValue = { marker: 'keep' };\n  const log = [];\n  const fetchOne = (...args) => {\n    log.push(args);\n    if (args[0] === 1) return null;\n    if (args[0] === '1') return 0;\n    return objectValue;\n  };\n\n  const result = await collectResults(ids, fetchOne);\n\n  assert.deepEqual(log, [[1], ['1'], [2]]);\n  assert.equal(result.length, 3);\n\n  assert.equal(result[0].id, 1);\n  assert.equal(result[0].value, null);\n\n  assert.equal(result[1].id, '1');\n  assert.equal(result[1].value, 0);\n\n  assert.equal(result[2].id, 2);\n  assert.equal(result[2].value, objectValue);\n\n  assert.deepEqual(ids, [1, '1', 2]);\n});\n\ntest('supports duplicate ids and calls fetchOne once for each occurrence', async () => {\n  const ids = ['a', 'a', 1, 1];\n  const log = [];\n  const fetchOne = (...args) => {\n    log.push(args);\n    return args[0];\n  };\n\n  const result = await collectResults(ids, fetchOne);\n\n  assert.deepEqual(log, [['a'], ['a'], [1], [1]]);\n  assert.deepEqual(result, [\n    { id: 'a', value: 'a' },\n    { id: 'a', value: 'a' },\n    { id: 1, value: 1 },\n    { id: 1, value: 1 },\n  ]);\n  assert.deepEqual(ids, ['a', 'a', 1, 1]);\n});\n\ntest('does not mutate the input array', async () => {\n  const ids = ['a', 'b', 'c'];\n  const originalIds = [...ids];\n  const fetchOne = (id) => id;\n\n  await collectResults(ids, fetchOne);\n\n  assert.deepEqual(ids, originalIds);\n  assert.equal(ids.length, 3);\n  assert.equal(ids[0], 'a');\n  assert.equal(ids[1], 'b');\n  assert.equal(ids[2], 'c');\n});\n\ntest('propagates the same Error instance when the first fetch rejects and never calls later ids', async () => {\n  const ids = ['a', 'b', 'c'];\n  const log = [];\n  const gates = {\n    a: gate(),\n    b: gate(),\n    c: gate(),\n  };\n  const expectedError = new Error('first fetch failed');\n\n  const fetchOne = (id) => {\n    log.push(id);\n    return gates[id].promise;\n  };\n\n  const operation = collectResults(ids, fetchOne);\n  const check = assert.rejects(operation, (actual) => actual === expectedError);\n  check.catch(() => {});\n\n  await setImmediate();\n  assert.deepEqual(log, ['a']);\n\n  gates.a.reject(expectedError);\n  await setImmediate();\n  assert.deepEqual(log, ['a']);\n\n  await check;\n});\n\ntest('propagates the same Error instance when a later fetch rejects and never calls subsequent ids', async () => {\n  const ids = ['a', 'b', 'c'];\n  const log = [];\n  const gates = {\n    a: gate(),\n    b: gate(),\n    c: gate(),\n  };\n  const expectedError = new Error('second fetch failed');\n\n  const fetchOne = (id) => {\n    log.push(id);\n    return gates[id].promise;\n  };\n\n  const operation = collectResults(ids, fetchOne);\n  const check = assert.rejects(operation, (actual) => actual === expectedError);\n  check.catch(() => {});\n\n  await setImmediate();\n  assert.deepEqual(log, ['a']);\n\n  gates.a.resolve('value-a');\n  await setImmediate();\n  assert.deepEqual(log, ['a', 'b']);\n\n  gates.b.reject(expectedError);\n  await setImmediate();\n  assert.deepEqual(log, ['a', 'b']);\n\n  await check;\n});\n",
+  "verification": {
+    "report": {
+      "id": "T6",
+      "baselinePass": true,
+      "mutants": 10,
+      "detected": 10,
+      "outcomes": [
+        {
+          "name": "correct",
+          "expectedPass": true,
+          "actualPass": true,
+          "verified": true,
+          "exit": 0
+        },
+        {
+          "name": "parallel rather than sequential",
+          "expectedPass": false,
+          "actualPass": false,
+          "verified": true,
+          "exit": 1
+        },
+        {
+          "name": "duplicate identifiers skipped",
+          "expectedPass": false,
+          "actualPass": false,
+          "verified": true,
+          "exit": 1
+        },
+        {
+          "name": "wrong fetch argument",
+          "expectedPass": false,
+          "actualPass": false,
+          "verified": true,
+          "exit": 1
+        },
+        {
+          "name": "extra fetch argument",
+          "expectedPass": false,
+          "actualPass": false,
+          "verified": true,
+          "exit": 1
+        },
+        {
+          "name": "value coerced",
+          "expectedPass": false,
+          "actualPass": false,
+          "verified": true,
+          "exit": 1
+        },
+        {
+          "name": "results reversed",
+          "expectedPass": false,
+          "actualPass": false,
+          "verified": true,
+          "exit": 1
+        },
+        {
+          "name": "rejection swallowed",
+          "expectedPass": false,
+          "actualPass": false,
+          "verified": true,
+          "exit": 1
+        },
+        {
+          "name": "rejection cloned",
+          "expectedPass": false,
+          "actualPass": false,
+          "verified": true,
+          "exit": 1
+        },
+        {
+          "name": "continues after rejection",
+          "expectedPass": false,
+          "actualPass": false,
+          "verified": true,
+          "exit": 1
+        },
+        {
+          "name": "premature settlement",
+          "expectedPass": false,
+          "actualPass": false,
+          "verified": true,
+          "exit": 1
+        }
+      ]
+    }
+  },
+  "comparison": {
+    "accept": true,
+    "reason": "initial"
+  },
+  "verificationMs": 7861
+}

@@ -1,0 +1,20 @@
+{
+  "id": "T6",
+  "repetition": 3,
+  "pairId": "T6-3",
+  "strategy": "paired",
+  "profile": "standard",
+  "maxRepairs": 2,
+  "retryRegression": true,
+  "attemptCount": 2,
+  "usage": {
+    "prompt_tokens": 5795,
+    "completion_tokens": 5339,
+    "total_tokens": 11134
+  },
+  "cycleElapsedMs": 58911,
+  "generationAndVerificationMs": 58905,
+  "hiddenChecks": 2,
+  "hiddenElapsedMs": 6124,
+  "physicalElapsedMs": 65035
+}

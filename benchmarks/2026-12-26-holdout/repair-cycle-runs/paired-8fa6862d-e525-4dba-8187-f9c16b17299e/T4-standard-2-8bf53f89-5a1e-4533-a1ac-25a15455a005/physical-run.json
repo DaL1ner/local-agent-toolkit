@@ -1,0 +1,20 @@
+{
+  "id": "T4",
+  "repetition": 1,
+  "pairId": "T4-1",
+  "strategy": "paired",
+  "profile": "standard",
+  "maxRepairs": 2,
+  "retryRegression": true,
+  "attemptCount": 1,
+  "usage": {
+    "prompt_tokens": 982,
+    "completion_tokens": 3051,
+    "total_tokens": 4033
+  },
+  "cycleElapsedMs": 33396,
+  "generationAndVerificationMs": 33393,
+  "hiddenChecks": 1,
+  "hiddenElapsedMs": 3062,
+  "physicalElapsedMs": 36458
+}

@@ -1,3 +1,4 @@
+import {getHoldoutCases,HOLDOUT_IDS} from './holdout-oracle.mjs';
 import path from 'node:path';
 import { tmpdir } from 'node:os';
 import { mkdtempSync,writeFileSync,unlinkSync,rmdirSync,chmodSync } from 'node:fs';
@@ -48,7 +49,9 @@ const variants={
     ['clone put error',t3.replace('cache.put(key,fetched)','cache.put(key,fetched).catch(e=>{throw new Error(e.message)})')]
   ]
 };
-export function getBenchmarkCases(id){
+export function getBenchmarkCases(id,{hidden=false}={}){
+  if(HOLDOUT_IDS.includes(id))return getHoldoutCases(id,{hidden});
+  if(hidden)throw new Error('No hidden oracle for benchmark');
   if(!Object.hasOwn(variants,id)) throw new Error('Unknown benchmark ID');
   const base=id==='T2'?t2:t3;
   const declaration=id==='T2'?'saveOnce(key,value,store)':'loadOrFetch(key,cache,fetcher)';
@@ -111,11 +114,11 @@ function compactDiagnostic(text){
 
 // Never mount project directories, user directories, environment files or Docker sockets.
 // Each oracle case receives only the two freshly written synthetic files.
-export function verifyInDocker(id,candidate,image){
+export function verifyInDocker(id,candidate,image,{hidden=false}={}){
   if(!IMAGE_ID.test(image)) throw new Error('Expected immutable Docker image ID');
   if(typeof candidate!=='string'||!candidate.trim()||candidate.includes('\0')||Buffer.byteLength(candidate)>65536)
     throw new Error('Invalid candidate');
-  const cases=getBenchmarkCases(id),outcomes=[];
+  const cases=getBenchmarkCases(id,{hidden}),outcomes=[];
   const fixture=mkdtempSync(path.join(tmpdir(),'local-agent-docker-'));
   const subject=path.join(fixture,'subject.mjs'),test=path.join(fixture,'candidate.test.mjs');
   let diagnostic;
@@ -135,5 +138,5 @@ export function verifyInDocker(id,candidate,image){
     rmdirSync(fixture);
   }
   const baselinePass=outcomes[0].actualPass;
-  return {report:{id,baselinePass,mutants:outcomes.length-1,detected:baselinePass?outcomes.slice(1).filter(o=>o.verified).length:null,outcomes},diagnostic};
+  return {report:{id:hidden?id+"-hidden":id,baselinePass,mutants:outcomes.length-1,detected:baselinePass?outcomes.slice(1).filter(o=>o.verified).length:null,outcomes},diagnostic};
 }

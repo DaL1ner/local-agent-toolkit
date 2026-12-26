@@ -1,0 +1,158 @@
+{
+  "number": 1,
+  "request": {
+    "role": "test_writer",
+    "task": "Write runnable JavaScript ESM node:test tests for export applyCommand(state,command) from './subject.mjs'. Input state has id (nonempty string), status from draft/submitted/approved/rejected, revision a nonnegative safe integer below MAX_SAFE_INTEGER. Command is a string. Valid transitions: draft + submit -> submitted; submitted + approve -> approved; submitted + reject -> rejected; rejected + reopen -> draft. All other state/command combinations, including unknown commands, return null. Every valid transition returns a fresh object exactly {id,status,revision}, preserving id and incrementing revision exactly once; input state is never mutated. Cover the transition matrix, invalid commands, boundary revision and identity/immutability. Use node:assert/strict and no dependencies. Return only complete test code.",
+    "profile": "deep",
+    "maxOutputTokens": 8192,
+    "skills": [
+      "contract-tests",
+      "node-tests-examples"
+    ],
+    "model": "models\\Ternary-Bonsai-2.5-27B-PTQ1_0-mtp.gguf"
+  },
+  "response": {
+    "status": "ok",
+    "role": "test_writer",
+    "modelRequested": "models\\Ternary-Bonsai-2.5-27B-PTQ1_0-mtp.gguf",
+    "modelReported": "models\\Ternary-Bonsai-2.5-27B-PTQ1_0-mtp.gguf",
+    "finishReason": "stop",
+    "files": [],
+    "inputBytes": 4555,
+    "maxOutputTokens": 8192,
+    "elapsedMs": 51058,
+    "usage": {
+      "prompt_tokens": 978,
+      "completion_tokens": 5507,
+      "total_tokens": 6485
+    },
+    "output": "import { test } from 'node:test';\nimport assert from 'node:assert/strict';\nimport { applyCommand } from './subject.mjs';\n\nconst makeState = (status, revision = 0, id = 'id-1') => ({ id, status, revision });\n\nconst assertValidTransition = (status, command, expectedStatus, revision = 0, id = 'id-1') => {\n  const state = makeState(status, revision, id);\n  const original = { ...state };\n  const result = applyCommand(state, command);\n\n  assert.notEqual(result, state);\n  assert.deepEqual(result, { id, status: expectedStatus, revision: revision + 1 });\n  assert.equal(result.id, id);\n  assert.equal(result.status, expectedStatus);\n  assert.equal(result.revision, revision + 1);\n  assert.deepEqual(state, original);\n};\n\nconst assertInvalidTransition = (status, command, revision = 0, id = 'id-1') => {\n  const state = makeState(status, revision, id);\n  const original = { ...state };\n  const result = applyCommand(state, command);\n\n  assert.equal(result, null);\n  assert.deepEqual(state, original);\n};\n\ntest('draft + submit -> submitted', () => {\n  assertValidTransition('draft', 'submit', 'submitted');\n});\n\ntest('submitted + approve -> approved', () => {\n  assertValidTransition('submitted', 'approve', 'approved');\n});\n\ntest('submitted + reject -> rejected', () => {\n  assertValidTransition('submitted', 'reject', 'rejected');\n});\n\ntest('rejected + reopen -> draft', () => {\n  assertValidTransition('rejected', 'reopen', 'draft');\n});\n\ntest('draft + approve -> null', () => {\n  assertInvalidTransition('draft', 'approve');\n});\n\ntest('draft + reject -> null', () => {\n  assertInvalidTransition('draft', 'reject');\n});\n\ntest('draft + reopen -> null', () => {\n  assertInvalidTransition('draft', 'reopen');\n});\n\ntest('draft + unknown command -> null', () => {\n  assertInvalidTransition('draft', 'unknown');\n});\n\ntest('submitted + submit -> null', () => {\n  assertInvalidTransition('submitted', 'submit');\n});\n\ntest('submitted + reopen -> null', () => {\n  assertInvalidTransition('submitted', 'reopen');\n});\n\ntest('submitted + unknown command -> null', () => {\n  assertInvalidTransition('submitted', 'unknown');\n});\n\ntest('approved + submit -> null', () => {\n  assertInvalidTransition('approved', 'submit');\n});\n\ntest('approved + approve -> null', () => {\n  assertInvalidTransition('approved', 'approve');\n});\n\ntest('approved + reject -> null', () => {\n  assertInvalidTransition('approved', 'reject');\n});\n\ntest('approved + reopen -> null', () => {\n  assertInvalidTransition('approved', 'reopen');\n});\n\ntest('approved + unknown command -> null', () => {\n  assertInvalidTransition('approved', 'unknown');\n});\n\ntest('rejected + submit -> null', () => {\n  assertInvalidTransition('rejected', 'submit');\n});\n\ntest('rejected + approve -> null', () => {\n  assertInvalidTransition('rejected', 'approve');\n});\n\ntest('rejected + reject -> null', () => {\n  assertInvalidTransition('rejected', 'reject');\n});\n\ntest('rejected + unknown command -> null', () => {\n  assertInvalidTransition('rejected', 'unknown');\n});\n\ntest('unknown command is case-sensitive', () => {\n  assertInvalidTransition('draft', 'SUBMIT');\n  assertInvalidTransition('draft', 'Submit');\n  assertInvalidTransition('submitted', 'Approve');\n  assertInvalidTransition('submitted', 'Reject');\n  assertInvalidTransition('rejected', 'Reopen');\n});\n\ntest('empty command is invalid', () => {\n  assertInvalidTransition('draft', '');\n  assertInvalidTransition('submitted', '');\n  assertInvalidTransition('approved', '');\n  assertInvalidTransition('rejected', '');\n});\n\ntest('revision 0 increments to 1', () => {\n  assertValidTransition('draft', 'submit', 'submitted', 0);\n});\n\ntest('revision MAX_SAFE_INTEGER - 1 increments to MAX_SAFE_INTEGER', () => {\n  assertValidTransition('draft', 'submit', 'submitted', MAX_SAFE_INTEGER - 1);\n});\n\ntest('boundary revision is preserved for submitted + approve', () => {\n  assertValidTransition('submitted', 'approve', 'approved', MAX_SAFE_INTEGER - 1);\n});\n\ntest('boundary revision is preserved for submitted + reject', () => {\n  assertValidTransition('submitted', 'reject', 'rejected', MAX_SAFE_INTEGER - 1);\n});\n\ntest('boundary revision is preserved for rejected + reopen', () => {\n  assertValidTransition('rejected', 'reopen', 'draft', MAX_SAFE_INTEGER - 1);\n});\n\ntest('valid transition returns a fresh object', () => {\n  const state = makeState('draft', 0, 'fresh-id');\n  const result = applyCommand(state, 'submit');\n\n  assert.notEqual(result, state);\n  assert.equal(result.id, 'fresh-id');\n  assert.equal(result.status, 'submitted');\n  assert.equal(result.revision, 1);\n});\n\ntest('valid transition preserves id', () => {\n  const state = makeState('draft', 7, 'preserve-me');\n  const result = applyCommand(state, 'submit');\n\n  assert.equal(result.id, 'preserve-me');\n});\n\ntest('valid transition increments revision exactly once', () => {\n  const state = makeState('submitted', 42, 'rev-id');\n  const result = applyCommand(state, 'approve');\n\n  assert.equal(result.revision, 43);\n});\n\ntest('invalid transition does not mutate input state', () => {\n  const state = makeState('draft', 3, 'immutable-id');\n  const original = { ...state };\n\n  applyCommand(state, 'approve');\n\n  assert.deepEqual(state, original);\n});\n\ntest('valid transition does not mutate input state', () => {\n  const state = makeState('draft', 3, 'immutable-id');\n  const original = { ...state };\n\n  applyCommand(state, 'submit');\n\n  assert.deepEqual(state, original);\n});",
+    "skills": [
+      {
+        "id": "contract-tests",
+        "bytes": 860,
+        "sha256": "9351da1feabace3d9d8f3e8d4fb4796b9060d521c531a3d6dbf59d6b1d0683b4"
+      },
+      {
+        "id": "node-tests-examples",
+        "bytes": 1949,
+        "sha256": "61217bcaa450c8776758022a17fb3bb991c130e81a2b6d04cb77c1cd0f460e98"
+      }
+    ],
+    "profile": "deep",
+    "evidence": null,
+    "reasoningBudgetTokensRequested": 4096,
+    "nominalAnswerTokens": 4096,
+    "diagnostics": {
+      "contentPresent": true,
+      "contentChars": 5426,
+      "reasoningPresent": true,
+      "reasoningChars": 18506,
+      "reasoningTokens": null,
+      "reasoningBudgetApplied": null
+    },
+    "verification": "Untrusted candidate; not executed or independently verified."
+  },
+  "generationMs": 51068,
+  "candidate": "import { test } from 'node:test';\nimport assert from 'node:assert/strict';\nimport { applyCommand } from './subject.mjs';\n\nconst makeState = (status, revision = 0, id = 'id-1') => ({ id, status, revision });\n\nconst assertValidTransition = (status, command, expectedStatus, revision = 0, id = 'id-1') => {\n  const state = makeState(status, revision, id);\n  const original = { ...state };\n  const result = applyCommand(state, command);\n\n  assert.notEqual(result, state);\n  assert.deepEqual(result, { id, status: expectedStatus, revision: revision + 1 });\n  assert.equal(result.id, id);\n  assert.equal(result.status, expectedStatus);\n  assert.equal(result.revision, revision + 1);\n  assert.deepEqual(state, original);\n};\n\nconst assertInvalidTransition = (status, command, revision = 0, id = 'id-1') => {\n  const state = makeState(status, revision, id);\n  const original = { ...state };\n  const result = applyCommand(state, command);\n\n  assert.equal(result, null);\n  assert.deepEqual(state, original);\n};\n\ntest('draft + submit -> submitted', () => {\n  assertValidTransition('draft', 'submit', 'submitted');\n});\n\ntest('submitted + approve -> approved', () => {\n  assertValidTransition('submitted', 'approve', 'approved');\n});\n\ntest('submitted + reject -> rejected', () => {\n  assertValidTransition('submitted', 'reject', 'rejected');\n});\n\ntest('rejected + reopen -> draft', () => {\n  assertValidTransition('rejected', 'reopen', 'draft');\n});\n\ntest('draft + approve -> null', () => {\n  assertInvalidTransition('draft', 'approve');\n});\n\ntest('draft + reject -> null', () => {\n  assertInvalidTransition('draft', 'reject');\n});\n\ntest('draft + reopen -> null', () => {\n  assertInvalidTransition('draft', 'reopen');\n});\n\ntest('draft + unknown command -> null', () => {\n  assertInvalidTransition('draft', 'unknown');\n});\n\ntest('submitted + submit -> null', () => {\n  assertInvalidTransition('submitted', 'submit');\n});\n\ntest('submitted + reopen -> null', () => {\n  assertInvalidTransition('submitted', 'reopen');\n});\n\ntest('submitted + unknown command -> null', () => {\n  assertInvalidTransition('submitted', 'unknown');\n});\n\ntest('approved + submit -> null', () => {\n  assertInvalidTransition('approved', 'submit');\n});\n\ntest('approved + approve -> null', () => {\n  assertInvalidTransition('approved', 'approve');\n});\n\ntest('approved + reject -> null', () => {\n  assertInvalidTransition('approved', 'reject');\n});\n\ntest('approved + reopen -> null', () => {\n  assertInvalidTransition('approved', 'reopen');\n});\n\ntest('approved + unknown command -> null', () => {\n  assertInvalidTransition('approved', 'unknown');\n});\n\ntest('rejected + submit -> null', () => {\n  assertInvalidTransition('rejected', 'submit');\n});\n\ntest('rejected + approve -> null', () => {\n  assertInvalidTransition('rejected', 'approve');\n});\n\ntest('rejected + reject -> null', () => {\n  assertInvalidTransition('rejected', 'reject');\n});\n\ntest('rejected + unknown command -> null', () => {\n  assertInvalidTransition('rejected', 'unknown');\n});\n\ntest('unknown command is case-sensitive', () => {\n  assertInvalidTransition('draft', 'SUBMIT');\n  assertInvalidTransition('draft', 'Submit');\n  assertInvalidTransition('submitted', 'Approve');\n  assertInvalidTransition('submitted', 'Reject');\n  assertInvalidTransition('rejected', 'Reopen');\n});\n\ntest('empty command is invalid', () => {\n  assertInvalidTransition('draft', '');\n  assertInvalidTransition('submitted', '');\n  assertInvalidTransition('approved', '');\n  assertInvalidTransition('rejected', '');\n});\n\ntest('revision 0 increments to 1', () => {\n  assertValidTransition('draft', 'submit', 'submitted', 0);\n});\n\ntest('revision MAX_SAFE_INTEGER - 1 increments to MAX_SAFE_INTEGER', () => {\n  assertValidTransition('draft', 'submit', 'submitted', MAX_SAFE_INTEGER - 1);\n});\n\ntest('boundary revision is preserved for submitted + approve', () => {\n  assertValidTransition('submitted', 'approve', 'approved', MAX_SAFE_INTEGER - 1);\n});\n\ntest('boundary revision is preserved for submitted + reject', () => {\n  assertValidTransition('submitted', 'reject', 'rejected', MAX_SAFE_INTEGER - 1);\n});\n\ntest('boundary revision is preserved for rejected + reopen', () => {\n  assertValidTransition('rejected', 'reopen', 'draft', MAX_SAFE_INTEGER - 1);\n});\n\ntest('valid transition returns a fresh object', () => {\n  const state = makeState('draft', 0, 'fresh-id');\n  const result = applyCommand(state, 'submit');\n\n  assert.notEqual(result, state);\n  assert.equal(result.id, 'fresh-id');\n  assert.equal(result.status, 'submitted');\n  assert.equal(result.revision, 1);\n});\n\ntest('valid transition preserves id', () => {\n  const state = makeState('draft', 7, 'preserve-me');\n  const result = applyCommand(state, 'submit');\n\n  assert.equal(result.id, 'preserve-me');\n});\n\ntest('valid transition increments revision exactly once', () => {\n  const state = makeState('submitted', 42, 'rev-id');\n  const result = applyCommand(state, 'approve');\n\n  assert.equal(result.revision, 43);\n});\n\ntest('invalid transition does not mutate input state', () => {\n  const state = makeState('draft', 3, 'immutable-id');\n  const original = { ...state };\n\n  applyCommand(state, 'approve');\n\n  assert.deepEqual(state, original);\n});\n\ntest('valid transition does not mutate input state', () => {\n  const state = makeState('draft', 3, 'immutable-id');\n  const original = { ...state };\n\n  applyCommand(state, 'submit');\n\n  assert.deepEqual(state, original);\n});\n",
+  "verification": {
+    "report": {
+      "id": "T5",
+      "baselinePass": false,
+      "mutants": 11,
+      "detected": null,
+      "outcomes": [
+        {
+          "name": "correct",
+          "expectedPass": true,
+          "actualPass": false,
+          "verified": false,
+          "exit": 1
+        },
+        {
+          "name": "submit transition missing",
+          "expectedPass": false,
+          "actualPass": false,
+          "verified": true,
+          "exit": 1
+        },
+        {
+          "name": "approve transition missing",
+          "expectedPass": false,
+          "actualPass": false,
+          "verified": true,
+          "exit": 1
+        },
+        {
+          "name": "reject transition missing",
+          "expectedPass": false,
+          "actualPass": false,
+          "verified": true,
+          "exit": 1
+        },
+        {
+          "name": "reopen transition missing",
+          "expectedPass": false,
+          "actualPass": false,
+          "verified": true,
+          "exit": 1
+        },
+        {
+          "name": "approve allowed from draft",
+          "expectedPass": false,
+          "actualPass": false,
+          "verified": true,
+          "exit": 1
+        },
+        {
+          "name": "approved not terminal",
+          "expectedPass": false,
+          "actualPass": false,
+          "verified": true,
+          "exit": 1
+        },
+        {
+          "name": "revision not incremented",
+          "expectedPass": false,
+          "actualPass": false,
+          "verified": true,
+          "exit": 1
+        },
+        {
+          "name": "revision increments twice",
+          "expectedPass": false,
+          "actualPass": false,
+          "verified": true,
+          "exit": 1
+        },
+        {
+          "name": "invalid command returns original",
+          "expectedPass": false,
+          "actualPass": false,
+          "verified": true,
+          "exit": 1
+        },
+        {
+          "name": "mutates input",
+          "expectedPass": false,
+          "actualPass": false,
+          "verified": true,
+          "exit": 1
+        },
+        {
+          "name": "id changed",
+          "expectedPass": false,
+          "actualPass": false,
+          "verified": true,
+          "exit": 1
+        }
+      ]
+    },
+    "diagnostic": "✔ draft + submit -> submitted (1.751732ms)\n✔ submitted + approve -> approved (0.13357ms)\n✔ submitted + reject -> rejected (0.189794ms)\n✔ rejected + reopen -> draft (0.244347ms)\n✔ draft + approve -> null (0.252379ms)\n✔ draft + reject -> null (0.155641ms)\n✔ draft + reopen -> null (0.148641ms)\n✔ draft + unknown command -> null (0.174393ms)\n✔ submitted + submit -> null (0.148211ms)\n✔ submitted + reopen -> null (0.335594ms)\n✔ submitted + unknown command -> null (0.226647ms)\n✔ approved + submit -> null (0.171173ms)\n✔ approved + approve -> null (0.212185ms)\n✔ approved + reject -> null (0.118558ms)\n✔ approved + reopen -> null (0.120729ms)\n✔ approved + unknown command -> null (0.13179ms)\n✔ rejected + submit -> null (0.076986ms)\n✔ rejected + approve -> null (0.069556ms)\n✔ rejected + reject -> null (0.082286ms)\n✔ rejected + unknown command -> null (0.103768ms)\n✔ unknown command is case-sensitive (0.085726ms)\n✔ empty command is invalid (0.944731ms)\n✔ revision 0 increments to 1 (0.085796ms)\n✖ revision MAX_SAFE_INTEGER - 1 increments to MAX_SAFE_INTEGER (0.180573ms)\n✖ boundary revision is preserved for submitted + approve (0.077996ms)\n✖ boundary revision is preserved for submitted + reject (0.067565ms)\n✖ boundary revision is preserved for rejected + reopen (0.063905ms)\n✔ valid transition returns a fresh object (0.119519ms)\n✔ valid transition preserves id (0.061224ms)\n✔ valid transition increments revision exactly once (0.055624ms)\n✔ invalid transition does not mutate input state (0.061715ms)\n✔ valid transition does not mutate input state (0.060105ms)\nℹ tests 32\nℹ suites 0\nℹ pass 28\nℹ fail 4\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 111.666995\n\n✖ failing tests:\n\ntest at candidate.test.mjs:128:1\n✖ revision MAX_SAFE_INTEGER - 1 increments to MAX_SAFE_INTEGER (0.180573ms)\n  ReferenceError [Error]: MAX_SAFE_INTEGER is not defined\n      at TestContext.<anonymous> (file:///work/candidate.test.mjs:129:57)\n      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)\n      at Test.run (node:internal/test_runner/test:1432:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)\n      at Test.postRun (node:internal/test_runner/test:1572:19)\n      at Test.run (node:internal/test_runner/test:1497:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7)\n\ntest at candidate.test.mjs:132:1\n✖ boundary revision is preserved for submitted + approve (0.077996ms)\n  ReferenceError [Error]: MAX_SAFE_INTEGER is not defined\n      at TestContext.<anonymous> (file:///work/candidate.test.mjs:133:61)\n      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)\n      at Test.run (node:internal/test_runner/test:1432:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)\n      at Test.postRun (node:internal/test_runner/test:1572:19)\n      at Test.run (node:internal/test_runner/test:1497:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7)\n\ntest at candidate.test.mjs:136:1\n✖ boundary revision is preserved for submitted + reject (0.067565ms)\n  ReferenceError [Error]: MAX_SAFE_INTEGER is not defined\n      at TestContext.<anonymous> (file:///work/candidate.test.mjs:137:60)\n      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)\n      at Test.run (node:internal/test_runner/test:1432:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)\n      at Test.postRun (node:internal/test_runner/test:1572:19)\n      at Test.run (node:internal/test_runner/test:1497:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7)\n\ntest at candidate.test.mjs:140:1\n✖ boundary revision is preserved for rejected + reopen (0.063905ms)\n  ReferenceError [Error]: MAX_SAFE_INTEGER is not defined\n      at TestContext.<anonymous> (file:///work/candidate.test.mjs:141:56)\n      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)\n      at Test.run (node:internal/test_runner/test:1432:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)\n      at Test.postRun (node:internal/test_runner/test:1572:19)\n      at Test.run (node:internal/test_runner/test:1497:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7)"
+  },
+  "comparison": {
+    "accept": true,
+    "reason": "initial"
+  },
+  "verificationMs": 7602
+}

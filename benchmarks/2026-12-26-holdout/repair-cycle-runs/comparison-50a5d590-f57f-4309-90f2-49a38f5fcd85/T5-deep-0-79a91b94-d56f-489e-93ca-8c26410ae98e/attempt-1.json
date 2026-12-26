@@ -1,0 +1,157 @@
+{
+  "number": 1,
+  "request": {
+    "role": "test_writer",
+    "task": "Write runnable JavaScript ESM node:test tests for export applyCommand(state,command) from './subject.mjs'. Input state has id (nonempty string), status from draft/submitted/approved/rejected, revision a nonnegative safe integer below MAX_SAFE_INTEGER. Command is a string. Valid transitions: draft + submit -> submitted; submitted + approve -> approved; submitted + reject -> rejected; rejected + reopen -> draft. All other state/command combinations, including unknown commands, return null. Every valid transition returns a fresh object exactly {id,status,revision}, preserving id and incrementing revision exactly once; input state is never mutated. Cover the transition matrix, invalid commands, boundary revision and identity/immutability. Use node:assert/strict and no dependencies. Return only complete test code.",
+    "profile": "deep",
+    "maxOutputTokens": 8192,
+    "skills": [
+      "contract-tests",
+      "node-tests-examples"
+    ],
+    "model": "models\\Ternary-Bonsai-2.5-27B-PTQ1_0-mtp.gguf"
+  },
+  "response": {
+    "status": "ok",
+    "role": "test_writer",
+    "modelRequested": "models\\Ternary-Bonsai-2.5-27B-PTQ1_0-mtp.gguf",
+    "modelReported": "models\\Ternary-Bonsai-2.5-27B-PTQ1_0-mtp.gguf",
+    "finishReason": "stop",
+    "files": [],
+    "inputBytes": 4555,
+    "maxOutputTokens": 8192,
+    "elapsedMs": 47512,
+    "usage": {
+      "prompt_tokens": 978,
+      "completion_tokens": 5179,
+      "total_tokens": 6157
+    },
+    "output": "import { test } from 'node:test';\nimport assert from 'node:assert/strict';\nimport { applyCommand } from './subject.mjs';\n\nconst validTransitions = [\n  {\n    id: 'a',\n    status: 'draft',\n    revision: 0,\n    command: 'submit',\n    expectedStatus: 'submitted',\n    expectedRevision: 1,\n  },\n  {\n    id: 'b',\n    status: 'submitted',\n    revision: 1,\n    command: 'approve',\n    expectedStatus: 'approved',\n    expectedRevision: 2,\n  },\n  {\n    id: 'c',\n    status: 'submitted',\n    revision: 2,\n    command: 'reject',\n    expectedStatus: 'rejected',\n    expectedRevision: 3,\n  },\n  {\n    id: 'd',\n    status: 'rejected',\n    revision: 3,\n    command: 'reopen',\n    expectedStatus: 'draft',\n    expectedRevision: 4,\n  },\n];\n\nfor (const tc of validTransitions) {\n  test(`valid transition: ${tc.status} + ${tc.command}`, () => {\n    const state = { id: tc.id, status: tc.status, revision: tc.revision };\n    const original = { ...state };\n\n    const result = applyCommand(state, tc.command);\n\n    assert.equal(result.id, tc.id);\n    assert.equal(result.status, tc.expectedStatus);\n    assert.equal(result.revision, tc.expectedRevision);\n    assert.deepEqual(Object.keys(result).sort(), ['id', 'revision', 'status']);\n    assert.notEqual(result, state);\n    assert.deepEqual(state, original);\n  });\n}\n\nconst states = ['draft', 'submitted', 'approved', 'rejected'];\nconst commands = ['submit', 'approve', 'reject', 'reopen', 'unknown'];\nconst validPairs = new Set([\n  'draft+submit',\n  'submitted+approve',\n  'submitted+reject',\n  'rejected+reopen',\n]);\n\nfor (const status of states) {\n  for (const command of commands) {\n    if (validPairs.has(`${status}+${command}`)) continue;\n\n    test(`invalid transition: ${status} + ${command}`, () => {\n      const state = { id: 'x', status, revision: 0 };\n      const original = { ...state };\n\n      const result = applyCommand(state, command);\n\n      assert.equal(result, null);\n      assert.deepEqual(state, original);\n    });\n  }\n}\n\ntest('boundary revision: 0 increments to 1', () => {\n  const state = { id: 'id', status: 'draft', revision: 0 };\n  const original = { ...state };\n\n  const result = applyCommand(state, 'submit');\n\n  assert.equal(result.id, 'id');\n  assert.equal(result.status, 'submitted');\n  assert.equal(result.revision, 1);\n  assert.equal(result.revision, state.revision + 1);\n  assert.deepEqual(state, original);\n});\n\ntest('boundary revision: MAX_SAFE_INTEGER - 1 increments to MAX_SAFE_INTEGER', () => {\n  const state = { id: 'id', status: 'draft', revision: Number.MAX_SAFE_INTEGER - 1 };\n  const original = { ...state };\n\n  const result = applyCommand(state, 'submit');\n\n  assert.equal(result.id, 'id');\n  assert.equal(result.status, 'submitted');\n  assert.equal(result.revision, Number.MAX_SAFE_INTEGER);\n  assert.equal(result.revision, state.revision + 1);\n  assert.deepEqual(state, original);\n});\n\ntest('valid transition returns a fresh object with exactly the required keys', () => {\n  const state = { id: 'id', status: 'draft', revision: 0 };\n\n  const result = applyCommand(state, 'submit');\n\n  assert.notEqual(result, state);\n  assert.deepEqual(Object.keys(result).sort(), ['id', 'revision', 'status']);\n  assert.equal(result.id, state.id);\n  assert.equal(result.status, 'submitted');\n  assert.equal(result.revision, 1);\n});\n\ntest('invalid transition returns null and does not mutate input', () => {\n  const state = { id: 'id', status: 'draft', revision: 0 };\n  const original = { ...state };\n\n  const result = applyCommand(state, 'approve');\n\n  assert.equal(result, null);\n  assert.deepEqual(state, original);\n});\n\ntest('unknown command returns null and does not mutate input', () => {\n  const state = { id: 'id', status: 'draft', revision: 0 };\n  const original = { ...state };\n\n  const result = applyCommand(state, 'unknown');\n\n  assert.equal(result, null);\n  assert.deepEqual(state, original);\n});",
+    "skills": [
+      {
+        "id": "contract-tests",
+        "bytes": 860,
+        "sha256": "9351da1feabace3d9d8f3e8d4fb4796b9060d521c531a3d6dbf59d6b1d0683b4"
+      },
+      {
+        "id": "node-tests-examples",
+        "bytes": 1949,
+        "sha256": "61217bcaa450c8776758022a17fb3bb991c130e81a2b6d04cb77c1cd0f460e98"
+      }
+    ],
+    "profile": "deep",
+    "evidence": null,
+    "reasoningBudgetTokensRequested": 4096,
+    "nominalAnswerTokens": 4096,
+    "diagnostics": {
+      "contentPresent": true,
+      "contentChars": 3868,
+      "reasoningPresent": true,
+      "reasoningChars": 18204,
+      "reasoningTokens": null,
+      "reasoningBudgetApplied": null
+    },
+    "verification": "Untrusted candidate; not executed or independently verified."
+  },
+  "generationMs": 47513,
+  "candidate": "import { test } from 'node:test';\nimport assert from 'node:assert/strict';\nimport { applyCommand } from './subject.mjs';\n\nconst validTransitions = [\n  {\n    id: 'a',\n    status: 'draft',\n    revision: 0,\n    command: 'submit',\n    expectedStatus: 'submitted',\n    expectedRevision: 1,\n  },\n  {\n    id: 'b',\n    status: 'submitted',\n    revision: 1,\n    command: 'approve',\n    expectedStatus: 'approved',\n    expectedRevision: 2,\n  },\n  {\n    id: 'c',\n    status: 'submitted',\n    revision: 2,\n    command: 'reject',\n    expectedStatus: 'rejected',\n    expectedRevision: 3,\n  },\n  {\n    id: 'd',\n    status: 'rejected',\n    revision: 3,\n    command: 'reopen',\n    expectedStatus: 'draft',\n    expectedRevision: 4,\n  },\n];\n\nfor (const tc of validTransitions) {\n  test(`valid transition: ${tc.status} + ${tc.command}`, () => {\n    const state = { id: tc.id, status: tc.status, revision: tc.revision };\n    const original = { ...state };\n\n    const result = applyCommand(state, tc.command);\n\n    assert.equal(result.id, tc.id);\n    assert.equal(result.status, tc.expectedStatus);\n    assert.equal(result.revision, tc.expectedRevision);\n    assert.deepEqual(Object.keys(result).sort(), ['id', 'revision', 'status']);\n    assert.notEqual(result, state);\n    assert.deepEqual(state, original);\n  });\n}\n\nconst states = ['draft', 'submitted', 'approved', 'rejected'];\nconst commands = ['submit', 'approve', 'reject', 'reopen', 'unknown'];\nconst validPairs = new Set([\n  'draft+submit',\n  'submitted+approve',\n  'submitted+reject',\n  'rejected+reopen',\n]);\n\nfor (const status of states) {\n  for (const command of commands) {\n    if (validPairs.has(`${status}+${command}`)) continue;\n\n    test(`invalid transition: ${status} + ${command}`, () => {\n      const state = { id: 'x', status, revision: 0 };\n      const original = { ...state };\n\n      const result = applyCommand(state, command);\n\n      assert.equal(result, null);\n      assert.deepEqual(state, original);\n    });\n  }\n}\n\ntest('boundary revision: 0 increments to 1', () => {\n  const state = { id: 'id', status: 'draft', revision: 0 };\n  const original = { ...state };\n\n  const result = applyCommand(state, 'submit');\n\n  assert.equal(result.id, 'id');\n  assert.equal(result.status, 'submitted');\n  assert.equal(result.revision, 1);\n  assert.equal(result.revision, state.revision + 1);\n  assert.deepEqual(state, original);\n});\n\ntest('boundary revision: MAX_SAFE_INTEGER - 1 increments to MAX_SAFE_INTEGER', () => {\n  const state = { id: 'id', status: 'draft', revision: Number.MAX_SAFE_INTEGER - 1 };\n  const original = { ...state };\n\n  const result = applyCommand(state, 'submit');\n\n  assert.equal(result.id, 'id');\n  assert.equal(result.status, 'submitted');\n  assert.equal(result.revision, Number.MAX_SAFE_INTEGER);\n  assert.equal(result.revision, state.revision + 1);\n  assert.deepEqual(state, original);\n});\n\ntest('valid transition returns a fresh object with exactly the required keys', () => {\n  const state = { id: 'id', status: 'draft', revision: 0 };\n\n  const result = applyCommand(state, 'submit');\n\n  assert.notEqual(result, state);\n  assert.deepEqual(Object.keys(result).sort(), ['id', 'revision', 'status']);\n  assert.equal(result.id, state.id);\n  assert.equal(result.status, 'submitted');\n  assert.equal(result.revision, 1);\n});\n\ntest('invalid transition returns null and does not mutate input', () => {\n  const state = { id: 'id', status: 'draft', revision: 0 };\n  const original = { ...state };\n\n  const result = applyCommand(state, 'approve');\n\n  assert.equal(result, null);\n  assert.deepEqual(state, original);\n});\n\ntest('unknown command returns null and does not mutate input', () => {\n  const state = { id: 'id', status: 'draft', revision: 0 };\n  const original = { ...state };\n\n  const result = applyCommand(state, 'unknown');\n\n  assert.equal(result, null);\n  assert.deepEqual(state, original);\n});\n",
+  "verification": {
+    "report": {
+      "id": "T5",
+      "baselinePass": true,
+      "mutants": 11,
+      "detected": 11,
+      "outcomes": [
+        {
+          "name": "correct",
+          "expectedPass": true,
+          "actualPass": true,
+          "verified": true,
+          "exit": 0
+        },
+        {
+          "name": "submit transition missing",
+          "expectedPass": false,
+          "actualPass": false,
+          "verified": true,
+          "exit": 1
+        },
+        {
+          "name": "approve transition missing",
+          "expectedPass": false,
+          "actualPass": false,
+          "verified": true,
+          "exit": 1
+        },
+        {
+          "name": "reject transition missing",
+          "expectedPass": false,
+          "actualPass": false,
+          "verified": true,
+          "exit": 1
+        },
+        {
+          "name": "reopen transition missing",
+          "expectedPass": false,
+          "actualPass": false,
+          "verified": true,
+          "exit": 1
+        },
+        {
+          "name": "approve allowed from draft",
+          "expectedPass": false,
+          "actualPass": false,
+          "verified": true,
+          "exit": 1
+        },
+        {
+          "name": "approved not terminal",
+          "expectedPass": false,
+          "actualPass": false,
+          "verified": true,
+          "exit": 1
+        },
+        {
+          "name": "revision not incremented",
+          "expectedPass": false,
+          "actualPass": false,
+          "verified": true,
+          "exit": 1
+        },
+        {
+          "name": "revision increments twice",
+          "expectedPass": false,
+          "actualPass": false,
+          "verified": true,
+          "exit": 1
+        },
+        {
+          "name": "invalid command returns original",
+          "expectedPass": false,
+          "actualPass": false,
+          "verified": true,
+          "exit": 1
+        },
+        {
+          "name": "mutates input",
+          "expectedPass": false,
+          "actualPass": false,
+          "verified": true,
+          "exit": 1
+        },
+        {
+          "name": "id changed",
+          "expectedPass": false,
+          "actualPass": false,
+          "verified": true,
+          "exit": 1
+        }
+      ]
+    }
+  },
+  "comparison": {
+    "accept": true,
+    "reason": "initial"
+  },
+  "verificationMs": 7721
+}

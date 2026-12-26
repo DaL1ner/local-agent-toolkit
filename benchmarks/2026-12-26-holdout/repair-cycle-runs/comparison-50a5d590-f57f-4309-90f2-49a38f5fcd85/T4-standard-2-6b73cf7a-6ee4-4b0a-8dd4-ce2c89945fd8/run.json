@@ -1,0 +1,20 @@
+{
+  "id": "T4",
+  "strategy": "repair",
+  "profile": "standard",
+  "maxRepairs": 2,
+  "retryRegression": true,
+  "repetition": 1,
+  "image": "sha256:57701ab7c5e907b8a28c043c4ae5dad66156fc2016bc05602f07d688cf2c0202",
+  "request": {
+    "role": "test_writer",
+    "task": "Write runnable JavaScript ESM node:test tests for export summarizeOrders(rows) from './subject.mjs'. Contract: rows must be an array; every row must be a non-array object with customer a string whose trim() is nonempty, amount a nonnegative safe integer, and status exactly 'paid' or 'pending'; invalid input or any invalid row throws TypeError, even pending rows. Ignore valid pending rows. Group paid rows by trimmed customer (case sensitive), summing amount and counting orders including zero amounts, and return a fresh array of {customer,total,count} in first paid occurrence order. Empty/no-paid input returns []. Customer strings may be any nonempty trimmed text; sums are within safe integer range. Do not mutate input. Use node:assert/strict and no dependencies. Return only complete test code.",
+    "profile": "standard",
+    "maxOutputTokens": 8192,
+    "skills": [
+      "contract-tests",
+      "node-tests-examples"
+    ],
+    "model": "models\\Ternary-Bonsai-2.5-27B-PTQ1_0-mtp.gguf"
+  }
+}

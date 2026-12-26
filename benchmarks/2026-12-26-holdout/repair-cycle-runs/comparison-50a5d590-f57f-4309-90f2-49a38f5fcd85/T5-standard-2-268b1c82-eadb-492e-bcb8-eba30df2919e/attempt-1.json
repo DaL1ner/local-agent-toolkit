@@ -1,0 +1,158 @@
+{
+  "number": 1,
+  "request": {
+    "role": "test_writer",
+    "task": "Write runnable JavaScript ESM node:test tests for export applyCommand(state,command) from './subject.mjs'. Input state has id (nonempty string), status from draft/submitted/approved/rejected, revision a nonnegative safe integer below MAX_SAFE_INTEGER. Command is a string. Valid transitions: draft + submit -> submitted; submitted + approve -> approved; submitted + reject -> rejected; rejected + reopen -> draft. All other state/command combinations, including unknown commands, return null. Every valid transition returns a fresh object exactly {id,status,revision}, preserving id and incrementing revision exactly once; input state is never mutated. Cover the transition matrix, invalid commands, boundary revision and identity/immutability. Use node:assert/strict and no dependencies. Return only complete test code.",
+    "profile": "standard",
+    "maxOutputTokens": 8192,
+    "skills": [
+      "contract-tests",
+      "node-tests-examples"
+    ],
+    "model": "models\\Ternary-Bonsai-2.5-27B-PTQ1_0-mtp.gguf"
+  },
+  "response": {
+    "status": "ok",
+    "role": "test_writer",
+    "modelRequested": "models\\Ternary-Bonsai-2.5-27B-PTQ1_0-mtp.gguf",
+    "modelReported": "models\\Ternary-Bonsai-2.5-27B-PTQ1_0-mtp.gguf",
+    "finishReason": "stop",
+    "files": [],
+    "inputBytes": 4555,
+    "maxOutputTokens": 8192,
+    "elapsedMs": 19053,
+    "usage": {
+      "prompt_tokens": 978,
+      "completion_tokens": 2253,
+      "total_tokens": 3231
+    },
+    "output": "import { test } from 'node:test';\nimport assert from 'node:assert/strict';\nimport { applyCommand } from './subject.mjs';\n\nconst MAX_SAFE_INTEGER = Number.MAX_SAFE_INTEGER;\n\nfunction makeState(status, revision = 0, id = 'id') {\n  return { id, status, revision };\n}\n\nfunction assertUnchangedState(state, before) {\n  assert.equal(state.id, before.id);\n  assert.equal(state.status, before.status);\n  assert.equal(state.revision, before.revision);\n}\n\nfunction assertExactShape(result) {\n  assert.equal(typeof result, 'object');\n  assert.equal(result !== null, true);\n  assert.deepEqual(Object.keys(result).sort(), ['id', 'revision', 'status']);\n}\n\ntest('valid transition: draft + submit -> submitted', () => {\n  const state = makeState('draft', 0);\n  const before = { ...state };\n\n  const result = applyCommand(state, 'submit');\n\n  assert.equal(result, null, 'should not be null');\n  assert.notEqual(result, state, 'should return a fresh object');\n  assert.deepEqual(result, { id: 'id', status: 'submitted', revision: 1 });\n  assertExactShape(result);\n  assertUnchangedState(state, before);\n});\n\ntest('valid transition: submitted + approve -> approved', () => {\n  const state = makeState('submitted', 2);\n  const before = { ...state };\n\n  const result = applyCommand(state, 'approve');\n\n  assert.equal(result, null, 'should not be null');\n  assert.notEqual(result, state, 'should return a fresh object');\n  assert.deepEqual(result, { id: 'id', status: 'approved', revision: 3 });\n  assertExactShape(result);\n  assertUnchangedState(state, before);\n});\n\ntest('valid transition: submitted + reject -> rejected', () => {\n  const state = makeState('submitted', 5);\n  const before = { ...state };\n\n  const result = applyCommand(state, 'reject');\n\n  assert.equal(result, null, 'should not be null');\n  assert.notEqual(result, state, 'should return a fresh object');\n  assert.deepEqual(result, { id: 'id', status: 'rejected', revision: 6 });\n  assertExactShape(result);\n  assertUnchangedState(state, before);\n});\n\ntest('valid transition: rejected + reopen -> draft', () => {\n  const state = makeState('rejected', 10);\n  const before = { ...state };\n\n  const result = applyCommand(state, 'reopen');\n\n  assert.equal(result, null, 'should not be null');\n  assert.notEqual(result, state, 'should return a fresh object');\n  assert.deepEqual(result, { id: 'id', status: 'draft', revision: 11 });\n  assertExactShape(result);\n  assertUnchangedState(state, before);\n});\n\ntest('invalid commands return null for every status', () => {\n  const invalidCommands = ['submit', 'approve', 'reject', 'reopen', 'unknown', 'Submit', 'SUBMIT'];\n\n  for (const status of ['draft', 'submitted', 'approved', 'rejected']) {\n    for (const command of invalidCommands) {\n      const state = makeState(status, 0);\n      const before = { ...state };\n\n      const result = applyCommand(state, command);\n\n      assert.equal(result, null, `expected null for ${status} + ${command}`);\n      assertUnchangedState(state, before);\n    }\n  }\n});\n\ntest('invalid state/command combinations return null', () => {\n  const invalidCombinations = [\n    ['draft', 'approve'],\n    ['draft', 'reject'],\n    ['draft', 'reopen'],\n    ['submitted', 'submit'],\n    ['submitted', 'reopen'],\n    ['approved', 'submit'],\n    ['approved', 'approve'],\n    ['approved', 'reject'],\n    ['approved', 'reopen'],\n    ['rejected', 'submit'],\n    ['rejected', 'approve'],\n    ['rejected', 'reject'],\n  ];\n\n  for (const [status, command] of invalidCombinations) {\n    const state = makeState(status, 0);\n    const before = { ...state };\n\n    const result = applyCommand(state, command);\n\n    assert.equal(result, null, `expected null for ${status} + ${command}`);\n    assertUnchangedState(state, before);\n  }\n});\n\ntest('boundary revision: 0 increments to 1', () => {\n  const state = makeState('draft', 0);\n  const before = { ...state };\n\n  const result = applyCommand(state, 'submit');\n\n  assert.deepEqual(result, { id: 'id', status: 'submitted', revision: 1 });\n  assertUnchangedState(state, before);\n});\n\ntest('boundary revision: MAX_SAFE_INTEGER - 1 increments to MAX_SAFE_INTEGER', () => {\n  const state = makeState('draft', MAX_SAFE_INTEGER - 1);\n  const before = { ...state };\n\n  const result = applyCommand(state, 'submit');\n\n  assert.deepEqual(result, { id: 'id', status: 'submitted', revision: MAX_SAFE_INTEGER });\n  assertUnchangedState(state, before);\n});\n\ntest('preserves id across transitions', () => {\n  const state = makeState('draft', 0, 'unique-id');\n\n  const result = applyCommand(state, 'submit');\n\n  assert.equal(result.id, 'unique-id');\n});",
+    "skills": [
+      {
+        "id": "contract-tests",
+        "bytes": 860,
+        "sha256": "9351da1feabace3d9d8f3e8d4fb4796b9060d521c531a3d6dbf59d6b1d0683b4"
+      },
+      {
+        "id": "node-tests-examples",
+        "bytes": 1949,
+        "sha256": "61217bcaa450c8776758022a17fb3bb991c130e81a2b6d04cb77c1cd0f460e98"
+      }
+    ],
+    "profile": "standard",
+    "evidence": null,
+    "reasoningBudgetTokensRequested": 1024,
+    "nominalAnswerTokens": 7168,
+    "diagnostics": {
+      "contentPresent": true,
+      "contentChars": 4583,
+      "reasoningPresent": true,
+      "reasoningChars": 4820,
+      "reasoningTokens": null,
+      "reasoningBudgetApplied": null
+    },
+    "verification": "Untrusted candidate; not executed or independently verified."
+  },
+  "generationMs": 19053,
+  "candidate": "import { test } from 'node:test';\nimport assert from 'node:assert/strict';\nimport { applyCommand } from './subject.mjs';\n\nconst MAX_SAFE_INTEGER = Number.MAX_SAFE_INTEGER;\n\nfunction makeState(status, revision = 0, id = 'id') {\n  return { id, status, revision };\n}\n\nfunction assertUnchangedState(state, before) {\n  assert.equal(state.id, before.id);\n  assert.equal(state.status, before.status);\n  assert.equal(state.revision, before.revision);\n}\n\nfunction assertExactShape(result) {\n  assert.equal(typeof result, 'object');\n  assert.equal(result !== null, true);\n  assert.deepEqual(Object.keys(result).sort(), ['id', 'revision', 'status']);\n}\n\ntest('valid transition: draft + submit -> submitted', () => {\n  const state = makeState('draft', 0);\n  const before = { ...state };\n\n  const result = applyCommand(state, 'submit');\n\n  assert.equal(result, null, 'should not be null');\n  assert.notEqual(result, state, 'should return a fresh object');\n  assert.deepEqual(result, { id: 'id', status: 'submitted', revision: 1 });\n  assertExactShape(result);\n  assertUnchangedState(state, before);\n});\n\ntest('valid transition: submitted + approve -> approved', () => {\n  const state = makeState('submitted', 2);\n  const before = { ...state };\n\n  const result = applyCommand(state, 'approve');\n\n  assert.equal(result, null, 'should not be null');\n  assert.notEqual(result, state, 'should return a fresh object');\n  assert.deepEqual(result, { id: 'id', status: 'approved', revision: 3 });\n  assertExactShape(result);\n  assertUnchangedState(state, before);\n});\n\ntest('valid transition: submitted + reject -> rejected', () => {\n  const state = makeState('submitted', 5);\n  const before = { ...state };\n\n  const result = applyCommand(state, 'reject');\n\n  assert.equal(result, null, 'should not be null');\n  assert.notEqual(result, state, 'should return a fresh object');\n  assert.deepEqual(result, { id: 'id', status: 'rejected', revision: 6 });\n  assertExactShape(result);\n  assertUnchangedState(state, before);\n});\n\ntest('valid transition: rejected + reopen -> draft', () => {\n  const state = makeState('rejected', 10);\n  const before = { ...state };\n\n  const result = applyCommand(state, 'reopen');\n\n  assert.equal(result, null, 'should not be null');\n  assert.notEqual(result, state, 'should return a fresh object');\n  assert.deepEqual(result, { id: 'id', status: 'draft', revision: 11 });\n  assertExactShape(result);\n  assertUnchangedState(state, before);\n});\n\ntest('invalid commands return null for every status', () => {\n  const invalidCommands = ['submit', 'approve', 'reject', 'reopen', 'unknown', 'Submit', 'SUBMIT'];\n\n  for (const status of ['draft', 'submitted', 'approved', 'rejected']) {\n    for (const command of invalidCommands) {\n      const state = makeState(status, 0);\n      const before = { ...state };\n\n      const result = applyCommand(state, command);\n\n      assert.equal(result, null, `expected null for ${status} + ${command}`);\n      assertUnchangedState(state, before);\n    }\n  }\n});\n\ntest('invalid state/command combinations return null', () => {\n  const invalidCombinations = [\n    ['draft', 'approve'],\n    ['draft', 'reject'],\n    ['draft', 'reopen'],\n    ['submitted', 'submit'],\n    ['submitted', 'reopen'],\n    ['approved', 'submit'],\n    ['approved', 'approve'],\n    ['approved', 'reject'],\n    ['approved', 'reopen'],\n    ['rejected', 'submit'],\n    ['rejected', 'approve'],\n    ['rejected', 'reject'],\n  ];\n\n  for (const [status, command] of invalidCombinations) {\n    const state = makeState(status, 0);\n    const before = { ...state };\n\n    const result = applyCommand(state, command);\n\n    assert.equal(result, null, `expected null for ${status} + ${command}`);\n    assertUnchangedState(state, before);\n  }\n});\n\ntest('boundary revision: 0 increments to 1', () => {\n  const state = makeState('draft', 0);\n  const before = { ...state };\n\n  const result = applyCommand(state, 'submit');\n\n  assert.deepEqual(result, { id: 'id', status: 'submitted', revision: 1 });\n  assertUnchangedState(state, before);\n});\n\ntest('boundary revision: MAX_SAFE_INTEGER - 1 increments to MAX_SAFE_INTEGER', () => {\n  const state = makeState('draft', MAX_SAFE_INTEGER - 1);\n  const before = { ...state };\n\n  const result = applyCommand(state, 'submit');\n\n  assert.deepEqual(result, { id: 'id', status: 'submitted', revision: MAX_SAFE_INTEGER });\n  assertUnchangedState(state, before);\n});\n\ntest('preserves id across transitions', () => {\n  const state = makeState('draft', 0, 'unique-id');\n\n  const result = applyCommand(state, 'submit');\n\n  assert.equal(result.id, 'unique-id');\n});\n",
+  "verification": {
+    "report": {
+      "id": "T5",
+      "baselinePass": false,
+      "mutants": 11,
+      "detected": null,
+      "outcomes": [
+        {
+          "name": "correct",
+          "expectedPass": true,
+          "actualPass": false,
+          "verified": false,
+          "exit": 1
+        },
+        {
+          "name": "submit transition missing",
+          "expectedPass": false,
+          "actualPass": false,
+          "verified": true,
+          "exit": 1
+        },
+        {
+          "name": "approve transition missing",
+          "expectedPass": false,
+          "actualPass": false,
+          "verified": true,
+          "exit": 1
+        },
+        {
+          "name": "reject transition missing",
+          "expectedPass": false,
+          "actualPass": false,
+          "verified": true,
+          "exit": 1
+        },
+        {
+          "name": "reopen transition missing",
+          "expectedPass": false,
+          "actualPass": false,
+          "verified": true,
+          "exit": 1
+        },
+        {
+          "name": "approve allowed from draft",
+          "expectedPass": false,
+          "actualPass": false,
+          "verified": true,
+          "exit": 1
+        },
+        {
+          "name": "approved not terminal",
+          "expectedPass": false,
+          "actualPass": false,
+          "verified": true,
+          "exit": 1
+        },
+        {
+          "name": "revision not incremented",
+          "expectedPass": false,
+          "actualPass": false,
+          "verified": true,
+          "exit": 1
+        },
+        {
+          "name": "revision increments twice",
+          "expectedPass": false,
+          "actualPass": false,
+          "verified": true,
+          "exit": 1
+        },
+        {
+          "name": "invalid command returns original",
+          "expectedPass": false,
+          "actualPass": false,
+          "verified": true,
+          "exit": 1
+        },
+        {
+          "name": "mutates input",
+          "expectedPass": false,
+          "actualPass": false,
+          "verified": true,
+          "exit": 1
+        },
+        {
+          "name": "id changed",
+          "expectedPass": false,
+          "actualPass": false,
+          "verified": true,
+          "exit": 1
+        }
+      ]
+    },
+    "diagnostic": "✖ valid transition: draft + submit -> submitted (2.113924ms)\n✖ valid transition: submitted + approve -> approved (0.378139ms)\n✖ valid transition: submitted + reject -> rejected (0.612088ms)\n✖ valid transition: rejected + reopen -> draft (0.366318ms)\n✖ invalid commands return null for every status (0.26879ms)\n✔ invalid state/command combinations return null (0.314184ms)\n✔ boundary revision: 0 increments to 1 (0.574744ms)\n✔ boundary revision: MAX_SAFE_INTEGER - 1 increments to MAX_SAFE_INTEGER (0.204286ms)\n✔ preserves id across transitions (0.192975ms)\nℹ tests 9\nℹ suites 0\nℹ pass 4\nℹ fail 5\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 101.363601\n\n✖ failing tests:\n\ntest at candidate.test.mjs:23:1\n✖ valid transition: draft + submit -> submitted (2.113924ms)\n  AssertionError [ERR_ASSERTION]: should not be null\n  + actual - expected\n  \n  + {\n  +   id: 'id',\n  +   revision: 1,\n  +   status: 'submitted'\n  + }\n  - null\n  \n      at TestContext.<anonymous> (file:///work/candidate.test.mjs:29:10)\n      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)\n      at Test.run (node:internal/test_runner/test:1432:25)\n      at Test.start (node:internal/test_runner/test:1292:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: { id: 'id', status: 'submitted', revision: 1 },\n    expected: null,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at candidate.test.mjs:36:1\n✖ valid transition: submitted + approve -> approved (0.378139ms)\n  AssertionError [ERR_ASSERTION]: should not be null\n  + actual - expected\n  \n  + {\n  +   id: 'id',\n  +   revision: 3,\n  +   status: 'approved'\n  + }\n  - null\n  \n      at TestContext.<anonymous> (file:///work/candidate.test.mjs:42:10)\n      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)\n      at Test.run (node:internal/test_runner/test:1432:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)\n      at Test.postRun (node:internal/test_runner/test:1572:19)\n      at Test.run (node:internal/test_runner/test:1497:12)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: { id: 'id', status: 'approved', revision: 3 },\n    expected: null,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at candidate.test.mjs:49:1\n✖ valid transition: submitted + reject -> rejected (0.612088ms)\n  AssertionError [ERR_ASSERTION]: should not be null\n  + actual - expected\n  \n  + {\n  +   id: 'id',\n  +   revision: 6,\n  +   status: 'rejected'\n  + }\n  - null\n  \n      at TestContext.<anonymous> (file:///work/candidate.test.mjs:55:10)\n      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)\n      at Test.run (node:internal/test_runner/test:1432:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)\n      at Test.postRun (node:internal/test_runner/test:1572:19)\n      at Test.run (node:internal/test_runner/test:1497:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: { id: 'id', status: 'rejected', revision: 6 },\n    expected: null,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at candidate.test.mjs:62:1\n✖ valid transition: rejected + reopen -> draft (0.366318ms)\n  AssertionError [ERR_ASSERTION]: should not be null\n  + actual - expected\n  \n  + {\n  +   id: 'id',\n  +   revision: 11,\n  +   status: 'draft'\n  + }\n  - null\n  \n      at TestContext.<anonymous> (file:///work/candidate.test.mjs:68:10)\n      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)\n      at Test.run (node:internal/test_runner/test:1432:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)\n      at Test.postRun (node:internal/test_runner/test:1572:19)\n      at Test.run (node:internal/test_runner/test:1497:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: { id: 'id', status: 'draft', revision: 11 },\n    expected: null,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at candidate.test.mjs:75:1\n✖ invalid commands return null for every status (0.26879ms)\n  AssertionError [ERR_ASSERTION]: expected null for draft + submit\n  + actual - expected\n  \n  + {\n  +   id: 'id',\n  +   revision: 1,\n  +   status: 'submitted'\n  + }\n  - null\n  \n      at TestContext.<anonymous> (file:///work/candidate.test.mjs:85:14)\n      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)\n      at Test.run (node:internal/test_runner/test:1432:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)\n      at Test.postRun (node:internal/test_runner/test:1572:19)\n      at Test.run (node:internal/test_runner/test:1497:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: { id: 'id', status: 'submitted', revision: 1 },\n    expected: null,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }"
+  },
+  "comparison": {
+    "accept": true,
+    "reason": "initial"
+  },
+  "verificationMs": 6987
+}

@@ -1,0 +1,185 @@
+{
+  "number": 1,
+  "request": {
+    "role": "test_writer",
+    "task": "Write executable JavaScript node:test tests for async export saveOnce(key,value,store) from './subject.mjs'. Store has async get(key) and put(key,value). Contract: if get returns undefined, await put exactly once, return true; if get returns any other value (including null or 0), return false without put; if get rejects, propagate error and never put; if put rejects, propagate error. Verify exact arguments and order, all five scenarios (absent, 0, null, get rejection, put rejection). Use independent mocks using functions and arrays (no packages), assert from node:assert/strict. Return only runnable JavaScript, no production code.",
+    "profile": "deep",
+    "maxOutputTokens": 8192,
+    "skills": [
+      "contract-tests",
+      "node-tests-examples",
+      "async-js-tests-examples"
+    ],
+    "model": "models\\Ternary-Bonsai-2.5-27B-PTQ1_0-mtp.gguf"
+  },
+  "response": {
+    "status": "ok",
+    "role": "test_writer",
+    "modelRequested": "models\\Ternary-Bonsai-2.5-27B-PTQ1_0-mtp.gguf",
+    "modelReported": "models\\Ternary-Bonsai-2.5-27B-PTQ1_0-mtp.gguf",
+    "finishReason": "stop",
+    "files": [],
+    "inputBytes": 7183,
+    "maxOutputTokens": 8192,
+    "elapsedMs": 47736,
+    "usage": {
+      "prompt_tokens": 1540,
+      "completion_tokens": 5037,
+      "total_tokens": 6577
+    },
+    "output": "import { test } from 'node:test';\nimport assert from 'node:assert/strict';\nimport { setImmediate } from 'node:timers/promises';\nimport { saveOnce } from './subject.mjs';\n\nfunction gate() {\n  let resolve;\n  let reject;\n  const promise = new Promise((res, rej) => {\n    resolve = res;\n    reject = rej;\n  });\n  return { promise, resolve, reject };\n}\n\ntest('absent: awaits put exactly once and returns true', async () => {\n  const key = 'key';\n  const value = 'value';\n  const log = [];\n  const pending = gate();\n\n  const store = {\n    get: async (k) => {\n      log.push(['get', k]);\n      return undefined;\n    },\n    put: async (k, v) => {\n      log.push(['put', k, v]);\n      return pending.promise;\n    },\n  };\n\n  const operation = saveOnce(key, value, store);\n  let settled = false;\n  operation.then(\n    () => {\n      settled = true;\n    },\n    () => {\n      settled = true;\n    },\n  );\n\n  await setImmediate();\n\n  assert.deepEqual(log, [['get', key]]);\n  assert.equal(settled, false);\n\n  pending.resolve(undefined);\n\n  assert.equal(await operation, true);\n  assert.deepEqual(log, [\n    ['get', key],\n    ['put', key, value],\n  ]);\n});\n\ntest('zero: returns false without put', async () => {\n  const key = 'key';\n  const value = 'value';\n  const log = [];\n\n  const store = {\n    get: async (k) => {\n      log.push(['get', k]);\n      return 0;\n    },\n    put: async (k, v) => {\n      log.push(['put', k, v]);\n    },\n  };\n\n  assert.equal(await saveOnce(key, value, store), false);\n  assert.deepEqual(log, [['get', key]]);\n});\n\ntest('null: returns false without put', async () => {\n  const key = 'key';\n  const value = 'value';\n  const log = [];\n\n  const store = {\n    get: async (k) => {\n      log.push(['get', k]);\n      return null;\n    },\n    put: async (k, v) => {\n      log.push(['put', k, v]);\n    },\n  };\n\n  assert.equal(await saveOnce(key, value, store), false);\n  assert.deepEqual(log, [['get', key]]);\n});\n\ntest('get rejection: propagates error and never puts', async () => {\n  const key = 'key';\n  const value = 'value';\n  const log = [];\n  const expectedError = new Error('get failed');\n\n  const store = {\n    get: async (k) => {\n      log.push(['get', k]);\n      throw expectedError;\n    },\n    put: async (k, v) => {\n      log.push(['put', k, v]);\n    },\n  };\n\n  await assert.rejects(\n    () => saveOnce(key, value, store),\n    (actual) => actual === expectedError,\n  );\n\n  assert.deepEqual(log, [['get', key]]);\n});\n\ntest('put rejection: propagates error', async () => {\n  const key = 'key';\n  const value = 'value';\n  const log = [];\n  const expectedError = new Error('put failed');\n\n  const store = {\n    get: async (k) => {\n      log.push(['get', k]);\n      return undefined;\n    },\n    put: async (k, v) => {\n      log.push(['put', k, v]);\n      throw expectedError;\n    },\n  };\n\n  await assert.rejects(\n    () => saveOnce(key, value, store),\n    (actual) => actual === expectedError,\n  );\n\n  assert.deepEqual(log, [\n    ['get', key],\n    ['put', key, value],\n  ]);\n});",
+    "skills": [
+      {
+        "id": "contract-tests",
+        "bytes": 860,
+        "sha256": "9351da1feabace3d9d8f3e8d4fb4796b9060d521c531a3d6dbf59d6b1d0683b4"
+      },
+      {
+        "id": "node-tests-examples",
+        "bytes": 1949,
+        "sha256": "61217bcaa450c8776758022a17fb3bb991c130e81a2b6d04cb77c1cd0f460e98"
+      },
+      {
+        "id": "async-js-tests-examples",
+        "bytes": 2726,
+        "sha256": "b36598152c304e2907906809bf5d44a01951671f810d3184ec925b084268f989"
+      }
+    ],
+    "profile": "deep",
+    "evidence": null,
+    "reasoningBudgetTokensRequested": 4096,
+    "nominalAnswerTokens": 4096,
+    "diagnostics": {
+      "contentPresent": true,
+      "contentChars": 2988,
+      "reasoningPresent": true,
+      "reasoningChars": 18171,
+      "reasoningTokens": null,
+      "reasoningBudgetApplied": null
+    },
+    "verification": "Untrusted candidate; not executed or independently verified."
+  },
+  "generationMs": 47740,
+  "candidate": "import { test } from 'node:test';\nimport assert from 'node:assert/strict';\nimport { setImmediate } from 'node:timers/promises';\nimport { saveOnce } from './subject.mjs';\n\nfunction gate() {\n  let resolve;\n  let reject;\n  const promise = new Promise((res, rej) => {\n    resolve = res;\n    reject = rej;\n  });\n  return { promise, resolve, reject };\n}\n\ntest('absent: awaits put exactly once and returns true', async () => {\n  const key = 'key';\n  const value = 'value';\n  const log = [];\n  const pending = gate();\n\n  const store = {\n    get: async (k) => {\n      log.push(['get', k]);\n      return undefined;\n    },\n    put: async (k, v) => {\n      log.push(['put', k, v]);\n      return pending.promise;\n    },\n  };\n\n  const operation = saveOnce(key, value, store);\n  let settled = false;\n  operation.then(\n    () => {\n      settled = true;\n    },\n    () => {\n      settled = true;\n    },\n  );\n\n  await setImmediate();\n\n  assert.deepEqual(log, [['get', key]]);\n  assert.equal(settled, false);\n\n  pending.resolve(undefined);\n\n  assert.equal(await operation, true);\n  assert.deepEqual(log, [\n    ['get', key],\n    ['put', key, value],\n  ]);\n});\n\ntest('zero: returns false without put', async () => {\n  const key = 'key';\n  const value = 'value';\n  const log = [];\n\n  const store = {\n    get: async (k) => {\n      log.push(['get', k]);\n      return 0;\n    },\n    put: async (k, v) => {\n      log.push(['put', k, v]);\n    },\n  };\n\n  assert.equal(await saveOnce(key, value, store), false);\n  assert.deepEqual(log, [['get', key]]);\n});\n\ntest('null: returns false without put', async () => {\n  const key = 'key';\n  const value = 'value';\n  const log = [];\n\n  const store = {\n    get: async (k) => {\n      log.push(['get', k]);\n      return null;\n    },\n    put: async (k, v) => {\n      log.push(['put', k, v]);\n    },\n  };\n\n  assert.equal(await saveOnce(key, value, store), false);\n  assert.deepEqual(log, [['get', key]]);\n});\n\ntest('get rejection: propagates error and never puts', async () => {\n  const key = 'key';\n  const value = 'value';\n  const log = [];\n  const expectedError = new Error('get failed');\n\n  const store = {\n    get: async (k) => {\n      log.push(['get', k]);\n      throw expectedError;\n    },\n    put: async (k, v) => {\n      log.push(['put', k, v]);\n    },\n  };\n\n  await assert.rejects(\n    () => saveOnce(key, value, store),\n    (actual) => actual === expectedError,\n  );\n\n  assert.deepEqual(log, [['get', key]]);\n});\n\ntest('put rejection: propagates error', async () => {\n  const key = 'key';\n  const value = 'value';\n  const log = [];\n  const expectedError = new Error('put failed');\n\n  const store = {\n    get: async (k) => {\n      log.push(['get', k]);\n      return undefined;\n    },\n    put: async (k, v) => {\n      log.push(['put', k, v]);\n      throw expectedError;\n    },\n  };\n\n  await assert.rejects(\n    () => saveOnce(key, value, store),\n    (actual) => actual === expectedError,\n  );\n\n  assert.deepEqual(log, [\n    ['get', key],\n    ['put', key, value],\n  ]);\n});\n",
+  "verification": {
+    "report": {
+      "id": "T2",
+      "baselinePass": false,
+      "mutants": 14,
+      "detected": null,
+      "outcomes": [
+        {
+          "name": "correct",
+          "expectedPass": true,
+          "actualPass": false,
+          "verified": false,
+          "exit": 1
+        },
+        {
+          "name": "falsy treated absent",
+          "expectedPass": false,
+          "actualPass": false,
+          "verified": true,
+          "exit": 1
+        },
+        {
+          "name": "wrong get argument",
+          "expectedPass": false,
+          "actualPass": false,
+          "verified": true,
+          "exit": 1
+        },
+        {
+          "name": "wrong put argument",
+          "expectedPass": false,
+          "actualPass": false,
+          "verified": true,
+          "exit": 1
+        },
+        {
+          "name": "duplicate put",
+          "expectedPass": false,
+          "actualPass": false,
+          "verified": true,
+          "exit": 1
+        },
+        {
+          "name": "swallow get rejection",
+          "expectedPass": false,
+          "actualPass": false,
+          "verified": true,
+          "exit": 1
+        },
+        {
+          "name": "swallow put rejection",
+          "expectedPass": false,
+          "actualPass": false,
+          "verified": true,
+          "exit": 1
+        },
+        {
+          "name": "write before read",
+          "expectedPass": false,
+          "actualPass": false,
+          "verified": true,
+          "exit": 1
+        },
+        {
+          "name": "wrong return on existing",
+          "expectedPass": false,
+          "actualPass": false,
+          "verified": true,
+          "exit": 1
+        },
+        {
+          "name": "wrong return on new",
+          "expectedPass": false,
+          "actualPass": false,
+          "verified": true,
+          "exit": 1
+        },
+        {
+          "name": "extra get argument",
+          "expectedPass": false,
+          "actualPass": false,
+          "verified": true,
+          "exit": 1
+        },
+        {
+          "name": "extra put argument",
+          "expectedPass": false,
+          "actualPass": false,
+          "verified": true,
+          "exit": 1
+        },
+        {
+          "name": "premature return for pending put",
+          "expectedPass": false,
+          "actualPass": false,
+          "verified": true,
+          "exit": 1
+        },
+        {
+          "name": "clone get error",
+          "expectedPass": false,
+          "actualPass": false,
+          "verified": true,
+          "exit": 1
+        },
+        {
+          "name": "clone put error",
+          "expectedPass": false,
+          "actualPass": false,
+          "verified": true,
+          "exit": 1
+        }
+      ]
+    },
+    "diagnostic": "✖ absent: awaits put exactly once and returns true (6.869715ms)\n✔ zero: returns false without put (1.062922ms)\n✔ null: returns false without put (0.195491ms)\n✔ get rejection: propagates error and never puts (0.507944ms)\n✔ put rejection: propagates error (0.322854ms)\nℹ tests 5\nℹ suites 0\nℹ pass 4\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 104.213715\n\n✖ failing tests:\n\ntest at candidate.test.mjs:16:1\n✖ absent: awaits put exactly once and returns true (6.869715ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n    [\n      [\n        'get',\n        'key'\n      ],\n  +   [\n  +     'put',\n  +     'key',\n  +     'value'\n  +   ]\n    ]\n  \n      at TestContext.<anonymous> (file:///work/candidate.test.mjs:46:10)\n      at async Test.run (node:internal/test_runner/test:1439:7)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [ [ 'get', 'key' ], [ 'put', 'key', 'value' ] ],\n    expected: [ [ 'get', 'key' ] ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }"
+  },
+  "comparison": {
+    "accept": true,
+    "reason": "initial"
+  },
+  "verificationMs": 9038
+}

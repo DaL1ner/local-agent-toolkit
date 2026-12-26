@@ -1,0 +1,157 @@
+{
+  "number": 1,
+  "request": {
+    "role": "test_writer",
+    "task": "Write runnable JavaScript ESM node:test tests for export summarizeOrders(rows) from './subject.mjs'. Contract: rows must be an array; every row must be a non-array object with customer a string whose trim() is nonempty, amount a nonnegative safe integer, and status exactly 'paid' or 'pending'; invalid input or any invalid row throws TypeError, even pending rows. Ignore valid pending rows. Group paid rows by trimmed customer (case sensitive), summing amount and counting orders including zero amounts, and return a fresh array of {customer,total,count} in first paid occurrence order. Empty/no-paid input returns []. Customer strings may be any nonempty trimmed text; sums are within safe integer range. Do not mutate input. Use node:assert/strict and no dependencies. Return only complete test code.",
+    "profile": "deep",
+    "maxOutputTokens": 8192,
+    "skills": [
+      "contract-tests",
+      "node-tests-examples"
+    ],
+    "model": "models\\Ternary-Bonsai-2.5-27B-PTQ1_0-mtp.gguf"
+  },
+  "response": {
+    "status": "ok",
+    "role": "test_writer",
+    "modelRequested": "models\\Ternary-Bonsai-2.5-27B-PTQ1_0-mtp.gguf",
+    "modelReported": "models\\Ternary-Bonsai-2.5-27B-PTQ1_0-mtp.gguf",
+    "finishReason": "stop",
+    "files": [],
+    "inputBytes": 4538,
+    "maxOutputTokens": 8192,
+    "elapsedMs": 57747,
+    "usage": {
+      "prompt_tokens": 982,
+      "completion_tokens": 6449,
+      "total_tokens": 7431
+    },
+    "output": "import { test } from 'node:test';\nimport assert from 'node:assert/strict';\nimport { summarizeOrders } from './subject.mjs';\n\ntest('returns [] for empty input', () => {\n  assert.deepEqual(summarizeOrders([]), []);\n});\n\ntest('returns [] when there are no paid rows', () => {\n  const rows = [\n    { customer: 'A', amount: 1, status: 'pending' },\n    { customer: 'B', amount: 2, status: 'pending' },\n  ];\n  assert.deepEqual(summarizeOrders(rows), []);\n});\n\ntest('sums paid rows by trimmed customer and counts orders', () => {\n  const rows = [\n    { customer: ' Alice ', amount: 10, status: 'paid' },\n    { customer: 'alice', amount: 5, status: 'paid' },\n    { customer: 'Alice', amount: 1, status: 'paid' },\n  ];\n  assert.deepEqual(summarizeOrders(rows), [\n    { customer: 'Alice', total: 11, count: 2 },\n    { customer: 'alice', total: 5, count: 1 },\n  ]);\n});\n\ntest('groups case-sensitive trimmed customers', () => {\n  const rows = [\n    { customer: 'Bob', amount: 1, status: 'paid' },\n    { customer: 'bob', amount: 2, status: 'paid' },\n    { customer: '  Bob', amount: 3, status: 'paid' },\n  ];\n  assert.deepEqual(summarizeOrders(rows), [\n    { customer: 'Bob', total: 4, count: 2 },\n    { customer: 'bob', total: 2, count: 1 },\n  ]);\n});\n\ntest('counts paid rows with zero amount', () => {\n  const rows = [\n    { customer: 'A', amount: 0, status: 'paid' },\n    { customer: 'A', amount: 0, status: 'paid' },\n  ];\n  assert.deepEqual(summarizeOrders(rows), [\n    { customer: 'A', total: 0, count: 2 },\n  ]);\n});\n\ntest('returns results in first paid occurrence order', () => {\n  const rows = [\n    { customer: 'B', amount: 1, status: 'paid' },\n    { customer: 'A', amount: 2, status: 'paid' },\n    { customer: 'B', amount: 3, status: 'paid' },\n    { customer: 'A', amount: 4, status: 'pending' },\n    { customer: 'C', amount: 5, status: 'paid' },\n  ];\n  assert.deepEqual(summarizeOrders(rows), [\n    { customer: 'B', total: 4, count: 2 },\n    { customer: 'A', total: 2, count: 1 },\n    { customer: 'C', total: 5, count: 1 },\n  ]);\n});\n\ntest('orders by first paid occurrence, not first row occurrence', () => {\n  const rows = [\n    { customer: 'A', amount: 1, status: 'pending' },\n    { customer: 'B', amount: 2, status: 'paid' },\n    { customer: 'A', amount: 3, status: 'paid' },\n  ];\n  assert.deepEqual(summarizeOrders(rows), [\n    { customer: 'B', total: 2, count: 1 },\n    { customer: 'A', total: 3, count: 1 },\n  ]);\n});\n\ntest('supports safe integer sums', () => {\n  const rows = [\n    { customer: 'A', amount: Number.MAX_SAFE_INTEGER - 1, status: 'paid' },\n    { customer: 'A', amount: 1, status: 'paid' },\n  ];\n  assert.deepEqual(summarizeOrders(rows), [\n    { customer: 'A', total: Number.MAX_SAFE_INTEGER, count: 2 },\n  ]);\n});\n\ntest('does not mutate input', () => {\n  const rows = [\n    { customer: ' A ', amount: 1, status: 'paid' },\n    { customer: 'B', amount: 2, status: 'pending' },\n  ];\n  const before = JSON.parse(JSON.stringify(rows));\n  summarizeOrders(rows);\n  assert.deepEqual(rows, before);\n});\n\ntest('returns a fresh array on each call', () => {\n  const rows = [{ customer: 'A', amount: 1, status: 'paid' }];\n  const first = summarizeOrders(rows);\n  const second = summarizeOrders(rows);\n  assert.notEqual(first, second);\n  assert.notEqual(first[0], second[0]);\n});\n\ntest('throws TypeError when rows is not an array', () => {\n  assert.throws(() => summarizeOrders(null), TypeError);\n  assert.throws(() => summarizeOrders(undefined), TypeError);\n  assert.throws(() => summarizeOrders('[]'), TypeError);\n  assert.throws(() => summarizeOrders(1), TypeError);\n  assert.throws(() => summarizeOrders({ 0: { customer: 'A', amount: 1, status: 'paid' } }), TypeError);\n});\n\ntest('throws TypeError when a row is not a non-array object', () => {\n  assert.throws(() => summarizeOrders([null]), TypeError);\n  assert.throws(() => summarizeOrders([undefined]), TypeError);\n  assert.throws(() => summarizeOrders([[]]), TypeError);\n  assert.throws(() => summarizeOrders(['row']), TypeError);\n  assert.throws(() => summarizeOrders([1]), TypeError);\n});\n\ntest('throws TypeError when customer is not a string', () => {\n  assert.throws(() => summarizeOrders([{ customer: null, amount: 1, status: 'paid' }]), TypeError);\n  assert.throws(() => summarizeOrders([{ customer: undefined, amount: 1, status: 'paid' }]), TypeError);\n  assert.throws(() => summarizeOrders([{ customer: 1, amount: 1, status: 'paid' }]), TypeError);\n  assert.throws(() => summarizeOrders([{ customer: {}, amount: 1, status: 'paid' }]), TypeError);\n  assert.throws(() => summarizeOrders([{ customer: [], amount: 1, status: 'paid' }]), TypeError);\n});\n\ntest('throws TypeError when customer trims to empty', () => {\n  assert.throws(() => summarizeOrders([{ customer: '', amount: 1, status: 'paid' }]), TypeError);\n  assert.throws(() => summarizeOrders([{ customer: '   ', amount: 1, status: 'paid' }]), TypeError);\n  assert.throws(() => summarizeOrders([{ customer: '\\t\\n', amount: 1, status: 'paid' }]), TypeError);\n});\n\ntest('throws TypeError when amount is not a nonnegative safe integer', () => {\n  assert.throws(() => summarizeOrders([{ customer: 'A', amount: -1, status: 'paid' }]), TypeError);\n  assert.throws(() => summarizeOrders([{ customer: 'A', amount: 1.5, status: 'paid' }]), TypeError);\n  assert.throws(() => summarizeOrders([{ customer: 'A', amount: NaN, status: 'paid' }]), TypeError);\n  assert.throws(() => summarizeOrders([{ customer: 'A', amount: Infinity, status: 'paid' }]), TypeError);\n  assert.throws(() => summarizeOrders([{ customer: 'A', amount: -Infinity, status: 'paid' }]), TypeError);\n  assert.throws(() => summarizeOrders([{ customer: 'A', amount: Number.MAX_SAFE_INTEGER + 1, status: 'paid' }]), TypeError);\n  assert.throws(() => summarizeOrders([{ customer: 'A', amount: Number.MIN_SAFE_INTEGER, status: 'paid' }]), TypeError);\n  assert.throws(() => summarizeOrders([{ customer: 'A', amount: '1', status: 'paid' }]), TypeError);\n  assert.throws(() => summarizeOrders([{ customer: 'A', amount: null, status: 'paid' }]), TypeError);\n  assert.throws(() => summarizeOrders([{ customer: 'A', amount: undefined, status: 'paid' }]), TypeError);\n  assert.throws(() => summarizeOrders([{ customer: 'A', amount: true, status: 'paid' }]), TypeError);\n  assert.throws(() => summarizeOrders([{ customer: 'A', amount: {}, status: 'paid' }]), TypeError);\n  assert.throws(() => summarizeOrders([{ customer: 'A', amount: [], status: 'paid' }]), TypeError);\n});\n\ntest('throws TypeError when status is not exactly paid or pending', () => {\n  assert.throws(() => summarizeOrders([{ customer: 'A', amount: 1, status: 'Paid' }]), TypeError);\n  assert.throws(() => summarizeOrders([{ customer: 'A', amount: 1, status: 'PAID' }]), TypeError);\n  assert.throws(() => summarizeOrders([{ customer: 'A', amount: 1, status: 'pending ' }]), TypeError);\n  assert.throws(() => summarizeOrders([{ customer: 'A', amount: 1, status: null }]), TypeError);\n  assert.throws(() => summarizeOrders([{ customer: 'A', amount: 1, status: undefined }]), TypeError);\n  assert.throws(() => summarizeOrders([{ customer: 'A', amount: 1, status: 1 }]), TypeError);\n  assert.throws(() => summarizeOrders([{ customer: 'A', amount: 1, status: [] }]), TypeError);\n});\n\ntest('throws TypeError for invalid pending rows', () => {\n  assert.throws(() => summarizeOrders([{ customer: '', amount: 1, status: 'pending' }]), TypeError);\n  assert.throws(() => summarizeOrders([{ customer: 'A', amount: -1, status: 'pending' }]), TypeError);\n  assert.throws(() => summarizeOrders([{ customer: 'A', amount: 1, status: 'unknown' }]), TypeError);\n});\n\ntest('throws TypeError when required row fields are missing', () => {\n  assert.throws(() => summarizeOrders([{ amount: 1, status: 'paid' }]), TypeError);\n  assert.throws(() => summarizeOrders([{ customer: 'A', status: 'paid' }]), TypeError);\n  assert.throws(() => summarizeOrders([{ customer: 'A', amount: 1 }]), TypeError);\n  assert.throws(() => summarizeOrders([{}]), TypeError);\n});",
+    "skills": [
+      {
+        "id": "contract-tests",
+        "bytes": 860,
+        "sha256": "9351da1feabace3d9d8f3e8d4fb4796b9060d521c531a3d6dbf59d6b1d0683b4"
+      },
+      {
+        "id": "node-tests-examples",
+        "bytes": 1949,
+        "sha256": "61217bcaa450c8776758022a17fb3bb991c130e81a2b6d04cb77c1cd0f460e98"
+      }
+    ],
+    "profile": "deep",
+    "evidence": null,
+    "reasoningBudgetTokensRequested": 4096,
+    "nominalAnswerTokens": 4096,
+    "diagnostics": {
+      "contentPresent": true,
+      "contentChars": 7969,
+      "reasoningPresent": true,
+      "reasoningChars": 16758,
+      "reasoningTokens": null,
+      "reasoningBudgetApplied": null
+    },
+    "verification": "Untrusted candidate; not executed or independently verified."
+  },
+  "generationMs": 57779,
+  "candidate": "import { test } from 'node:test';\nimport assert from 'node:assert/strict';\nimport { summarizeOrders } from './subject.mjs';\n\ntest('returns [] for empty input', () => {\n  assert.deepEqual(summarizeOrders([]), []);\n});\n\ntest('returns [] when there are no paid rows', () => {\n  const rows = [\n    { customer: 'A', amount: 1, status: 'pending' },\n    { customer: 'B', amount: 2, status: 'pending' },\n  ];\n  assert.deepEqual(summarizeOrders(rows), []);\n});\n\ntest('sums paid rows by trimmed customer and counts orders', () => {\n  const rows = [\n    { customer: ' Alice ', amount: 10, status: 'paid' },\n    { customer: 'alice', amount: 5, status: 'paid' },\n    { customer: 'Alice', amount: 1, status: 'paid' },\n  ];\n  assert.deepEqual(summarizeOrders(rows), [\n    { customer: 'Alice', total: 11, count: 2 },\n    { customer: 'alice', total: 5, count: 1 },\n  ]);\n});\n\ntest('groups case-sensitive trimmed customers', () => {\n  const rows = [\n    { customer: 'Bob', amount: 1, status: 'paid' },\n    { customer: 'bob', amount: 2, status: 'paid' },\n    { customer: '  Bob', amount: 3, status: 'paid' },\n  ];\n  assert.deepEqual(summarizeOrders(rows), [\n    { customer: 'Bob', total: 4, count: 2 },\n    { customer: 'bob', total: 2, count: 1 },\n  ]);\n});\n\ntest('counts paid rows with zero amount', () => {\n  const rows = [\n    { customer: 'A', amount: 0, status: 'paid' },\n    { customer: 'A', amount: 0, status: 'paid' },\n  ];\n  assert.deepEqual(summarizeOrders(rows), [\n    { customer: 'A', total: 0, count: 2 },\n  ]);\n});\n\ntest('returns results in first paid occurrence order', () => {\n  const rows = [\n    { customer: 'B', amount: 1, status: 'paid' },\n    { customer: 'A', amount: 2, status: 'paid' },\n    { customer: 'B', amount: 3, status: 'paid' },\n    { customer: 'A', amount: 4, status: 'pending' },\n    { customer: 'C', amount: 5, status: 'paid' },\n  ];\n  assert.deepEqual(summarizeOrders(rows), [\n    { customer: 'B', total: 4, count: 2 },\n    { customer: 'A', total: 2, count: 1 },\n    { customer: 'C', total: 5, count: 1 },\n  ]);\n});\n\ntest('orders by first paid occurrence, not first row occurrence', () => {\n  const rows = [\n    { customer: 'A', amount: 1, status: 'pending' },\n    { customer: 'B', amount: 2, status: 'paid' },\n    { customer: 'A', amount: 3, status: 'paid' },\n  ];\n  assert.deepEqual(summarizeOrders(rows), [\n    { customer: 'B', total: 2, count: 1 },\n    { customer: 'A', total: 3, count: 1 },\n  ]);\n});\n\ntest('supports safe integer sums', () => {\n  const rows = [\n    { customer: 'A', amount: Number.MAX_SAFE_INTEGER - 1, status: 'paid' },\n    { customer: 'A', amount: 1, status: 'paid' },\n  ];\n  assert.deepEqual(summarizeOrders(rows), [\n    { customer: 'A', total: Number.MAX_SAFE_INTEGER, count: 2 },\n  ]);\n});\n\ntest('does not mutate input', () => {\n  const rows = [\n    { customer: ' A ', amount: 1, status: 'paid' },\n    { customer: 'B', amount: 2, status: 'pending' },\n  ];\n  const before = JSON.parse(JSON.stringify(rows));\n  summarizeOrders(rows);\n  assert.deepEqual(rows, before);\n});\n\ntest('returns a fresh array on each call', () => {\n  const rows = [{ customer: 'A', amount: 1, status: 'paid' }];\n  const first = summarizeOrders(rows);\n  const second = summarizeOrders(rows);\n  assert.notEqual(first, second);\n  assert.notEqual(first[0], second[0]);\n});\n\ntest('throws TypeError when rows is not an array', () => {\n  assert.throws(() => summarizeOrders(null), TypeError);\n  assert.throws(() => summarizeOrders(undefined), TypeError);\n  assert.throws(() => summarizeOrders('[]'), TypeError);\n  assert.throws(() => summarizeOrders(1), TypeError);\n  assert.throws(() => summarizeOrders({ 0: { customer: 'A', amount: 1, status: 'paid' } }), TypeError);\n});\n\ntest('throws TypeError when a row is not a non-array object', () => {\n  assert.throws(() => summarizeOrders([null]), TypeError);\n  assert.throws(() => summarizeOrders([undefined]), TypeError);\n  assert.throws(() => summarizeOrders([[]]), TypeError);\n  assert.throws(() => summarizeOrders(['row']), TypeError);\n  assert.throws(() => summarizeOrders([1]), TypeError);\n});\n\ntest('throws TypeError when customer is not a string', () => {\n  assert.throws(() => summarizeOrders([{ customer: null, amount: 1, status: 'paid' }]), TypeError);\n  assert.throws(() => summarizeOrders([{ customer: undefined, amount: 1, status: 'paid' }]), TypeError);\n  assert.throws(() => summarizeOrders([{ customer: 1, amount: 1, status: 'paid' }]), TypeError);\n  assert.throws(() => summarizeOrders([{ customer: {}, amount: 1, status: 'paid' }]), TypeError);\n  assert.throws(() => summarizeOrders([{ customer: [], amount: 1, status: 'paid' }]), TypeError);\n});\n\ntest('throws TypeError when customer trims to empty', () => {\n  assert.throws(() => summarizeOrders([{ customer: '', amount: 1, status: 'paid' }]), TypeError);\n  assert.throws(() => summarizeOrders([{ customer: '   ', amount: 1, status: 'paid' }]), TypeError);\n  assert.throws(() => summarizeOrders([{ customer: '\\t\\n', amount: 1, status: 'paid' }]), TypeError);\n});\n\ntest('throws TypeError when amount is not a nonnegative safe integer', () => {\n  assert.throws(() => summarizeOrders([{ customer: 'A', amount: -1, status: 'paid' }]), TypeError);\n  assert.throws(() => summarizeOrders([{ customer: 'A', amount: 1.5, status: 'paid' }]), TypeError);\n  assert.throws(() => summarizeOrders([{ customer: 'A', amount: NaN, status: 'paid' }]), TypeError);\n  assert.throws(() => summarizeOrders([{ customer: 'A', amount: Infinity, status: 'paid' }]), TypeError);\n  assert.throws(() => summarizeOrders([{ customer: 'A', amount: -Infinity, status: 'paid' }]), TypeError);\n  assert.throws(() => summarizeOrders([{ customer: 'A', amount: Number.MAX_SAFE_INTEGER + 1, status: 'paid' }]), TypeError);\n  assert.throws(() => summarizeOrders([{ customer: 'A', amount: Number.MIN_SAFE_INTEGER, status: 'paid' }]), TypeError);\n  assert.throws(() => summarizeOrders([{ customer: 'A', amount: '1', status: 'paid' }]), TypeError);\n  assert.throws(() => summarizeOrders([{ customer: 'A', amount: null, status: 'paid' }]), TypeError);\n  assert.throws(() => summarizeOrders([{ customer: 'A', amount: undefined, status: 'paid' }]), TypeError);\n  assert.throws(() => summarizeOrders([{ customer: 'A', amount: true, status: 'paid' }]), TypeError);\n  assert.throws(() => summarizeOrders([{ customer: 'A', amount: {}, status: 'paid' }]), TypeError);\n  assert.throws(() => summarizeOrders([{ customer: 'A', amount: [], status: 'paid' }]), TypeError);\n});\n\ntest('throws TypeError when status is not exactly paid or pending', () => {\n  assert.throws(() => summarizeOrders([{ customer: 'A', amount: 1, status: 'Paid' }]), TypeError);\n  assert.throws(() => summarizeOrders([{ customer: 'A', amount: 1, status: 'PAID' }]), TypeError);\n  assert.throws(() => summarizeOrders([{ customer: 'A', amount: 1, status: 'pending ' }]), TypeError);\n  assert.throws(() => summarizeOrders([{ customer: 'A', amount: 1, status: null }]), TypeError);\n  assert.throws(() => summarizeOrders([{ customer: 'A', amount: 1, status: undefined }]), TypeError);\n  assert.throws(() => summarizeOrders([{ customer: 'A', amount: 1, status: 1 }]), TypeError);\n  assert.throws(() => summarizeOrders([{ customer: 'A', amount: 1, status: [] }]), TypeError);\n});\n\ntest('throws TypeError for invalid pending rows', () => {\n  assert.throws(() => summarizeOrders([{ customer: '', amount: 1, status: 'pending' }]), TypeError);\n  assert.throws(() => summarizeOrders([{ customer: 'A', amount: -1, status: 'pending' }]), TypeError);\n  assert.throws(() => summarizeOrders([{ customer: 'A', amount: 1, status: 'unknown' }]), TypeError);\n});\n\ntest('throws TypeError when required row fields are missing', () => {\n  assert.throws(() => summarizeOrders([{ amount: 1, status: 'paid' }]), TypeError);\n  assert.throws(() => summarizeOrders([{ customer: 'A', status: 'paid' }]), TypeError);\n  assert.throws(() => summarizeOrders([{ customer: 'A', amount: 1 }]), TypeError);\n  assert.throws(() => summarizeOrders([{}]), TypeError);\n});\n",
+  "verification": {
+    "report": {
+      "id": "T4",
+      "baselinePass": true,
+      "mutants": 11,
+      "detected": 11,
+      "outcomes": [
+        {
+          "name": "correct",
+          "expectedPass": true,
+          "actualPass": true,
+          "verified": true,
+          "exit": 0
+        },
+        {
+          "name": "pending included",
+          "expectedPass": false,
+          "actualPass": false,
+          "verified": true,
+          "exit": 1
+        },
+        {
+          "name": "customer not trimmed",
+          "expectedPass": false,
+          "actualPass": false,
+          "verified": true,
+          "exit": 1
+        },
+        {
+          "name": "case-insensitive grouping",
+          "expectedPass": false,
+          "actualPass": false,
+          "verified": true,
+          "exit": 1
+        },
+        {
+          "name": "total overwritten",
+          "expectedPass": false,
+          "actualPass": false,
+          "verified": true,
+          "exit": 1
+        },
+        {
+          "name": "count omitted",
+          "expectedPass": false,
+          "actualPass": false,
+          "verified": true,
+          "exit": 1
+        },
+        {
+          "name": "alphabetical order",
+          "expectedPass": false,
+          "actualPass": false,
+          "verified": true,
+          "exit": 1
+        },
+        {
+          "name": "negative amount accepted",
+          "expectedPass": false,
+          "actualPass": false,
+          "verified": true,
+          "exit": 1
+        },
+        {
+          "name": "non-integer amount accepted",
+          "expectedPass": false,
+          "actualPass": false,
+          "verified": true,
+          "exit": 1
+        },
+        {
+          "name": "invalid pending row ignored",
+          "expectedPass": false,
+          "actualPass": false,
+          "verified": true,
+          "exit": 1
+        },
+        {
+          "name": "zero amount skipped",
+          "expectedPass": false,
+          "actualPass": false,
+          "verified": true,
+          "exit": 1
+        },
+        {
+          "name": "input mutation",
+          "expectedPass": false,
+          "actualPass": false,
+          "verified": true,
+          "exit": 1
+        }
+      ]
+    }
+  },
+  "comparison": {
+    "accept": true,
+    "reason": "initial"
+  },
+  "verificationMs": 7464
+}

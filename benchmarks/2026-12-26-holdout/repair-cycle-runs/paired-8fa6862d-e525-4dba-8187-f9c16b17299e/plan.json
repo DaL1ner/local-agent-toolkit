@@ -1,0 +1,169 @@
+{
+  "image": "sha256:57701ab7c5e907b8a28c043c4ae5dad66156fc2016bc05602f07d688cf2c0202",
+  "model": "models\\Ternary-Bonsai-2.5-27B-PTQ1_0-mtp.gguf",
+  "mode": "paired",
+  "plan": [
+    {
+      "id": "T4",
+      "repetition": 1,
+      "pairId": "T4-1",
+      "strategy": "deep",
+      "profile": "deep",
+      "maxRepairs": 0,
+      "retryRegression": false
+    },
+    {
+      "id": "T4",
+      "repetition": 1,
+      "pairId": "T4-1",
+      "strategy": "paired",
+      "profile": "standard",
+      "maxRepairs": 2,
+      "retryRegression": true
+    },
+    {
+      "id": "T5",
+      "repetition": 1,
+      "pairId": "T5-1",
+      "strategy": "paired",
+      "profile": "standard",
+      "maxRepairs": 2,
+      "retryRegression": true
+    },
+    {
+      "id": "T5",
+      "repetition": 1,
+      "pairId": "T5-1",
+      "strategy": "deep",
+      "profile": "deep",
+      "maxRepairs": 0,
+      "retryRegression": false
+    },
+    {
+      "id": "T6",
+      "repetition": 1,
+      "pairId": "T6-1",
+      "strategy": "deep",
+      "profile": "deep",
+      "maxRepairs": 0,
+      "retryRegression": false
+    },
+    {
+      "id": "T6",
+      "repetition": 1,
+      "pairId": "T6-1",
+      "strategy": "paired",
+      "profile": "standard",
+      "maxRepairs": 2,
+      "retryRegression": true
+    },
+    {
+      "id": "T5",
+      "repetition": 2,
+      "pairId": "T5-2",
+      "strategy": "paired",
+      "profile": "standard",
+      "maxRepairs": 2,
+      "retryRegression": true
+    },
+    {
+      "id": "T5",
+      "repetition": 2,
+      "pairId": "T5-2",
+      "strategy": "deep",
+      "profile": "deep",
+      "maxRepairs": 0,
+      "retryRegression": false
+    },
+    {
+      "id": "T6",
+      "repetition": 2,
+      "pairId": "T6-2",
+      "strategy": "deep",
+      "profile": "deep",
+      "maxRepairs": 0,
+      "retryRegression": false
+    },
+    {
+      "id": "T6",
+      "repetition": 2,
+      "pairId": "T6-2",
+      "strategy": "paired",
+      "profile": "standard",
+      "maxRepairs": 2,
+      "retryRegression": true
+    },
+    {
+      "id": "T4",
+      "repetition": 2,
+      "pairId": "T4-2",
+      "strategy": "paired",
+      "profile": "standard",
+      "maxRepairs": 2,
+      "retryRegression": true
+    },
+    {
+      "id": "T4",
+      "repetition": 2,
+      "pairId": "T4-2",
+      "strategy": "deep",
+      "profile": "deep",
+      "maxRepairs": 0,
+      "retryRegression": false
+    },
+    {
+      "id": "T6",
+      "repetition": 3,
+      "pairId": "T6-3",
+      "strategy": "deep",
+      "profile": "deep",
+      "maxRepairs": 0,
+      "retryRegression": false
+    },
+    {
+      "id": "T6",
+      "repetition": 3,
+      "pairId": "T6-3",
+      "strategy": "paired",
+      "profile": "standard",
+      "maxRepairs": 2,
+      "retryRegression": true
+    },
+    {
+      "id": "T4",
+      "repetition": 3,
+      "pairId": "T4-3",
+      "strategy": "paired",
+      "profile": "standard",
+      "maxRepairs": 2,
+      "retryRegression": true
+    },
+    {
+      "id": "T4",
+      "repetition": 3,
+      "pairId": "T4-3",
+      "strategy": "deep",
+      "profile": "deep",
+      "maxRepairs": 0,
+      "retryRegression": false
+    },
+    {
+      "id": "T5",
+      "repetition": 3,
+      "pairId": "T5-3",
+      "strategy": "deep",
+      "profile": "deep",
+      "maxRepairs": 0,
+      "retryRegression": false
+    },
+    {
+      "id": "T5",
+      "repetition": 3,
+      "pairId": "T5-3",
+      "strategy": "paired",
+      "profile": "standard",
+      "maxRepairs": 2,
+      "retryRegression": true
+    }
+  ]
+}

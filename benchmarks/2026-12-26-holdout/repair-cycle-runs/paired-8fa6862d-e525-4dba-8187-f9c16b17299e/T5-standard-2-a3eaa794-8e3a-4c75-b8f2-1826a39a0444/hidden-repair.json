@@ -1,0 +1,43 @@
+{
+  "id": "T5-hidden",
+  "baselinePass": true,
+  "mutants": 4,
+  "detected": 4,
+  "outcomes": [
+    {
+      "name": "correct",
+      "expectedPass": true,
+      "actualPass": true,
+      "verified": true,
+      "exit": 0
+    },
+    {
+      "name": "zero revision mishandled",
+      "expectedPass": false,
+      "actualPass": false,
+      "verified": true,
+      "exit": 1
+    },
+    {
+      "name": "unknown command treated as submit",
+      "expectedPass": false,
+      "actualPass": false,
+      "verified": true,
+      "exit": 1
+    },
+    {
+      "name": "returned object aliases input",
+      "expectedPass": false,
+      "actualPass": false,
+      "verified": true,
+      "exit": 1
+    },
+    {
+      "name": "reject becomes approved",
+      "expectedPass": false,
+      "actualPass": false,
+      "verified": true,
+      "exit": 1
+    }
+  ]
+}

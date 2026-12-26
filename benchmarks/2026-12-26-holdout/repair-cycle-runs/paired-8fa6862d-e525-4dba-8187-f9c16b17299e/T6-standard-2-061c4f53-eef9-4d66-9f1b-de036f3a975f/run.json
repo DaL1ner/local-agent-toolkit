@@ -1,0 +1,22 @@
+{
+  "id": "T6",
+  "repetition": 3,
+  "pairId": "T6-3",
+  "strategy": "paired",
+  "profile": "standard",
+  "maxRepairs": 2,
+  "retryRegression": true,
+  "image": "sha256:57701ab7c5e907b8a28c043c4ae5dad66156fc2016bc05602f07d688cf2c0202",
+  "request": {
+    "role": "test_writer",
+    "task": "Write runnable JavaScript ESM node:test tests for async export collectResults(ids,fetchOne) from './subject.mjs'. ids is an array of strings or numbers and may contain duplicates. For each id in original order call async fetchOne(id) exactly once with exactly one argument, await its completion before starting the next, and return a fresh array of {id,value} preserving order, original id type and fetched value unchanged (including null, 0, and object identity). Empty input returns [] and makes no calls. On any rejection propagate exactly the same Error instance and never call later ids. Do not mutate input. Verify the asynchronous stage ordering and final promise remains pending until last fetch resolves using controlled promises; no arbitrary sleeps. Use node:assert/strict and no dependencies. Return only complete test code.",
+    "profile": "standard",
+    "maxOutputTokens": 8192,
+    "skills": [
+      "contract-tests",
+      "node-tests-examples",
+      "async-js-tests-examples"
+    ],
+    "model": "models\\Ternary-Bonsai-2.5-27B-PTQ1_0-mtp.gguf"
+  }
+}

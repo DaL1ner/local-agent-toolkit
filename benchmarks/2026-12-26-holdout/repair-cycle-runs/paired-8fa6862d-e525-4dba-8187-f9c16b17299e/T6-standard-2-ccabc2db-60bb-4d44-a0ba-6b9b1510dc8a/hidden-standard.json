@@ -1,0 +1,43 @@
+{
+  "id": "T6-hidden",
+  "baselinePass": false,
+  "mutants": 4,
+  "detected": null,
+  "outcomes": [
+    {
+      "name": "correct",
+      "expectedPass": true,
+      "actualPass": false,
+      "verified": false,
+      "exit": 1
+    },
+    {
+      "name": "empty input calls dependency",
+      "expectedPass": false,
+      "actualPass": false,
+      "verified": true,
+      "exit": 1
+    },
+    {
+      "name": "input array modified",
+      "expectedPass": false,
+      "actualPass": false,
+      "verified": true,
+      "exit": 1
+    },
+    {
+      "name": "numeric ID coerced",
+      "expectedPass": false,
+      "actualPass": false,
+      "verified": true,
+      "exit": 1
+    },
+    {
+      "name": "object value cloned",
+      "expectedPass": false,
+      "actualPass": false,
+      "verified": true,
+      "exit": 1
+    }
+  ]
+}

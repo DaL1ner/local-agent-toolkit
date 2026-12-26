@@ -1,0 +1,43 @@
+{
+  "id": "T4-hidden",
+  "baselinePass": true,
+  "mutants": 4,
+  "detected": 3,
+  "outcomes": [
+    {
+      "name": "correct",
+      "expectedPass": true,
+      "actualPass": true,
+      "verified": true,
+      "exit": 0
+    },
+    {
+      "name": "unsafe integer accepted",
+      "expectedPass": false,
+      "actualPass": false,
+      "verified": true,
+      "exit": 1
+    },
+    {
+      "name": "whitespace-only customer accepted",
+      "expectedPass": false,
+      "actualPass": false,
+      "verified": true,
+      "exit": 1
+    },
+    {
+      "name": "prototype-looking key lost",
+      "expectedPass": false,
+      "actualPass": true,
+      "verified": false,
+      "exit": 0
+    },
+    {
+      "name": "empty result wrong type",
+      "expectedPass": false,
+      "actualPass": false,
+      "verified": true,
+      "exit": 1
+    }
+  ]
+}

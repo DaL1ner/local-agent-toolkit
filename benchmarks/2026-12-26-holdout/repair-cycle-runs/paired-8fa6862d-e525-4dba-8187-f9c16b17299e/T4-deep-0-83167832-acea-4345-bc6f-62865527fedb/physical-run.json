@@ -1,0 +1,20 @@
+{
+  "id": "T4",
+  "repetition": 2,
+  "pairId": "T4-2",
+  "strategy": "deep",
+  "profile": "deep",
+  "maxRepairs": 0,
+  "retryRegression": false,
+  "attemptCount": 1,
+  "usage": {
+    "prompt_tokens": 982,
+    "completion_tokens": 6664,
+    "total_tokens": 7646
+  },
+  "cycleElapsedMs": 67141,
+  "generationAndVerificationMs": 67138,
+  "hiddenChecks": 1,
+  "hiddenElapsedMs": 2906,
+  "physicalElapsedMs": 70047
+}

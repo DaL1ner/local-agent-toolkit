@@ -1,0 +1,37 @@
+{
+  "id": "T4",
+  "repetition": 1,
+  "pairId": "T4-1",
+  "strategy": "standard",
+  "profile": "standard",
+  "maxRepairs": 0,
+  "retryRegression": false,
+  "image": "sha256:57701ab7c5e907b8a28c043c4ae5dad66156fc2016bc05602f07d688cf2c0202",
+  "model": "models\\Ternary-Bonsai-2.5-27B-PTQ1_0-mtp.gguf",
+  "initialCandidateSha256": "c7598d8efa716b729fd0cf674269b4a2fa0a8d2c6222b83970249d701e0d4b6d",
+  "initialReportSha256": "dde2de6a461d6ce9fa297ad2830d4f907c308d02f676508a75e4dd1616fb9ab4",
+  "bestCandidateSha256": "c7598d8efa716b729fd0cf674269b4a2fa0a8d2c6222b83970249d701e0d4b6d",
+  "status": "complete",
+  "reason": "objective-met",
+  "bestAttempt": 1,
+  "attemptCount": 1,
+  "expectedMutants": 11,
+  "baselinePass": true,
+  "detected": 11,
+  "mutants": 11,
+  "usage": {
+    "prompt_tokens": 982,
+    "completion_tokens": 3051,
+    "total_tokens": 4033
+  },
+  "elapsedMs": 33393,
+  "hiddenElapsedMs": 3062,
+  "hiddenReused": false,
+  "totalElapsedMs": 36455,
+  "runDirectory": "D:\\workspace\\local-agent-toolkit\\benchmarks\\2026-12-26-holdout\\repair-cycle-runs\\paired-8fa6862d-e525-4dba-8187-f9c16b17299e\\T4-standard-2-8bf53f89-5a1e-4533-a1ac-25a15455a005\\",
+  "hidden": {
+    "baselinePass": true,
+    "detected": 3,
+    "mutants": 4
+  }
+}

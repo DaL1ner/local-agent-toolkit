@@ -1,0 +1,23 @@
+{
+  "id": "T2",
+  "profile": "deep",
+  "maxRepairs": 0,
+  "repetition": 1,
+  "image": "sha256:57701ab7c5e907b8a28c043c4ae5dad66156fc2016bc05602f07d688cf2c0202",
+  "model": "models\\Ternary-Bonsai-2.5-27B-PTQ1_0-mtp.gguf",
+  "status": "failed",
+  "reason": "repair-limit",
+  "bestAttempt": 1,
+  "attemptCount": 1,
+  "expectedMutants": 14,
+  "baselinePass": false,
+  "detected": null,
+  "mutants": 14,
+  "usage": {
+    "prompt_tokens": 1540,
+    "completion_tokens": 5037,
+    "total_tokens": 6577
+  },
+  "elapsedMs": 56784,
+  "runDirectory": "D:\\workspace\\local-agent-toolkit\\benchmarks\\2026-12-26-v05\\repair-cycle-runs\\comparison-5a6737c0-f731-4360-af94-7c64f6e6ae87\\T2-deep-0-4d83d9b9-cede-402b-818b-ad30e970761f\\"
+}
