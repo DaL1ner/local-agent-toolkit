@@ -1,0 +1,29 @@
+{
+  "id": "R1",
+  "kind": "coverage",
+  "language": "rust",
+  "image": "sha256:3914072ca0c3b8aad871db9169a651ccfce30cf58303e5d6f2db16d1d8a7e58f",
+  "model": "models\\Ternary-Bonsai-2.5-27B-PTQ1_0-mtp.gguf",
+  "initialBaselineExit": 0,
+  "initialDetected": 1,
+  "status": "complete",
+  "reason": "objective-met",
+  "bestAttempt": 2,
+  "baselinePass": true,
+  "detected": 7,
+  "mutants": 7,
+  "modelCalls": 1,
+  "usage": {
+    "prompt_tokens": 1028,
+    "completion_tokens": 1338,
+    "total_tokens": 2366
+  },
+  "elapsedMs": 24559,
+  "hiddenElapsedMs": 3051,
+  "runDirectory": "D:\\workspace\\local-agent-toolkit\\benchmarks\\typed-pilot\\repair-cycle-runs\\seeded-ffe29ec0-a71d-412e-b8d5-a65acb5128ec\\R1-coverage\\",
+  "hidden": {
+    "baselinePass": true,
+    "detected": 3,
+    "mutants": 3
+  }
+}

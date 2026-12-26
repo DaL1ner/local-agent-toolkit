@@ -1,0 +1,143 @@
+{
+  "number": 1,
+  "request": {
+    "role": "test_writer",
+    "task": "Return complete candidate.test.mts TypeScript Node.js tests only, strict checking and Node ESM; import {test} from 'node:test'; import assert from 'node:assert/strict'; import {collectDistinct} from './subject.mts'. No dependencies beyond Node types.\nAPI: async function collectDistinct<K,V>(keys: readonly K[], fetch:(key:K)=>Promise<V>):Promise<Array<{key:K;value:V}>>.\nProcess first occurrence of each distinct key in input order with Set/SameValueZero equality (objects by identity; NaN equals NaN; +0 and -0 equal, but preserve exact first representative including -0). Empty input returns [] and no calls. Call fetch exactly once per distinct key with one exact argument. Await each fetch fully before starting the next, and await final completion before resolving. Return entries with exact original key and exact returned value (object identity and falsy values preserved). Rejection propagates the very same error object and stops later calls; no retries. Never mutate input. Use deterministic deferred promises with cleanup and no sleep, exact call records and typed fixtures. No file, network or process operations.",
+    "skills": [
+      "contract-tests",
+      "typescript-tests",
+      "typed-async-tests"
+    ],
+    "profile": "standard",
+    "maxOutputTokens": 8192,
+    "model": "models\\Ternary-Bonsai-2.5-27B-PTQ1_0-mtp.gguf"
+  },
+  "response": {
+    "status": "ok",
+    "role": "test_writer",
+    "modelRequested": "models\\Ternary-Bonsai-2.5-27B-PTQ1_0-mtp.gguf",
+    "modelReported": "models\\Ternary-Bonsai-2.5-27B-PTQ1_0-mtp.gguf",
+    "finishReason": "stop",
+    "files": [],
+    "inputBytes": 5057,
+    "maxOutputTokens": 8192,
+    "elapsedMs": 28200,
+    "usage": {
+      "prompt_tokens": 1024,
+      "completion_tokens": 3469,
+      "total_tokens": 4493
+    },
+    "output": "```ts\nimport { test } from 'node:test';\nimport assert from 'node:assert/strict';\nimport { collectDistinct } from './subject.mts';\n\ntype Deferred<T> = {\n  promise: Promise<T>;\n  resolve: (value: T) => void;\n  reject: (reason: unknown) => void;\n};\n\nfunction createDeferred<T>(): Deferred<T> {\n  let resolve: (value: T) => void;\n  let reject: (reason: unknown) => void;\n\n  const promise = new Promise<T>((res, rej) => {\n    resolve = res;\n    reject = rej;\n  });\n\n  return {\n    promise,\n    resolve,\n    reject,\n  };\n}\n\nasync function flushMicrotasks(times = 4): Promise<void> {\n  for (let i = 0; i < times; i += 1) {\n    await Promise.resolve();\n  }\n}\n\ntest('returns empty array and makes no fetch calls for empty input', async () => {\n  const keys: readonly string[] = [];\n  const calls: string[] = [];\n\n  const fetch = (key: string): Promise<string> => {\n    calls.push(key);\n    return Promise.resolve(key);\n  };\n\n  const result = await collectDistinct(keys, fetch);\n\n  assert.deepEqual(result, []);\n  assert.deepEqual(calls, []);\n});\n\ntest('returns entries in first-occurrence order for distinct keys', async () => {\n  const keys: readonly string[] = ['a', 'b', 'c'];\n  const calls: string[] = [];\n\n  const fetch = (key: string): Promise<string> => {\n    calls.push(key);\n    return Promise.resolve(key.toUpperCase());\n  };\n\n  const result = await collectDistinct(keys, fetch);\n\n  assert.deepEqual(result, [\n    { key: 'a', value: 'A' },\n    { key: 'b', value: 'B' },\n    { key: 'c', value: 'C' },\n  ]);\n  assert.deepEqual(calls, ['a', 'b', 'c']);\n});\n\ntest('keeps only the first occurrence of each distinct key', async () => {\n  const keys: readonly string[] = ['a', 'b', 'a', 'c', 'b'];\n  const calls: string[] = [];\n\n  const fetch = (key: string): Promise<string> => {\n    calls.push(key);\n    return Promise.resolve(key);\n  };\n\n  const result = await collectDistinct(keys, fetch);\n\n  assert.deepEqual(result, [\n    { key: 'a', value: 'a' },\n    { key: 'b', value: 'b' },\n    { key: 'c', value: 'c' },\n  ]);\n  assert.deepEqual(calls, ['a', 'b', 'c']);\n});\n\ntest('uses SameValueZero equality for NaN keys', async () => {\n  const keys: readonly number[] = [NaN, NaN, 1, NaN];\n  const calls: number[] = [];\n\n  const fetch = (key: number): Promise<number> => {\n    calls.push(key);\n    return Promise.resolve(key);\n  };\n\n  const result = await collectDistinct(keys, fetch);\n\n  assert.equal(result.length, 2);\n  assert.equal(result[0].key, NaN);\n  assert.equal(result[0].value, NaN);\n  assert.equal(result[1].key, 1);\n  assert.equal(result[1].value, 1);\n  assert.deepEqual(calls, [NaN, 1]);\n});\n\ntest('treats +0 and -0 as equal but preserves the first representative', async () => {\n  const keys: readonly number[] = [0, -0, 1, -0];\n  const calls: number[] = [];\n\n  const fetch = (key: number): Promise<number> => {\n    calls.push(key);\n    return Promise.resolve(key);\n  };\n\n  const result = await collectDistinct(keys, fetch);\n\n  assert.equal(result.length, 2);\n  assert.equal(result[0].key, 0);\n  assert.equal(result[0].value, 0);\n  assert.equal(result[1].key, 1);\n  assert.equal(result[1].value, 1);\n  assert.deepEqual(calls, [0, 1]);\n});\n\ntest('preserves -0 as the first representative when -0 appears first', async () => {\n  const keys: readonly number[] = [-0, 0, 1];\n  const calls: number[] = [];\n\n  const fetch = (key: number): Promise<number> => {\n    calls.push(key);\n    return Promise.resolve(key);\n  };\n\n  const result = await collectDistinct(keys, fetch);\n\n  assert.equal(result.length, 2);\n  assert.equal(result[0].key, -0);\n  assert.equal(result[0].value, -0);\n  assert.equal(result[1].key, 1);\n  assert.equal(result[1].value, 1);\n  assert.deepEqual(calls, [-0, 1]);\n});\n\ntest('uses object identity for object keys', async () => {\n  const a = { id: 1 };\n  const b = { id: 1 };\n  const c = a;\n  const keys: readonly object[] = [a, b, c];\n  const calls: object[] = [];\n\n  const fetch = (key: object): Promise<object> => {\n    calls.push(key);\n    return Promise.resolve(key);\n  };\n\n  const result = await collectDistinct(keys, fetch);\n\n  assert.equal(result.length, 2);\n  assert.equal(result[0].key, a);\n  assert.equal(result[0].value, a);\n  assert.equal(result[1].key, b);\n  assert.equal(result[1].value, b);\n  assert.deepEqual(calls, [a, b]);\n});\n\ntest('preserves object identity for returned values', async () => {\n  const keys: readonly string[] = ['a', 'b'];\n  const valueA = { id: 'a' };\n  const valueB = { id: 'b' };\n\n  const fetch = (key: string): Promise<object> => {\n    if (key === 'a') {\n      return Promise.resolve(valueA);\n    }\n    return Promise.resolve(valueB);\n  };\n\n  const result = await collectDistinct(keys, fetch);\n\n  assert.equal(result[0].value, valueA);\n  assert.equal(result[1].value, valueB);\n});\n\ntest('preserves falsy returned values', async () => {\n  const keys: readonly string[] = ['a', 'b', 'c'];\n\n  const fetch = (key: string): Promise<unknown> => {\n    if (key === 'a') {\n      return Promise.resolve(null);\n    }\n    if (key === 'b') {\n      return Promise.resolve(false);\n    }\n    return Promise.resolve(0);\n  };\n\n  const result = await collectDistinct(keys, fetch);\n\n  assert.deepEqual(result, [\n    { key: 'a', value: null },\n    { key: 'b', value: false },\n    { key: 'c', value: 0 },\n  ]);\n});\n\ntest('awaits each fetch fully before starting the next fetch', async () => {\n  const keys: readonly string[] = ['a', 'b', 'c'];\n  const calls: string[] = [];\n  const deferreds: Deferred<string>[] = [];\n\n  const fetch = (key: string): Promise<string> => {\n    calls.push(key);\n    const deferred = createDeferred<string>();\n    deferreds.push(deferred);\n    return deferred.promise;\n  };\n\n  const promise = collectDistinct(keys, fetch);\n\n  await flushMicrotasks();\n  assert.deepEqual(calls, ['a']);\n\n  deferreds[0].resolve('A');\n  await flushMicrotasks();\n  assert.deepEqual(calls, ['a', 'b']);\n\n  deferreds[1].resolve('B');\n  await flushMicrotasks();\n  assert.deepEqual(calls, ['a', 'b', 'c']);\n\n  deferreds[2].resolve('C');\n  const result = await promise;\n\n  assert.deepEqual(result, [\n    { key: 'a', value: 'A' },\n    { key: 'b', value: 'B' },\n    { key: 'c', value: 'C' },\n  ]);\n});\n\ntest('propagates the same rejection object and stops later calls', async () => {\n  const keys: readonly string[] = ['a', 'b', 'c'];\n  const calls: string[] = [];\n  const deferreds: Deferred<string>[] = [];\n  const error = new Error('boom');\n\n  const fetch = (key: string): Promise<string> => {\n    calls.push(key);\n    const deferred = createDeferred<string>();\n    deferreds.push(deferred);\n    return deferred.promise;\n  };\n\n  const promise = collectDistinct(keys, fetch);\n\n  await flushMicrotasks();\n  assert.deepEqual(calls, ['a']);\n\n  deferreds[0].reject(error);\n  await flushMicrotasks();\n  assert.deepEqual(calls, ['a']);\n\n  await assert.rejects(promise, (actual) => actual === error);\n});\n\ntest('does not retry after rejection', async () => {\n  const keys: readonly string[] = ['a', 'b'];\n  const calls: string[] = [];\n  const deferreds: Deferred<string>[] = [];\n  const error = new Error('no retry');\n\n  const fetch = (key: string): Promise<string> => {\n    calls.push(key);\n    const deferred = createDeferred<string>();\n    deferreds.push(deferred);\n    return deferred.promise;\n  };\n\n  const promise = collectDistinct(keys, fetch);\n\n  await flushMicrotasks();\n  deferreds[0].reject(error);\n\n  await assert.rejects(promise, (actual) => actual === error);\n  await flushMicrotasks();\n\n  assert.deepEqual(calls, ['a']);\n});\n\ntest('never mutates the input keys array', async () => {\n  const keys: readonly string[] = ['a', 'b', 'a'];\n  const original = [...keys];\n\n  const fetch = (key: string): Promise<string> => Promise.resolve(key);\n\n  await collectDistinct(keys, fetch);\n\n  assert.deepEqual(keys, original);\n});\n\ntest('passes exactly one exact argument to fetch', async () => {\n  const keys: readonly string[] = ['a', 'b'];\n  const calls: Array<[string, ...unknown[]]> = [];\n\n  const fetch = (key: string, ...rest: unknown[]): Promise<string> => {\n    calls.push([key, ...rest]);\n    return Promise.resolve(key);\n  };\n\n  await collectDistinct(keys, fetch);\n\n  assert.deepEqual(calls, [['a'], ['b']]);\n});\n```",
+    "skills": [
+      {
+        "id": "contract-tests",
+        "bytes": 860,
+        "sha256": "9351da1feabace3d9d8f3e8d4fb4796b9060d521c531a3d6dbf59d6b1d0683b4"
+      },
+      {
+        "id": "typescript-tests",
+        "bytes": 1250,
+        "sha256": "0c19d741cd21642aa0c6e60eaf70c5c35a2a37f5878644c1dfc409e51d433ef7"
+      },
+      {
+        "id": "typed-async-tests",
+        "bytes": 880,
+        "sha256": "640edda201d47fdf0c5a76ecabd1379b3ec83fc00c22f6d04004e62f479a7c5b"
+      }
+    ],
+    "profile": "standard",
+    "evidence": null,
+    "reasoningBudgetTokensRequested": 1024,
+    "nominalAnswerTokens": 7168,
+    "diagnostics": {
+      "contentPresent": true,
+      "contentChars": 8163,
+      "reasoningPresent": true,
+      "reasoningChars": 4695,
+      "reasoningTokens": null,
+      "reasoningBudgetApplied": null
+    },
+    "verification": "Untrusted candidate; not executed or independently verified."
+  },
+  "generationMs": 28201,
+  "candidate": "import { test } from 'node:test';\nimport assert from 'node:assert/strict';\nimport { collectDistinct } from './subject.mts';\n\ntype Deferred<T> = {\n  promise: Promise<T>;\n  resolve: (value: T) => void;\n  reject: (reason: unknown) => void;\n};\n\nfunction createDeferred<T>(): Deferred<T> {\n  let resolve: (value: T) => void;\n  let reject: (reason: unknown) => void;\n\n  const promise = new Promise<T>((res, rej) => {\n    resolve = res;\n    reject = rej;\n  });\n\n  return {\n    promise,\n    resolve,\n    reject,\n  };\n}\n\nasync function flushMicrotasks(times = 4): Promise<void> {\n  for (let i = 0; i < times; i += 1) {\n    await Promise.resolve();\n  }\n}\n\ntest('returns empty array and makes no fetch calls for empty input', async () => {\n  const keys: readonly string[] = [];\n  const calls: string[] = [];\n\n  const fetch = (key: string): Promise<string> => {\n    calls.push(key);\n    return Promise.resolve(key);\n  };\n\n  const result = await collectDistinct(keys, fetch);\n\n  assert.deepEqual(result, []);\n  assert.deepEqual(calls, []);\n});\n\ntest('returns entries in first-occurrence order for distinct keys', async () => {\n  const keys: readonly string[] = ['a', 'b', 'c'];\n  const calls: string[] = [];\n\n  const fetch = (key: string): Promise<string> => {\n    calls.push(key);\n    return Promise.resolve(key.toUpperCase());\n  };\n\n  const result = await collectDistinct(keys, fetch);\n\n  assert.deepEqual(result, [\n    { key: 'a', value: 'A' },\n    { key: 'b', value: 'B' },\n    { key: 'c', value: 'C' },\n  ]);\n  assert.deepEqual(calls, ['a', 'b', 'c']);\n});\n\ntest('keeps only the first occurrence of each distinct key', async () => {\n  const keys: readonly string[] = ['a', 'b', 'a', 'c', 'b'];\n  const calls: string[] = [];\n\n  const fetch = (key: string): Promise<string> => {\n    calls.push(key);\n    return Promise.resolve(key);\n  };\n\n  const result = await collectDistinct(keys, fetch);\n\n  assert.deepEqual(result, [\n    { key: 'a', value: 'a' },\n    { key: 'b', value: 'b' },\n    { key: 'c', value: 'c' },\n  ]);\n  assert.deepEqual(calls, ['a', 'b', 'c']);\n});\n\ntest('uses SameValueZero equality for NaN keys', async () => {\n  const keys: readonly number[] = [NaN, NaN, 1, NaN];\n  const calls: number[] = [];\n\n  const fetch = (key: number): Promise<number> => {\n    calls.push(key);\n    return Promise.resolve(key);\n  };\n\n  const result = await collectDistinct(keys, fetch);\n\n  assert.equal(result.length, 2);\n  assert.equal(result[0].key, NaN);\n  assert.equal(result[0].value, NaN);\n  assert.equal(result[1].key, 1);\n  assert.equal(result[1].value, 1);\n  assert.deepEqual(calls, [NaN, 1]);\n});\n\ntest('treats +0 and -0 as equal but preserves the first representative', async () => {\n  const keys: readonly number[] = [0, -0, 1, -0];\n  const calls: number[] = [];\n\n  const fetch = (key: number): Promise<number> => {\n    calls.push(key);\n    return Promise.resolve(key);\n  };\n\n  const result = await collectDistinct(keys, fetch);\n\n  assert.equal(result.length, 2);\n  assert.equal(result[0].key, 0);\n  assert.equal(result[0].value, 0);\n  assert.equal(result[1].key, 1);\n  assert.equal(result[1].value, 1);\n  assert.deepEqual(calls, [0, 1]);\n});\n\ntest('preserves -0 as the first representative when -0 appears first', async () => {\n  const keys: readonly number[] = [-0, 0, 1];\n  const calls: number[] = [];\n\n  const fetch = (key: number): Promise<number> => {\n    calls.push(key);\n    return Promise.resolve(key);\n  };\n\n  const result = await collectDistinct(keys, fetch);\n\n  assert.equal(result.length, 2);\n  assert.equal(result[0].key, -0);\n  assert.equal(result[0].value, -0);\n  assert.equal(result[1].key, 1);\n  assert.equal(result[1].value, 1);\n  assert.deepEqual(calls, [-0, 1]);\n});\n\ntest('uses object identity for object keys', async () => {\n  const a = { id: 1 };\n  const b = { id: 1 };\n  const c = a;\n  const keys: readonly object[] = [a, b, c];\n  const calls: object[] = [];\n\n  const fetch = (key: object): Promise<object> => {\n    calls.push(key);\n    return Promise.resolve(key);\n  };\n\n  const result = await collectDistinct(keys, fetch);\n\n  assert.equal(result.length, 2);\n  assert.equal(result[0].key, a);\n  assert.equal(result[0].value, a);\n  assert.equal(result[1].key, b);\n  assert.equal(result[1].value, b);\n  assert.deepEqual(calls, [a, b]);\n});\n\ntest('preserves object identity for returned values', async () => {\n  const keys: readonly string[] = ['a', 'b'];\n  const valueA = { id: 'a' };\n  const valueB = { id: 'b' };\n\n  const fetch = (key: string): Promise<object> => {\n    if (key === 'a') {\n      return Promise.resolve(valueA);\n    }\n    return Promise.resolve(valueB);\n  };\n\n  const result = await collectDistinct(keys, fetch);\n\n  assert.equal(result[0].value, valueA);\n  assert.equal(result[1].value, valueB);\n});\n\ntest('preserves falsy returned values', async () => {\n  const keys: readonly string[] = ['a', 'b', 'c'];\n\n  const fetch = (key: string): Promise<unknown> => {\n    if (key === 'a') {\n      return Promise.resolve(null);\n    }\n    if (key === 'b') {\n      return Promise.resolve(false);\n    }\n    return Promise.resolve(0);\n  };\n\n  const result = await collectDistinct(keys, fetch);\n\n  assert.deepEqual(result, [\n    { key: 'a', value: null },\n    { key: 'b', value: false },\n    { key: 'c', value: 0 },\n  ]);\n});\n\ntest('awaits each fetch fully before starting the next fetch', async () => {\n  const keys: readonly string[] = ['a', 'b', 'c'];\n  const calls: string[] = [];\n  const deferreds: Deferred<string>[] = [];\n\n  const fetch = (key: string): Promise<string> => {\n    calls.push(key);\n    const deferred = createDeferred<string>();\n    deferreds.push(deferred);\n    return deferred.promise;\n  };\n\n  const promise = collectDistinct(keys, fetch);\n\n  await flushMicrotasks();\n  assert.deepEqual(calls, ['a']);\n\n  deferreds[0].resolve('A');\n  await flushMicrotasks();\n  assert.deepEqual(calls, ['a', 'b']);\n\n  deferreds[1].resolve('B');\n  await flushMicrotasks();\n  assert.deepEqual(calls, ['a', 'b', 'c']);\n\n  deferreds[2].resolve('C');\n  const result = await promise;\n\n  assert.deepEqual(result, [\n    { key: 'a', value: 'A' },\n    { key: 'b', value: 'B' },\n    { key: 'c', value: 'C' },\n  ]);\n});\n\ntest('propagates the same rejection object and stops later calls', async () => {\n  const keys: readonly string[] = ['a', 'b', 'c'];\n  const calls: string[] = [];\n  const deferreds: Deferred<string>[] = [];\n  const error = new Error('boom');\n\n  const fetch = (key: string): Promise<string> => {\n    calls.push(key);\n    const deferred = createDeferred<string>();\n    deferreds.push(deferred);\n    return deferred.promise;\n  };\n\n  const promise = collectDistinct(keys, fetch);\n\n  await flushMicrotasks();\n  assert.deepEqual(calls, ['a']);\n\n  deferreds[0].reject(error);\n  await flushMicrotasks();\n  assert.deepEqual(calls, ['a']);\n\n  await assert.rejects(promise, (actual) => actual === error);\n});\n\ntest('does not retry after rejection', async () => {\n  const keys: readonly string[] = ['a', 'b'];\n  const calls: string[] = [];\n  const deferreds: Deferred<string>[] = [];\n  const error = new Error('no retry');\n\n  const fetch = (key: string): Promise<string> => {\n    calls.push(key);\n    const deferred = createDeferred<string>();\n    deferreds.push(deferred);\n    return deferred.promise;\n  };\n\n  const promise = collectDistinct(keys, fetch);\n\n  await flushMicrotasks();\n  deferreds[0].reject(error);\n\n  await assert.rejects(promise, (actual) => actual === error);\n  await flushMicrotasks();\n\n  assert.deepEqual(calls, ['a']);\n});\n\ntest('never mutates the input keys array', async () => {\n  const keys: readonly string[] = ['a', 'b', 'a'];\n  const original = [...keys];\n\n  const fetch = (key: string): Promise<string> => Promise.resolve(key);\n\n  await collectDistinct(keys, fetch);\n\n  assert.deepEqual(keys, original);\n});\n\ntest('passes exactly one exact argument to fetch', async () => {\n  const keys: readonly string[] = ['a', 'b'];\n  const calls: Array<[string, ...unknown[]]> = [];\n\n  const fetch = (key: string, ...rest: unknown[]): Promise<string> => {\n    calls.push([key, ...rest]);\n    return Promise.resolve(key);\n  };\n\n  await collectDistinct(keys, fetch);\n\n  assert.deepEqual(calls, [['a'], ['b']]);\n});\n",
+  "verification": {
+    "report": {
+      "id": "TS2",
+      "baselinePass": false,
+      "mutants": 8,
+      "detected": null,
+      "outcomes": [
+        {
+          "name": "correct",
+          "expectedPass": true,
+          "actualPass": false,
+          "verified": false,
+          "exit": 10
+        },
+        {
+          "name": "duplicates fetched",
+          "expectedPass": false,
+          "actualPass": false,
+          "verified": false,
+          "exit": null
+        },
+        {
+          "name": "parallel fetch",
+          "expectedPass": false,
+          "actualPass": false,
+          "verified": false,
+          "exit": null
+        },
+        {
+          "name": "order reversed",
+          "expectedPass": false,
+          "actualPass": false,
+          "verified": false,
+          "exit": null
+        },
+        {
+          "name": "extra fetch argument",
+          "expectedPass": false,
+          "actualPass": false,
+          "verified": false,
+          "exit": null
+        },
+        {
+          "name": "falsy value overwritten",
+          "expectedPass": false,
+          "actualPass": false,
+          "verified": false,
+          "exit": null
+        },
+        {
+          "name": "error replaced",
+          "expectedPass": false,
+          "actualPass": false,
+          "verified": false,
+          "exit": null
+        },
+        {
+          "name": "later calls on failure",
+          "expectedPass": false,
+          "actualPass": false,
+          "verified": false,
+          "exit": null
+        },
+        {
+          "name": "premature fulfillment",
+          "expectedPass": false,
+          "actualPass": false,
+          "verified": false,
+          "exit": null
+        }
+      ]
+    },
+    "diagnostic": "candidate.test.mts(22,5): error TS2454: Variable 'resolve' is used before being assigned.\ncandidate.test.mts(23,5): error TS2454: Variable 'reject' is used before being assigned.\n\n"
+  },
+  "comparison": {
+    "accept": true,
+    "reason": "initial"
+  },
+  "verificationMs": 5513
+}

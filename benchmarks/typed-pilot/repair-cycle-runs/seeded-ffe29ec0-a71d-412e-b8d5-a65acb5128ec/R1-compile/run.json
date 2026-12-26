@@ -1,0 +1,17 @@
+{
+  "id": "R1",
+  "kind": "compile",
+  "language": "rust",
+  "image": "sha256:3914072ca0c3b8aad871db9169a651ccfce30cf58303e5d6f2db16d1d8a7e58f",
+  "request": {
+    "role": "test_writer",
+    "task": "Write complete Rust tests for the public contract below. Return ONLY the contents of candidate.rs. Import subject with #[path = \"subject.rs\"] mod subject; use subject::{next_revision, RevisionError};. The verifier uses rustc --edition=2021 --test candidate.rs, standard library only. Do not define or modify the subject.\nAPI: pub enum RevisionError { Conflict, Exhausted } (Debug, PartialEq, Eq); pub fn next_revision(current: Option<u32>, expected: Option<u32>) -> Result<u32, RevisionError>.\nThe current revision is None for a new artifact; Some(n) is the existing revision, including zero and all u32 values. Expected must exactly equal current, including the distinction between None and Some(0). Mismatch returns Err(Conflict), even if current is u32::MAX. If they match and both are None, return Ok(1). If they match and are Some(n), increment exactly once; if n == u32::MAX, return Err(Exhausted) rather than wrapping, saturating or panicking. Do not read files, spawn processes, use network or sleep. Use independent tests with concrete assertions.",
+    "skills": [
+      "contract-tests",
+      "rust-tests-examples"
+    ],
+    "profile": "standard",
+    "maxOutputTokens": 8192,
+    "model": "models\\Ternary-Bonsai-2.5-27B-PTQ1_0-mtp.gguf"
+  }
+}

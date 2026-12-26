@@ -1,0 +1,88 @@
+{
+  "number": 1,
+  "request": {
+    "role": "test_writer",
+    "task": "Write complete Rust tests for the public contract below. Return ONLY the contents of candidate.rs. Import subject with #[path = \"subject.rs\"] mod subject; use subject::{next_revision, RevisionError};. The verifier uses rustc --edition=2021 --test candidate.rs, standard library only. Do not define or modify the subject.\nAPI: pub enum RevisionError { Conflict, Exhausted } (Debug, PartialEq, Eq); pub fn next_revision(current: Option<u32>, expected: Option<u32>) -> Result<u32, RevisionError>.\nThe current revision is None for a new artifact; Some(n) is the existing revision, including zero and all u32 values. Expected must exactly equal current, including the distinction between None and Some(0). Mismatch returns Err(Conflict), even if current is u32::MAX. If they match and both are None, return Ok(1). If they match and are Some(n), increment exactly once; if n == u32::MAX, return Err(Exhausted) rather than wrapping, saturating or panicking. Do not read files, spawn processes, use network or sleep. Use independent tests with concrete assertions.",
+    "skills": [
+      "contract-tests",
+      "rust-tests-examples"
+    ],
+    "profile": "standard",
+    "maxOutputTokens": 8192,
+    "model": "models\\Ternary-Bonsai-2.5-27B-PTQ1_0-mtp.gguf"
+  },
+  "origin": "seed",
+  "candidate": "#[path = \"subject.rs\"] mod subject;\nuse subject::next_revision;\n#[test] fn new_artifact() { assert_eq!(next_revision(None,None), Ok(1)); }\n",
+  "generationMs": 0,
+  "verification": {
+    "report": {
+      "id": "R1",
+      "baselinePass": true,
+      "mutants": 7,
+      "detected": 1,
+      "outcomes": [
+        {
+          "name": "correct",
+          "expectedPass": true,
+          "actualPass": true,
+          "verified": true,
+          "exit": 0
+        },
+        {
+          "name": "expected revision ignored",
+          "expectedPass": false,
+          "actualPass": true,
+          "verified": false,
+          "exit": 0
+        },
+        {
+          "name": "new artifact starts at zero",
+          "expectedPass": false,
+          "actualPass": false,
+          "verified": true,
+          "exit": 11
+        },
+        {
+          "name": "revision increment omitted",
+          "expectedPass": false,
+          "actualPass": true,
+          "verified": false,
+          "exit": 0
+        },
+        {
+          "name": "revision increments twice",
+          "expectedPass": false,
+          "actualPass": true,
+          "verified": false,
+          "exit": 0
+        },
+        {
+          "name": "overflow saturates",
+          "expectedPass": false,
+          "actualPass": true,
+          "verified": false,
+          "exit": 0
+        },
+        {
+          "name": "conflict wrong error",
+          "expectedPass": false,
+          "actualPass": true,
+          "verified": false,
+          "exit": 0
+        },
+        {
+          "name": "overflow wrong error",
+          "expectedPass": false,
+          "actualPass": true,
+          "verified": false,
+          "exit": 0
+        }
+      ]
+    }
+  },
+  "comparison": {
+    "accept": true,
+    "reason": "initial"
+  },
+  "verificationMs": 6035
+}

@@ -1,0 +1,23 @@
+{
+  "id": "TS2",
+  "repetition": 1,
+  "pairId": "TS2-1",
+  "language": "typescript",
+  "strategy": "deep",
+  "profile": "deep",
+  "maxRepairs": 0,
+  "retryRegression": false,
+  "image": "sha256:36555893e15d0d6f0422f22d3a99aa6ad643bcdcaccab0680fde5706c854c266",
+  "request": {
+    "role": "test_writer",
+    "task": "Return complete candidate.test.mts TypeScript Node.js tests only, strict checking and Node ESM; import {test} from 'node:test'; import assert from 'node:assert/strict'; import {collectDistinct} from './subject.mts'. No dependencies beyond Node types.\nAPI: async function collectDistinct<K,V>(keys: readonly K[], fetch:(key:K)=>Promise<V>):Promise<Array<{key:K;value:V}>>.\nProcess first occurrence of each distinct key in input order with Set/SameValueZero equality (objects by identity; NaN equals NaN; +0 and -0 equal, but preserve exact first representative including -0). Empty input returns [] and no calls. Call fetch exactly once per distinct key with one exact argument. Await each fetch fully before starting the next, and await final completion before resolving. Return entries with exact original key and exact returned value (object identity and falsy values preserved). Rejection propagates the very same error object and stops later calls; no retries. Never mutate input. Use deterministic deferred promises with cleanup and no sleep, exact call records and typed fixtures. No file, network or process operations.",
+    "skills": [
+      "contract-tests",
+      "typescript-tests",
+      "typed-async-tests"
+    ],
+    "profile": "deep",
+    "maxOutputTokens": 8192,
+    "model": "models\\Ternary-Bonsai-2.5-27B-PTQ1_0-mtp.gguf"
+  }
+}

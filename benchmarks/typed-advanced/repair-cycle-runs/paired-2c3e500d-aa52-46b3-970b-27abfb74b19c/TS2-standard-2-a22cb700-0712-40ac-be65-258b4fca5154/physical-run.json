@@ -1,0 +1,21 @@
+{
+  "id": "TS2",
+  "repetition": 1,
+  "pairId": "TS2-1",
+  "language": "typescript",
+  "strategy": "paired",
+  "profile": "standard",
+  "maxRepairs": 2,
+  "retryRegression": true,
+  "attemptCount": 2,
+  "usage": {
+    "prompt_tokens": 5039,
+    "completion_tokens": 6949,
+    "total_tokens": 11988
+  },
+  "cycleElapsedMs": 123983,
+  "generationAndVerificationMs": 123977,
+  "hiddenChecks": 2,
+  "hiddenElapsedMs": 31432,
+  "physicalElapsedMs": 155415
+}

@@ -1,0 +1,36 @@
+{
+  "id": "R3-hidden",
+  "baselinePass": true,
+  "mutants": 3,
+  "detected": 3,
+  "outcomes": [
+    {
+      "name": "correct",
+      "expectedPass": true,
+      "actualPass": true,
+      "verified": true,
+      "exit": 0
+    },
+    {
+      "name": "NUL content truncated",
+      "expectedPass": false,
+      "actualPass": false,
+      "verified": true,
+      "exit": 11
+    },
+    {
+      "name": "BOM stripped",
+      "expectedPass": false,
+      "actualPass": false,
+      "verified": true,
+      "exit": 11
+    },
+    {
+      "name": "missing directory is error",
+      "expectedPass": false,
+      "actualPass": false,
+      "verified": true,
+      "exit": 11
+    }
+  ]
+}

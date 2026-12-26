@@ -1,0 +1,38 @@
+{
+  "id": "R2",
+  "repetition": 1,
+  "pairId": "R2-1",
+  "language": "rust",
+  "strategy": "standard",
+  "profile": "standard",
+  "maxRepairs": 0,
+  "retryRegression": false,
+  "image": "sha256:3914072ca0c3b8aad871db9169a651ccfce30cf58303e5d6f2db16d1d8a7e58f",
+  "model": "models\\Ternary-Bonsai-2.5-27B-PTQ1_0-mtp.gguf",
+  "initialCandidateSha256": "64a1212b39b1fcc5aa5ea5cbd5171bad7eb7c89b7880d0b928fbf0ddfae13ae7",
+  "initialReportSha256": "c146fa41a7f9325019fa34ce1500dd138279dc42a637864da114f4383cf55d7a",
+  "bestCandidateSha256": "64a1212b39b1fcc5aa5ea5cbd5171bad7eb7c89b7880d0b928fbf0ddfae13ae7",
+  "status": "failed",
+  "reason": "repair-limit",
+  "bestAttempt": 1,
+  "attemptCount": 1,
+  "expectedMutants": 8,
+  "baselinePass": false,
+  "detected": null,
+  "mutants": 8,
+  "usage": {
+    "prompt_tokens": 886,
+    "completion_tokens": 3238,
+    "total_tokens": 4124
+  },
+  "elapsedMs": 25611,
+  "hiddenElapsedMs": 640,
+  "hiddenReused": false,
+  "totalElapsedMs": 26251,
+  "runDirectory": "D:\\workspace\\local-agent-toolkit\\benchmarks\\typed-advanced\\repair-cycle-runs\\paired-2c3e500d-aa52-46b3-970b-27abfb74b19c\\R2-standard-2-0348060a-cb39-40a6-9324-5337def40772\\",
+  "hidden": {
+    "baselinePass": false,
+    "detected": null,
+    "mutants": 3
+  }
+}

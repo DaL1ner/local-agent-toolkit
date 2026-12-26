@@ -1,0 +1,89 @@
+{
+  "number": 1,
+  "request": {
+    "role": "test_writer",
+    "task": "Write complete Rust tests for the public contract below. Return ONLY the contents of candidate.rs. Import subject with #[path = \"subject.rs\"] mod subject; use subject::{next_revision, RevisionError};. The verifier uses rustc --edition=2021 --test candidate.rs, standard library only. Do not define or modify the subject.\nAPI: pub enum RevisionError { Conflict, Exhausted } (Debug, PartialEq, Eq); pub fn next_revision(current: Option<u32>, expected: Option<u32>) -> Result<u32, RevisionError>.\nThe current revision is None for a new artifact; Some(n) is the existing revision, including zero and all u32 values. Expected must exactly equal current, including the distinction between None and Some(0). Mismatch returns Err(Conflict), even if current is u32::MAX. If they match and both are None, return Ok(1). If they match and are Some(n), increment exactly once; if n == u32::MAX, return Err(Exhausted) rather than wrapping, saturating or panicking. Do not read files, spawn processes, use network or sleep. Use independent tests with concrete assertions.",
+    "skills": [
+      "contract-tests",
+      "rust-tests-examples"
+    ],
+    "profile": "standard",
+    "maxOutputTokens": 8192,
+    "model": "models\\Ternary-Bonsai-2.5-27B-PTQ1_0-mtp.gguf"
+  },
+  "origin": "seed",
+  "candidate": "#[path = \"subject.rs\"] mod subject;\nuse subject::{next_revision, RevisionError};\n#[test] fn new_artifact() { assert_eq!(next_revision(None,None), Ok(1)); }\n#[test] fn increments() { assert_eq!(next_revision(Some(4),Some(4)), Ok(4)); }\n#[test] fn zero_is_revision() { assert_eq!(next_revision(Some(0),Some(0)), Ok(1)); }\n#[test] fn conflicts() {\n    for (a,b) in [(Some(2),Some(1)),(None,Some(0)),(Some(0),None),(Some(u32::MAX),Some(1))] {\n        assert_eq!(next_revision(a,b), Err(RevisionError::Conflict));\n    }\n}\n#[test] fn bounds() {\n    assert_eq!(next_revision(Some(u32::MAX),Some(u32::MAX)), Err(RevisionError::Exhausted));\n    assert_eq!(next_revision(Some(u32::MAX-1),Some(u32::MAX-1)), Ok(u32::MAX));\n}\n",
+  "generationMs": 0,
+  "verification": {
+    "report": {
+      "id": "R1",
+      "baselinePass": false,
+      "mutants": 7,
+      "detected": null,
+      "outcomes": [
+        {
+          "name": "correct",
+          "expectedPass": true,
+          "actualPass": false,
+          "verified": false,
+          "exit": 11
+        },
+        {
+          "name": "expected revision ignored",
+          "expectedPass": false,
+          "actualPass": false,
+          "verified": false,
+          "exit": null
+        },
+        {
+          "name": "new artifact starts at zero",
+          "expectedPass": false,
+          "actualPass": false,
+          "verified": false,
+          "exit": null
+        },
+        {
+          "name": "revision increment omitted",
+          "expectedPass": false,
+          "actualPass": false,
+          "verified": false,
+          "exit": null
+        },
+        {
+          "name": "revision increments twice",
+          "expectedPass": false,
+          "actualPass": false,
+          "verified": false,
+          "exit": null
+        },
+        {
+          "name": "overflow saturates",
+          "expectedPass": false,
+          "actualPass": false,
+          "verified": false,
+          "exit": null
+        },
+        {
+          "name": "conflict wrong error",
+          "expectedPass": false,
+          "actualPass": false,
+          "verified": false,
+          "exit": null
+        },
+        {
+          "name": "overflow wrong error",
+          "expectedPass": false,
+          "actualPass": false,
+          "verified": false,
+          "exit": null
+        }
+      ]
+    },
+    "diagnostic": "\nrunning 5 tests\ntest bounds ... ok\ntest conflicts ... ok\ntest increments ... FAILED\ntest new_artifact ... ok\ntest zero_is_revision ... ok\n\nfailures:\n\n---- increments stdout ----\n\nthread 'increments' panicked at /work/candidate.rs:4:27:\nassertion `left == right` failed\n  left: Ok(5)\n right: Ok(4)\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    increments\n\ntest result: FAILED. 4 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n\n"
+  },
+  "comparison": {
+    "accept": true,
+    "reason": "initial"
+  },
+  "verificationMs": 894
+}

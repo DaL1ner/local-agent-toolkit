@@ -1,0 +1,43 @@
+{
+  "id": "TS2-hidden",
+  "baselinePass": false,
+  "mutants": 4,
+  "detected": null,
+  "outcomes": [
+    {
+      "name": "correct",
+      "expectedPass": true,
+      "actualPass": false,
+      "verified": false,
+      "exit": 10
+    },
+    {
+      "name": "keys compared as strings",
+      "expectedPass": false,
+      "actualPass": false,
+      "verified": false,
+      "exit": null
+    },
+    {
+      "name": "first negative zero normalized",
+      "expectedPass": false,
+      "actualPass": false,
+      "verified": false,
+      "exit": null
+    },
+    {
+      "name": "input reordered",
+      "expectedPass": false,
+      "actualPass": false,
+      "verified": false,
+      "exit": null
+    },
+    {
+      "name": "returned object cloned",
+      "expectedPass": false,
+      "actualPass": false,
+      "verified": false,
+      "exit": null
+    }
+  ]
+}

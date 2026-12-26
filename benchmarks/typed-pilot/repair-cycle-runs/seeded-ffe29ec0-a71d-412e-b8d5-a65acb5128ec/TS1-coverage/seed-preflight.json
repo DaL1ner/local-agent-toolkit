@@ -1,0 +1,66 @@
+{
+  "report": {
+    "id": "TS1",
+    "baselinePass": true,
+    "mutants": 7,
+    "detected": 0,
+    "outcomes": [
+      {
+        "name": "correct",
+        "expectedPass": true,
+        "actualPass": true,
+        "verified": true,
+        "exit": 0
+      },
+      {
+        "name": "archived revisions considered",
+        "expectedPass": false,
+        "actualPass": true,
+        "verified": false,
+        "exit": 0
+      },
+      {
+        "name": "requested id ignored",
+        "expectedPass": false,
+        "actualPass": true,
+        "verified": false,
+        "exit": 0
+      },
+      {
+        "name": "lowest number selected",
+        "expectedPass": false,
+        "actualPass": true,
+        "verified": false,
+        "exit": 0
+      },
+      {
+        "name": "ties choose last",
+        "expectedPass": false,
+        "actualPass": true,
+        "verified": false,
+        "exit": 0
+      },
+      {
+        "name": "missing request falls back",
+        "expectedPass": false,
+        "actualPass": true,
+        "verified": false,
+        "exit": 0
+      },
+      {
+        "name": "result clones revision",
+        "expectedPass": false,
+        "actualPass": true,
+        "verified": false,
+        "exit": 0
+      },
+      {
+        "name": "id case-insensitive",
+        "expectedPass": false,
+        "actualPass": true,
+        "verified": false,
+        "exit": 0
+      }
+    ]
+  }
+}

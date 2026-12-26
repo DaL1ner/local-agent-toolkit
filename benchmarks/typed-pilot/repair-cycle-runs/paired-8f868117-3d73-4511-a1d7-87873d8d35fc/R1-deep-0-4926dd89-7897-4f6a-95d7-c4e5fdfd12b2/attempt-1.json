@@ -1,0 +1,129 @@
+{
+  "number": 1,
+  "request": {
+    "role": "test_writer",
+    "task": "Write complete Rust tests for the public contract below. Return ONLY the contents of candidate.rs. Import subject with #[path = \"subject.rs\"] mod subject; use subject::{next_revision, RevisionError};. The verifier uses rustc --edition=2021 --test candidate.rs, standard library only. Do not define or modify the subject.\nAPI: pub enum RevisionError { Conflict, Exhausted } (Debug, PartialEq, Eq); pub fn next_revision(current: Option<u32>, expected: Option<u32>) -> Result<u32, RevisionError>.\nThe current revision is None for a new artifact; Some(n) is the existing revision, including zero and all u32 values. Expected must exactly equal current, including the distinction between None and Some(0). Mismatch returns Err(Conflict), even if current is u32::MAX. If they match and both are None, return Ok(1). If they match and are Some(n), increment exactly once; if n == u32::MAX, return Err(Exhausted) rather than wrapping, saturating or panicking. Do not read files, spawn processes, use network or sleep. Use independent tests with concrete assertions.",
+    "skills": [
+      "contract-tests",
+      "rust-tests-examples"
+    ],
+    "profile": "deep",
+    "maxOutputTokens": 8192,
+    "model": "models\\Ternary-Bonsai-2.5-27B-PTQ1_0-mtp.gguf"
+  },
+  "response": {
+    "status": "ok",
+    "role": "test_writer",
+    "modelRequested": "models\\Ternary-Bonsai-2.5-27B-PTQ1_0-mtp.gguf",
+    "modelReported": "models\\Ternary-Bonsai-2.5-27B-PTQ1_0-mtp.gguf",
+    "finishReason": "stop",
+    "files": [],
+    "inputBytes": 3876,
+    "maxOutputTokens": 8192,
+    "elapsedMs": 41405,
+    "usage": {
+      "prompt_tokens": 841,
+      "completion_tokens": 4778,
+      "total_tokens": 5619
+    },
+    "output": "#[path = \"subject.rs\"]\nmod subject;\n\nuse subject::{next_revision, RevisionError};\n\n#[test]\nfn new_artifact_returns_one() {\n    assert_eq!(next_revision(None, None), Ok(1));\n}\n\n#[test]\nfn none_current_with_some_zero_expected_conflicts() {\n    assert_eq!(next_revision(None, Some(0)), Err(RevisionError::Conflict));\n}\n\n#[test]\nfn none_current_with_some_one_expected_conflicts() {\n    assert_eq!(next_revision(None, Some(1)), Err(RevisionError::Conflict));\n}\n\n#[test]\nfn none_current_with_some_max_expected_conflicts() {\n    assert_eq!(next_revision(None, Some(u32::MAX)), Err(RevisionError::Conflict));\n}\n\n#[test]\nfn some_zero_current_with_none_expected_conflicts() {\n    assert_eq!(next_revision(Some(0), None), Err(RevisionError::Conflict));\n}\n\n#[test]\nfn some_one_current_with_none_expected_conflicts() {\n    assert_eq!(next_revision(Some(1), None), Err(RevisionError::Conflict));\n}\n\n#[test]\nfn some_max_current_with_none_expected_conflicts() {\n    assert_eq!(next_revision(Some(u32::MAX), None), Err(RevisionError::Conflict));\n}\n\n#[test]\nfn some_zero_expected_zero_returns_one() {\n    assert_eq!(next_revision(Some(0), Some(0)), Ok(1));\n}\n\n#[test]\nfn some_one_expected_one_returns_two() {\n    assert_eq!(next_revision(Some(1), Some(1)), Ok(2));\n}\n\n#[test]\nfn some_two_expected_two_returns_three() {\n    assert_eq!(next_revision(Some(2), Some(2)), Ok(3));\n}\n\n#[test]\nfn some_42_expected_42_returns_43() {\n    assert_eq!(next_revision(Some(42), Some(42)), Ok(43));\n}\n\n#[test]\nfn some_zero_expected_one_conflicts() {\n    assert_eq!(next_revision(Some(0), Some(1)), Err(RevisionError::Conflict));\n}\n\n#[test]\nfn some_one_expected_zero_conflicts() {\n    assert_eq!(next_revision(Some(1), Some(0)), Err(RevisionError::Conflict));\n}\n\n#[test]\nfn some_one_expected_two_conflicts() {\n    assert_eq!(next_revision(Some(1), Some(2)), Err(RevisionError::Conflict));\n}\n\n#[test]\nfn some_max_minus_one_expected_max_conflicts() {\n    assert_eq!(\n        next_revision(Some(u32::MAX - 1), Some(u32::MAX)),\n        Err(RevisionError::Conflict)\n    );\n}\n\n#[test]\nfn some_max_expected_max_minus_one_conflicts() {\n    assert_eq!(\n        next_revision(Some(u32::MAX), Some(u32::MAX - 1)),\n        Err(RevisionError::Conflict)\n    );\n}\n\n#[test]\nfn some_max_expected_max_returns_exhausted() {\n    assert_eq!(\n        next_revision(Some(u32::MAX), Some(u32::MAX)),\n        Err(RevisionError::Exhausted)\n    );\n}\n\n#[test]\nfn some_max_minus_one_expected_max_minus_one_returns_max() {\n    assert_eq!(\n        next_revision(Some(u32::MAX - 1), Some(u32::MAX - 1)),\n        Ok(u32::MAX)\n    );\n}",
+    "skills": [
+      {
+        "id": "contract-tests",
+        "bytes": 860,
+        "sha256": "9351da1feabace3d9d8f3e8d4fb4796b9060d521c531a3d6dbf59d6b1d0683b4"
+      },
+      {
+        "id": "rust-tests-examples",
+        "bytes": 1037,
+        "sha256": "290907df24aaf4fe3f3bff636eaef625b71b3a6211955af4607f09a45510532a"
+      }
+    ],
+    "profile": "deep",
+    "evidence": null,
+    "reasoningBudgetTokensRequested": 4096,
+    "nominalAnswerTokens": 4096,
+    "diagnostics": {
+      "contentPresent": true,
+      "contentChars": 2566,
+      "reasoningPresent": true,
+      "reasoningChars": 14541,
+      "reasoningTokens": null,
+      "reasoningBudgetApplied": null
+    },
+    "verification": "Untrusted candidate; not executed or independently verified."
+  },
+  "generationMs": 41409,
+  "candidate": "#[path = \"subject.rs\"]\nmod subject;\n\nuse subject::{next_revision, RevisionError};\n\n#[test]\nfn new_artifact_returns_one() {\n    assert_eq!(next_revision(None, None), Ok(1));\n}\n\n#[test]\nfn none_current_with_some_zero_expected_conflicts() {\n    assert_eq!(next_revision(None, Some(0)), Err(RevisionError::Conflict));\n}\n\n#[test]\nfn none_current_with_some_one_expected_conflicts() {\n    assert_eq!(next_revision(None, Some(1)), Err(RevisionError::Conflict));\n}\n\n#[test]\nfn none_current_with_some_max_expected_conflicts() {\n    assert_eq!(next_revision(None, Some(u32::MAX)), Err(RevisionError::Conflict));\n}\n\n#[test]\nfn some_zero_current_with_none_expected_conflicts() {\n    assert_eq!(next_revision(Some(0), None), Err(RevisionError::Conflict));\n}\n\n#[test]\nfn some_one_current_with_none_expected_conflicts() {\n    assert_eq!(next_revision(Some(1), None), Err(RevisionError::Conflict));\n}\n\n#[test]\nfn some_max_current_with_none_expected_conflicts() {\n    assert_eq!(next_revision(Some(u32::MAX), None), Err(RevisionError::Conflict));\n}\n\n#[test]\nfn some_zero_expected_zero_returns_one() {\n    assert_eq!(next_revision(Some(0), Some(0)), Ok(1));\n}\n\n#[test]\nfn some_one_expected_one_returns_two() {\n    assert_eq!(next_revision(Some(1), Some(1)), Ok(2));\n}\n\n#[test]\nfn some_two_expected_two_returns_three() {\n    assert_eq!(next_revision(Some(2), Some(2)), Ok(3));\n}\n\n#[test]\nfn some_42_expected_42_returns_43() {\n    assert_eq!(next_revision(Some(42), Some(42)), Ok(43));\n}\n\n#[test]\nfn some_zero_expected_one_conflicts() {\n    assert_eq!(next_revision(Some(0), Some(1)), Err(RevisionError::Conflict));\n}\n\n#[test]\nfn some_one_expected_zero_conflicts() {\n    assert_eq!(next_revision(Some(1), Some(0)), Err(RevisionError::Conflict));\n}\n\n#[test]\nfn some_one_expected_two_conflicts() {\n    assert_eq!(next_revision(Some(1), Some(2)), Err(RevisionError::Conflict));\n}\n\n#[test]\nfn some_max_minus_one_expected_max_conflicts() {\n    assert_eq!(\n        next_revision(Some(u32::MAX - 1), Some(u32::MAX)),\n        Err(RevisionError::Conflict)\n    );\n}\n\n#[test]\nfn some_max_expected_max_minus_one_conflicts() {\n    assert_eq!(\n        next_revision(Some(u32::MAX), Some(u32::MAX - 1)),\n        Err(RevisionError::Conflict)\n    );\n}\n\n#[test]\nfn some_max_expected_max_returns_exhausted() {\n    assert_eq!(\n        next_revision(Some(u32::MAX), Some(u32::MAX)),\n        Err(RevisionError::Exhausted)\n    );\n}\n\n#[test]\nfn some_max_minus_one_expected_max_minus_one_returns_max() {\n    assert_eq!(\n        next_revision(Some(u32::MAX - 1), Some(u32::MAX - 1)),\n        Ok(u32::MAX)\n    );\n}\n",
+  "verification": {
+    "report": {
+      "id": "R1",
+      "baselinePass": true,
+      "mutants": 7,
+      "detected": 7,
+      "outcomes": [
+        {
+          "name": "correct",
+          "expectedPass": true,
+          "actualPass": true,
+          "verified": true,
+          "exit": 0
+        },
+        {
+          "name": "expected revision ignored",
+          "expectedPass": false,
+          "actualPass": false,
+          "verified": true,
+          "exit": 11
+        },
+        {
+          "name": "new artifact starts at zero",
+          "expectedPass": false,
+          "actualPass": false,
+          "verified": true,
+          "exit": 11
+        },
+        {
+          "name": "revision increment omitted",
+          "expectedPass": false,
+          "actualPass": false,
+          "verified": true,
+          "exit": 11
+        },
+        {
+          "name": "revision increments twice",
+          "expectedPass": false,
+          "actualPass": false,
+          "verified": true,
+          "exit": 11
+        },
+        {
+          "name": "overflow saturates",
+          "expectedPass": false,
+          "actualPass": false,
+          "verified": true,
+          "exit": 11
+        },
+        {
+          "name": "conflict wrong error",
+          "expectedPass": false,
+          "actualPass": false,
+          "verified": true,
+          "exit": 11
+        },
+        {
+          "name": "overflow wrong error",
+          "expectedPass": false,
+          "actualPass": false,
+          "verified": true,
+          "exit": 11
+        }
+      ]
+    }
+  },
+  "comparison": {
+    "accept": true,
+    "reason": "initial"
+  },
+  "verificationMs": 6089
+}

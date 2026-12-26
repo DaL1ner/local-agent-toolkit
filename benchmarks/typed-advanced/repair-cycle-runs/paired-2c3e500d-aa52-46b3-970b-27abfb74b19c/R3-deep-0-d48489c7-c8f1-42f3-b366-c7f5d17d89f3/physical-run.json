@@ -1,0 +1,21 @@
+{
+  "id": "R3",
+  "repetition": 1,
+  "pairId": "R3-1",
+  "language": "rust",
+  "strategy": "deep",
+  "profile": "deep",
+  "maxRepairs": 0,
+  "retryRegression": false,
+  "attemptCount": 1,
+  "usage": {
+    "prompt_tokens": 986,
+    "completion_tokens": 5345,
+    "total_tokens": 6331
+  },
+  "cycleElapsedMs": 43127,
+  "generationAndVerificationMs": 43125,
+  "hiddenChecks": 1,
+  "hiddenElapsedMs": 636,
+  "physicalElapsedMs": 43763
+}

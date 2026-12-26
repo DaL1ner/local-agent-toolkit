@@ -1,0 +1,38 @@
+{
+  "id": "TS1",
+  "repetition": 1,
+  "pairId": "TS1-1",
+  "language": "typescript",
+  "strategy": "deep",
+  "profile": "deep",
+  "maxRepairs": 0,
+  "retryRegression": false,
+  "image": "sha256:36555893e15d0d6f0422f22d3a99aa6ad643bcdcaccab0680fde5706c854c266",
+  "model": "models\\Ternary-Bonsai-2.5-27B-PTQ1_0-mtp.gguf",
+  "initialCandidateSha256": "6f3e200ccb600599b455758a748521db603d0e0de6f84942fcc55ae466433191",
+  "initialReportSha256": "fc0a5807c964e6d4be2290583bed6fb0a354ac3f29a554a724f0051b33fb31e2",
+  "bestCandidateSha256": "6f3e200ccb600599b455758a748521db603d0e0de6f84942fcc55ae466433191",
+  "status": "complete",
+  "reason": "objective-met",
+  "bestAttempt": 1,
+  "attemptCount": 1,
+  "expectedMutants": 7,
+  "baselinePass": true,
+  "detected": 7,
+  "mutants": 7,
+  "usage": {
+    "prompt_tokens": 886,
+    "completion_tokens": 6173,
+    "total_tokens": 7059
+  },
+  "elapsedMs": 96634,
+  "hiddenElapsedMs": 20209,
+  "hiddenReused": false,
+  "totalElapsedMs": 116843,
+  "runDirectory": "D:\\workspace\\local-agent-toolkit\\benchmarks\\typed-pilot\\repair-cycle-runs\\paired-8f868117-3d73-4511-a1d7-87873d8d35fc\\TS1-deep-0-4e324cc9-51cd-4b7a-a7a6-504241c7af0d\\",
+  "hidden": {
+    "baselinePass": true,
+    "detected": 3,
+    "mutants": 3
+  }
+}

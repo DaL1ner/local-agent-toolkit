@@ -1,0 +1,88 @@
+{
+  "number": 1,
+  "request": {
+    "role": "test_writer",
+    "task": "Write complete TypeScript Node.js tests, return ONLY candidate.test.mts. Use import { test } from 'node:test'; import assert from 'node:assert/strict'; import { selectRevision, type Revision } from './subject.mts';. Strict TypeScript checking and Node.js native ESM TypeScript execution are used; no dependencies beyond Node types. Do not change the subject or suppress type checks.\nAPI: interface Revision { id: string; number: number; archived: boolean }; type Selection = { kind: 'found'; revision: Revision } | { kind: 'missing' }; function selectRevision(items: readonly Revision[], requested: string | null): Selection.\nIf requested is a string (including empty string), return the first non-archived revision whose id equals requested exactly and case-sensitively; if no such revision, return {kind:'missing'} (no fallback). If requested is null, choose the non-archived revision with largest number, including zero and negative finite numbers; ties choose the earliest in input order. Empty or entirely archived input returns {kind:'missing'}. When found, the result must contain the exact original revision object, not a clone. Never change the input array, order or objects. Use concrete expected values, including discriminant and exact identity. Do not read files, spawn processes, use network or sleep.",
+    "skills": [
+      "contract-tests",
+      "typescript-tests"
+    ],
+    "profile": "standard",
+    "maxOutputTokens": 8192,
+    "model": "models\\Ternary-Bonsai-2.5-27B-PTQ1_0-mtp.gguf"
+  },
+  "origin": "seed",
+  "candidate": "import {test} from 'node:test';\nimport assert from 'node:assert/strict';\nimport {selectRevision} from './subject.mts';\ntest('empty input',()=>assert.deepEqual(selectRevision([],null),{kind:'missing'}));\n",
+  "generationMs": 0,
+  "verification": {
+    "report": {
+      "id": "TS1",
+      "baselinePass": true,
+      "mutants": 7,
+      "detected": 0,
+      "outcomes": [
+        {
+          "name": "correct",
+          "expectedPass": true,
+          "actualPass": true,
+          "verified": true,
+          "exit": 0
+        },
+        {
+          "name": "archived revisions considered",
+          "expectedPass": false,
+          "actualPass": true,
+          "verified": false,
+          "exit": 0
+        },
+        {
+          "name": "requested id ignored",
+          "expectedPass": false,
+          "actualPass": true,
+          "verified": false,
+          "exit": 0
+        },
+        {
+          "name": "lowest number selected",
+          "expectedPass": false,
+          "actualPass": true,
+          "verified": false,
+          "exit": 0
+        },
+        {
+          "name": "ties choose last",
+          "expectedPass": false,
+          "actualPass": true,
+          "verified": false,
+          "exit": 0
+        },
+        {
+          "name": "missing request falls back",
+          "expectedPass": false,
+          "actualPass": true,
+          "verified": false,
+          "exit": 0
+        },
+        {
+          "name": "result clones revision",
+          "expectedPass": false,
+          "actualPass": true,
+          "verified": false,
+          "exit": 0
+        },
+        {
+          "name": "id case-insensitive",
+          "expectedPass": false,
+          "actualPass": true,
+          "verified": false,
+          "exit": 0
+        }
+      ]
+    }
+  },
+  "comparison": {
+    "accept": true,
+    "reason": "initial"
+  },
+  "verificationMs": 42166
+}

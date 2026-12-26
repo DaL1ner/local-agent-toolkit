@@ -58,7 +58,7 @@ export function getBenchmarkCases(id,{hidden=false}={}){
   return [['correct',base],...variants[id]].map(([name,body])=>({name,source:'export async function '+declaration+'{'+body+'}'}));
 }
 const IMAGE_ID=/^sha256:[a-f0-9]{64}$/;
-export function buildDockerArgs({image,name,fixture}){
+export function buildDockerSandboxArgs({image,name,fixture}){
   if(!IMAGE_ID.test(image)) throw new Error('Expected immutable Docker image ID');
   if(!/^local-agent-check-[a-f0-9]{32}$/.test(name)) throw new Error('Invalid container name');
   if(typeof fixture!=='string'||!(path.win32.isAbsolute(fixture)||path.posix.isAbsolute(fixture))||/[,\r\n"\0]/.test(fixture))
@@ -67,18 +67,23 @@ export function buildDockerArgs({image,name,fixture}){
     '--cap-drop=ALL','--security-opt=no-new-privileges','--user=65534:65534',
     '--pids-limit=64','--memory=256m','--memory-swap=256m','--cpus=1',
     '--shm-size=16m','--ipc=private','--ulimit=nofile=256:256','--workdir=/work',
-    '--mount','type=bind,source='+fixture+',target=/work,readonly',
+    '--mount','type=bind,source='+fixture+',target=/work,readonly'];
+}
+export function buildDockerArgs({image,name,fixture}){
+  return [...buildDockerSandboxArgs({image,name,fixture}),
     '--entrypoint=node',image,'--test','--test-reporter=spec','--test-timeout=5000','/work/candidate.test.mjs'];
 }
 export function classifyDockerResult(result){
   if(result?.error||result?.signal||![0,1].includes(result?.status)) throw new Error('Docker execution failed or exceeded limits');
   return {exit:result.status,diagnostic:(String(result.stdout??'')+'\n'+String(result.stderr??'')).trim()};
 }
-function docker(args,timeout=15000){
+export function docker(args,timeout=15000){
   return spawnSync('docker',process.platform==='win32'?['--context','desktop-linux',...args]:args,{shell:false,encoding:'utf8',timeout,maxBuffer:128*1024,windowsHide:true});
 }
-export function resolveDockerImage(tag='node:24-bookworm-slim'){
-  if(typeof tag!=='string'||(!/^node:[a-zA-Z0-9._-]+$/.test(tag)&&!IMAGE_ID.test(tag))) throw new Error('Invalid trusted Node image reference');
+export function resolveDockerImage(tag='node:24-bookworm-slim',kind='node'){
+  const patterns={node:/^node:[a-zA-Z0-9._-]+$/,rust:/^rust:[a-zA-Z0-9._-]+$/,typescript:/^local-agent-typescript:[a-zA-Z0-9._-]+$/};
+  if(!Object.hasOwn(patterns,kind))throw Error('Unknown image kind');
+  if(typeof tag!=='string'||(!patterns[kind].test(tag)&&!IMAGE_ID.test(tag))) throw new Error('Invalid trusted image reference');
   if(process.platform==='win32'){
     const context=docker(['context','inspect','desktop-linux','--format','{{.Endpoints.docker.Host}}']);
     if(context.error||context.status!==0||context.stdout.trim()!=='npipe:////./pipe/dockerDesktopLinuxEngine')
@@ -88,7 +93,7 @@ export function resolveDockerImage(tag='node:24-bookworm-slim'){
   if(info.error||info.status!==0||info.stdout.trim()!=='linux') throw new Error('Linux Docker engine unavailable; no host execution fallback');
   const result=docker(['image','inspect','--format','{{.Id}} {{.Os}}',tag]);
   const [id,os]=String(result.stdout??'').trim().split(/\s+/);
-  if(result.error||result.status!==0||os!=='linux'||!IMAGE_ID.test(id)) throw new Error('Trusted local Linux Node image unavailable; no automatic pull');
+  if(result.error||result.status!==0||os!=='linux'||!IMAGE_ID.test(id)) throw new Error('Trusted local Linux image unavailable; no automatic pull');
   return id;
 }
 function executeCase(image,fixture){
@@ -104,7 +109,7 @@ function executeCase(image,fixture){
     throw error;
   }
 }
-function compactDiagnostic(text){
+export function compactDiagnostic(text){
   // Synthetic isolated fixture only: no project files, credentials or host logs.
   const clean=text.replace(/\x1b\[[0-?]*[ -/]*[@-~]/g,'').replace(/\0/g,'');
   const bytes=Buffer.from(clean);

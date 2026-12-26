@@ -1,0 +1,2 @@
+FROM node:24-bookworm-slim
+RUN npm install --prefix /opt/typed --ignore-scripts --no-audit --no-fund --save-exact typescript@5.9.3 @types/node@24.10.1

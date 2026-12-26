@@ -1,0 +1,29 @@
+{
+  "id": "TS1",
+  "kind": "compile",
+  "language": "typescript",
+  "image": "sha256:36555893e15d0d6f0422f22d3a99aa6ad643bcdcaccab0680fde5706c854c266",
+  "model": "models\\Ternary-Bonsai-2.5-27B-PTQ1_0-mtp.gguf",
+  "initialBaselineExit": 10,
+  "initialDetected": null,
+  "status": "complete",
+  "reason": "objective-met",
+  "bestAttempt": 2,
+  "baselinePass": true,
+  "detected": 7,
+  "mutants": 7,
+  "modelCalls": 1,
+  "usage": {
+    "prompt_tokens": 1510,
+    "completion_tokens": 1596,
+    "total_tokens": 3106
+  },
+  "elapsedMs": 63849,
+  "hiddenElapsedMs": 22481,
+  "runDirectory": "D:\\workspace\\local-agent-toolkit\\benchmarks\\typed-pilot\\repair-cycle-runs\\seeded-ffe29ec0-a71d-412e-b8d5-a65acb5128ec\\TS1-compile\\",
+  "hidden": {
+    "baselinePass": true,
+    "detected": 3,
+    "mutants": 3
+  }
+}

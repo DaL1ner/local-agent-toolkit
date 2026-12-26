@@ -1,0 +1,21 @@
+{
+  "id": "R2",
+  "repetition": 1,
+  "pairId": "R2-1",
+  "language": "rust",
+  "strategy": "paired",
+  "profile": "standard",
+  "maxRepairs": 2,
+  "retryRegression": true,
+  "attemptCount": 2,
+  "usage": {
+    "prompt_tokens": 5399,
+    "completion_tokens": 6562,
+    "total_tokens": 11961
+  },
+  "cycleElapsedMs": 62958,
+  "generationAndVerificationMs": 62951,
+  "hiddenChecks": 2,
+  "hiddenElapsedMs": 3789,
+  "physicalElapsedMs": 66747
+}

@@ -1,0 +1,67 @@
+{
+  "report": {
+    "id": "R1",
+    "baselinePass": false,
+    "mutants": 7,
+    "detected": null,
+    "outcomes": [
+      {
+        "name": "correct",
+        "expectedPass": true,
+        "actualPass": false,
+        "verified": false,
+        "exit": 11
+      },
+      {
+        "name": "expected revision ignored",
+        "expectedPass": false,
+        "actualPass": false,
+        "verified": false,
+        "exit": null
+      },
+      {
+        "name": "new artifact starts at zero",
+        "expectedPass": false,
+        "actualPass": false,
+        "verified": false,
+        "exit": null
+      },
+      {
+        "name": "revision increment omitted",
+        "expectedPass": false,
+        "actualPass": false,
+        "verified": false,
+        "exit": null
+      },
+      {
+        "name": "revision increments twice",
+        "expectedPass": false,
+        "actualPass": false,
+        "verified": false,
+        "exit": null
+      },
+      {
+        "name": "overflow saturates",
+        "expectedPass": false,
+        "actualPass": false,
+        "verified": false,
+        "exit": null
+      },
+      {
+        "name": "conflict wrong error",
+        "expectedPass": false,
+        "actualPass": false,
+        "verified": false,
+        "exit": null
+      },
+      {
+        "name": "overflow wrong error",
+        "expectedPass": false,
+        "actualPass": false,
+        "verified": false,
+        "exit": null
+      }
+    ]
+  },
+  "diagnostic": "\nrunning 5 tests\ntest bounds ... ok\ntest conflicts ... ok\ntest increments ... FAILED\ntest new_artifact ... ok\ntest zero_is_revision ... ok\n\nfailures:\n\n---- increments stdout ----\n\nthread 'increments' panicked at /work/candidate.rs:4:27:\nassertion `left == right` failed\n  left: Ok(5)\n right: Ok(4)\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    increments\n\ntest result: FAILED. 4 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n\n"
+}

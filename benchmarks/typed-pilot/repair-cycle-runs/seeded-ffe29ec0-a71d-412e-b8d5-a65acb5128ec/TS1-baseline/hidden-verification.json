@@ -1,0 +1,36 @@
+{
+  "id": "TS1-hidden",
+  "baselinePass": true,
+  "mutants": 3,
+  "detected": 3,
+  "outcomes": [
+    {
+      "name": "correct",
+      "expectedPass": true,
+      "actualPass": true,
+      "verified": true,
+      "exit": 0
+    },
+    {
+      "name": "empty id treated as default",
+      "expectedPass": false,
+      "actualPass": false,
+      "verified": true,
+      "exit": 11
+    },
+    {
+      "name": "nonpositive numbers excluded from default",
+      "expectedPass": false,
+      "actualPass": false,
+      "verified": true,
+      "exit": 11
+    },
+    {
+      "name": "input reordered",
+      "expectedPass": false,
+      "actualPass": false,
+      "verified": true,
+      "exit": 11
+    }
+  ]
+}

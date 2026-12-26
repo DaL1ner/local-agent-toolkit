@@ -1,0 +1,67 @@
+{
+  "report": {
+    "id": "TS1",
+    "baselinePass": false,
+    "mutants": 7,
+    "detected": null,
+    "outcomes": [
+      {
+        "name": "correct",
+        "expectedPass": true,
+        "actualPass": false,
+        "verified": false,
+        "exit": 10
+      },
+      {
+        "name": "archived revisions considered",
+        "expectedPass": false,
+        "actualPass": false,
+        "verified": false,
+        "exit": null
+      },
+      {
+        "name": "requested id ignored",
+        "expectedPass": false,
+        "actualPass": false,
+        "verified": false,
+        "exit": null
+      },
+      {
+        "name": "lowest number selected",
+        "expectedPass": false,
+        "actualPass": false,
+        "verified": false,
+        "exit": null
+      },
+      {
+        "name": "ties choose last",
+        "expectedPass": false,
+        "actualPass": false,
+        "verified": false,
+        "exit": null
+      },
+      {
+        "name": "missing request falls back",
+        "expectedPass": false,
+        "actualPass": false,
+        "verified": false,
+        "exit": null
+      },
+      {
+        "name": "result clones revision",
+        "expectedPass": false,
+        "actualPass": false,
+        "verified": false,
+        "exit": null
+      },
+      {
+        "name": "id case-insensitive",
+        "expectedPass": false,
+        "actualPass": false,
+        "verified": false,
+        "exit": null
+      }
+    ]
+  },
+  "diagnostic": "candidate.test.mts(14,50): error TS2345: Argument of type 'number' is not assignable to parameter of type 'string'.\n\n"
+}

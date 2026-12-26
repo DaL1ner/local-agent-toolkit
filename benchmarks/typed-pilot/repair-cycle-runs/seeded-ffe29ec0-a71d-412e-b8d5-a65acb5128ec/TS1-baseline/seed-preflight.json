@@ -1,0 +1,67 @@
+{
+  "report": {
+    "id": "TS1",
+    "baselinePass": false,
+    "mutants": 7,
+    "detected": null,
+    "outcomes": [
+      {
+        "name": "correct",
+        "expectedPass": true,
+        "actualPass": false,
+        "verified": false,
+        "exit": 11
+      },
+      {
+        "name": "archived revisions considered",
+        "expectedPass": false,
+        "actualPass": false,
+        "verified": false,
+        "exit": null
+      },
+      {
+        "name": "requested id ignored",
+        "expectedPass": false,
+        "actualPass": false,
+        "verified": false,
+        "exit": null
+      },
+      {
+        "name": "lowest number selected",
+        "expectedPass": false,
+        "actualPass": false,
+        "verified": false,
+        "exit": null
+      },
+      {
+        "name": "ties choose last",
+        "expectedPass": false,
+        "actualPass": false,
+        "verified": false,
+        "exit": null
+      },
+      {
+        "name": "missing request falls back",
+        "expectedPass": false,
+        "actualPass": false,
+        "verified": false,
+        "exit": null
+      },
+      {
+        "name": "result clones revision",
+        "expectedPass": false,
+        "actualPass": false,
+        "verified": false,
+        "exit": null
+      },
+      {
+        "name": "id case-insensitive",
+        "expectedPass": false,
+        "actualPass": false,
+        "verified": false,
+        "exit": null
+      }
+    ]
+  },
+  "diagnostic": "✖ specific id and identity (1.767328ms)\n✔ missing or archived or wrong case (0.581332ms)\n✔ default highest with first tie and archived ignored (0.107809ms)\n✔ empty and archived-only (0.11677ms)\n✔ empty id is literal (0.152904ms)\n✔ negative or zero default (0.207558ms)\n✔ does not mutate array order or objects (0.228651ms)\nℹ tests 7\nℹ suites 0\nℹ pass 6\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 142.689005\n\n✖ failing tests:\n\ntest at candidate.test.mts:14:1\n✖ specific id and identity (1.767328ms)\n  AssertionError [ERR_ASSERTION]: Expected \"actual\" to be reference-equal to \"expected\":\n  + actual - expected\n  \n    {\n      archived: false,\n  +   id: 'B',\n  +   number: 3\n  -   id: 'A',\n  -   number: 1\n    }\n  \n      at found (file:///work/candidate.test.mts:12:9)\n      at TestContext.<anonymous> (file:///work/candidate.test.mts:14:38)\n      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)\n      at Test.run (node:internal/test_runner/test:1432:25)\n      at Test.start (node:internal/test_runner/test:1292:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: { id: 'B', number: 3, archived: false },\n    expected: { id: 'A', number: 1, archived: false },\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\n"
+}

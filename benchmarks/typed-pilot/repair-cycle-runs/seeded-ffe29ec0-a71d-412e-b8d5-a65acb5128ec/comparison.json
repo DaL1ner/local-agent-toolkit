@@ -1,0 +1,223 @@
+{
+  "mode": "seeded",
+  "planned": 6,
+  "finished": 6,
+  "aborted": false,
+  "model": "models\\Ternary-Bonsai-2.5-27B-PTQ1_0-mtp.gguf",
+  "images": {
+    "rust": "sha256:3914072ca0c3b8aad871db9169a651ccfce30cf58303e5d6f2db16d1d8a7e58f",
+    "typescript": "sha256:36555893e15d0d6f0422f22d3a99aa6ad643bcdcaccab0680fde5706c854c266"
+  },
+  "batchElapsedMs": 376623,
+  "batchDirectory": "D:\\workspace\\local-agent-toolkit\\benchmarks\\typed-pilot\\repair-cycle-runs\\seeded-ffe29ec0-a71d-412e-b8d5-a65acb5128ec\\",
+  "comparison": {
+    "total": 6,
+    "completed": 6,
+    "baselineRestored": 6,
+    "hiddenComplete": 6,
+    "modelCalls": 6,
+    "totalTokens": 18199,
+    "byKind": {
+      "compile": {
+        "total": 2,
+        "completed": 2,
+        "baselineRestored": 2,
+        "hiddenComplete": 2,
+        "modelCalls": 2,
+        "totalTokens": 5933
+      },
+      "baseline": {
+        "total": 2,
+        "completed": 2,
+        "baselineRestored": 2,
+        "hiddenComplete": 2,
+        "modelCalls": 2,
+        "totalTokens": 6322
+      },
+      "coverage": {
+        "total": 2,
+        "completed": 2,
+        "baselineRestored": 2,
+        "hiddenComplete": 2,
+        "modelCalls": 2,
+        "totalTokens": 5944
+      }
+    }
+  },
+  "runs": [
+    {
+      "id": "R1",
+      "kind": "compile",
+      "language": "rust",
+      "image": "sha256:3914072ca0c3b8aad871db9169a651ccfce30cf58303e5d6f2db16d1d8a7e58f",
+      "model": "models\\Ternary-Bonsai-2.5-27B-PTQ1_0-mtp.gguf",
+      "initialBaselineExit": 10,
+      "initialDetected": null,
+      "status": "complete",
+      "reason": "objective-met",
+      "bestAttempt": 2,
+      "baselinePass": true,
+      "detected": 7,
+      "mutants": 7,
+      "modelCalls": 1,
+      "usage": {
+        "prompt_tokens": 1526,
+        "completion_tokens": 1301,
+        "total_tokens": 2827
+      },
+      "elapsedMs": 19700,
+      "hiddenElapsedMs": 3092,
+      "runDirectory": "D:\\workspace\\local-agent-toolkit\\benchmarks\\typed-pilot\\repair-cycle-runs\\seeded-ffe29ec0-a71d-412e-b8d5-a65acb5128ec\\R1-compile\\",
+      "hidden": {
+        "baselinePass": true,
+        "detected": 3,
+        "mutants": 3
+      }
+    },
+    {
+      "id": "R1",
+      "kind": "baseline",
+      "language": "rust",
+      "image": "sha256:3914072ca0c3b8aad871db9169a651ccfce30cf58303e5d6f2db16d1d8a7e58f",
+      "model": "models\\Ternary-Bonsai-2.5-27B-PTQ1_0-mtp.gguf",
+      "initialBaselineExit": 11,
+      "initialDetected": null,
+      "status": "complete",
+      "reason": "objective-met",
+      "bestAttempt": 2,
+      "baselinePass": true,
+      "detected": 7,
+      "mutants": 7,
+      "modelCalls": 1,
+      "usage": {
+        "prompt_tokens": 1391,
+        "completion_tokens": 1316,
+        "total_tokens": 2707
+      },
+      "elapsedMs": 19198,
+      "hiddenElapsedMs": 3196,
+      "runDirectory": "D:\\workspace\\local-agent-toolkit\\benchmarks\\typed-pilot\\repair-cycle-runs\\seeded-ffe29ec0-a71d-412e-b8d5-a65acb5128ec\\R1-baseline\\",
+      "hidden": {
+        "baselinePass": true,
+        "detected": 3,
+        "mutants": 3
+      }
+    },
+    {
+      "id": "R1",
+      "kind": "coverage",
+      "language": "rust",
+      "image": "sha256:3914072ca0c3b8aad871db9169a651ccfce30cf58303e5d6f2db16d1d8a7e58f",
+      "model": "models\\Ternary-Bonsai-2.5-27B-PTQ1_0-mtp.gguf",
+      "initialBaselineExit": 0,
+      "initialDetected": 1,
+      "status": "complete",
+      "reason": "objective-met",
+      "bestAttempt": 2,
+      "baselinePass": true,
+      "detected": 7,
+      "mutants": 7,
+      "modelCalls": 1,
+      "usage": {
+        "prompt_tokens": 1028,
+        "completion_tokens": 1338,
+        "total_tokens": 2366
+      },
+      "elapsedMs": 24559,
+      "hiddenElapsedMs": 3051,
+      "runDirectory": "D:\\workspace\\local-agent-toolkit\\benchmarks\\typed-pilot\\repair-cycle-runs\\seeded-ffe29ec0-a71d-412e-b8d5-a65acb5128ec\\R1-coverage\\",
+      "hidden": {
+        "baselinePass": true,
+        "detected": 3,
+        "mutants": 3
+      }
+    },
+    {
+      "id": "TS1",
+      "kind": "compile",
+      "language": "typescript",
+      "image": "sha256:36555893e15d0d6f0422f22d3a99aa6ad643bcdcaccab0680fde5706c854c266",
+      "model": "models\\Ternary-Bonsai-2.5-27B-PTQ1_0-mtp.gguf",
+      "initialBaselineExit": 10,
+      "initialDetected": null,
+      "status": "complete",
+      "reason": "objective-met",
+      "bestAttempt": 2,
+      "baselinePass": true,
+      "detected": 7,
+      "mutants": 7,
+      "modelCalls": 1,
+      "usage": {
+        "prompt_tokens": 1510,
+        "completion_tokens": 1596,
+        "total_tokens": 3106
+      },
+      "elapsedMs": 63849,
+      "hiddenElapsedMs": 22481,
+      "runDirectory": "D:\\workspace\\local-agent-toolkit\\benchmarks\\typed-pilot\\repair-cycle-runs\\seeded-ffe29ec0-a71d-412e-b8d5-a65acb5128ec\\TS1-compile\\",
+      "hidden": {
+        "baselinePass": true,
+        "detected": 3,
+        "mutants": 3
+      }
+    },
+    {
+      "id": "TS1",
+      "kind": "baseline",
+      "language": "typescript",
+      "image": "sha256:36555893e15d0d6f0422f22d3a99aa6ad643bcdcaccab0680fde5706c854c266",
+      "model": "models\\Ternary-Bonsai-2.5-27B-PTQ1_0-mtp.gguf",
+      "initialBaselineExit": 11,
+      "initialDetected": null,
+      "status": "complete",
+      "reason": "objective-met",
+      "bestAttempt": 2,
+      "baselinePass": true,
+      "detected": 7,
+      "mutants": 7,
+      "modelCalls": 1,
+      "usage": {
+        "prompt_tokens": 2027,
+        "completion_tokens": 1588,
+        "total_tokens": 3615
+      },
+      "elapsedMs": 65663,
+      "hiddenElapsedMs": 23348,
+      "runDirectory": "D:\\workspace\\local-agent-toolkit\\benchmarks\\typed-pilot\\repair-cycle-runs\\seeded-ffe29ec0-a71d-412e-b8d5-a65acb5128ec\\TS1-baseline\\",
+      "hidden": {
+        "baselinePass": true,
+        "detected": 3,
+        "mutants": 3
+      }
+    },
+    {
+      "id": "TS1",
+      "kind": "coverage",
+      "language": "typescript",
+      "image": "sha256:36555893e15d0d6f0422f22d3a99aa6ad643bcdcaccab0680fde5706c854c266",
+      "model": "models\\Ternary-Bonsai-2.5-27B-PTQ1_0-mtp.gguf",
+      "initialBaselineExit": 0,
+      "initialDetected": 0,
+      "status": "complete",
+      "reason": "objective-met",
+      "bestAttempt": 2,
+      "baselinePass": true,
+      "detected": 7,
+      "mutants": 7,
+      "modelCalls": 1,
+      "usage": {
+        "prompt_tokens": 1089,
+        "completion_tokens": 2489,
+        "total_tokens": 3578
+      },
+      "elapsedMs": 106307,
+      "hiddenElapsedMs": 22118,
+      "runDirectory": "D:\\workspace\\local-agent-toolkit\\benchmarks\\typed-pilot\\repair-cycle-runs\\seeded-ffe29ec0-a71d-412e-b8d5-a65acb5128ec\\TS1-coverage\\",
+      "hidden": {
+        "baselinePass": true,
+        "detected": 3,
+        "mutants": 3
+      }
+    }
+  ]
+}

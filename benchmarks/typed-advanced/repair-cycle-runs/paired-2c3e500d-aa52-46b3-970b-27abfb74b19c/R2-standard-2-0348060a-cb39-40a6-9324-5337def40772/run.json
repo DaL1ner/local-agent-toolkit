@@ -1,0 +1,22 @@
+{
+  "id": "R2",
+  "repetition": 1,
+  "pairId": "R2-1",
+  "language": "rust",
+  "strategy": "paired",
+  "profile": "standard",
+  "maxRepairs": 2,
+  "retryRegression": true,
+  "image": "sha256:3914072ca0c3b8aad871db9169a651ccfce30cf58303e5d6f2db16d1d8a7e58f",
+  "request": {
+    "role": "test_writer",
+    "task": "Return complete candidate.rs Rust tests only, using #[path = \"subject.rs\"] mod subject; and the actual public API. rustc --edition=2021 --test, std only, no files, network, processes or sleep.\nAPI: enum PublishError { Conflict, Exhausted, Store(String) } derives Debug, PartialEq, Eq; trait Store { fn head(&mut self,key:&str)->Result<Option<u32>,PublishError>; fn append(&mut self,key:&str,revision:u32,payload:&str)->Result<(),PublishError>; } pub fn publish(store:&mut impl Store,key:&str,expected:Option<u32>,payload:&str)->Result<u32,PublishError>.\nRead head exactly once with the exact key. On head error return the exact variant and message and do not append. If current differs from expected (None distinct from Some(0)), return Conflict, do not append; mismatch has priority over exhaustion. Otherwise next revision is 1 for None or n+1 for Some(n); u32::MAX returns Exhausted, no append. On success append exactly once, after head, with the original key, next revision and original payload (even empty or Unicode). On append error return the exact variant/message; no retry. Return the next revision if append succeeds. Use a simple Store fake with a single ordered call log capturing exact arguments; independent cases and decisive assertions.",
+    "skills": [
+      "contract-tests",
+      "rust-tests-examples"
+    ],
+    "profile": "standard",
+    "maxOutputTokens": 8192,
+    "model": "models\\Ternary-Bonsai-2.5-27B-PTQ1_0-mtp.gguf"
+  }
+}

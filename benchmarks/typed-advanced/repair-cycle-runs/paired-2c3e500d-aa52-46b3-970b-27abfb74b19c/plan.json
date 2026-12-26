@@ -1,0 +1,70 @@
+{
+  "image": {
+    "rust": "sha256:3914072ca0c3b8aad871db9169a651ccfce30cf58303e5d6f2db16d1d8a7e58f",
+    "typescript": "sha256:36555893e15d0d6f0422f22d3a99aa6ad643bcdcaccab0680fde5706c854c266"
+  },
+  "model": "models\\Ternary-Bonsai-2.5-27B-PTQ1_0-mtp.gguf",
+  "mode": "paired",
+  "plan": [
+    {
+      "id": "R2",
+      "repetition": 1,
+      "pairId": "R2-1",
+      "language": "rust",
+      "strategy": "deep",
+      "profile": "deep",
+      "maxRepairs": 0,
+      "retryRegression": false
+    },
+    {
+      "id": "R2",
+      "repetition": 1,
+      "pairId": "R2-1",
+      "language": "rust",
+      "strategy": "paired",
+      "profile": "standard",
+      "maxRepairs": 2,
+      "retryRegression": true
+    },
+    {
+      "id": "R3",
+      "repetition": 1,
+      "pairId": "R3-1",
+      "language": "rust",
+      "strategy": "paired",
+      "profile": "standard",
+      "maxRepairs": 2,
+      "retryRegression": true
+    },
+    {
+      "id": "R3",
+      "repetition": 1,
+      "pairId": "R3-1",
+      "language": "rust",
+      "strategy": "deep",
+      "profile": "deep",
+      "maxRepairs": 0,
+      "retryRegression": false
+    },
+    {
+      "id": "TS2",
+      "repetition": 1,
+      "pairId": "TS2-1",
+      "language": "typescript",
+      "strategy": "deep",
+      "profile": "deep",
+      "maxRepairs": 0,
+      "retryRegression": false
+    },
+    {
+      "id": "TS2",
+      "repetition": 1,
+      "pairId": "TS2-1",
+      "language": "typescript",
+      "strategy": "paired",
+      "profile": "standard",
+      "maxRepairs": 2,
+      "retryRegression": true
+    }
+  ]
+}

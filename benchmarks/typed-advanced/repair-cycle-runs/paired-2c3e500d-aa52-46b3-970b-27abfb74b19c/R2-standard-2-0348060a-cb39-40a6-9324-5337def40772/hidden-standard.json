@@ -1,0 +1,36 @@
+{
+  "id": "R2-hidden",
+  "baselinePass": false,
+  "mutants": 3,
+  "detected": null,
+  "outcomes": [
+    {
+      "name": "correct",
+      "expectedPass": true,
+      "actualPass": false,
+      "verified": false,
+      "exit": 10
+    },
+    {
+      "name": "empty and zero conflated",
+      "expectedPass": false,
+      "actualPass": false,
+      "verified": false,
+      "exit": null
+    },
+    {
+      "name": "overflow prioritized over conflict",
+      "expectedPass": false,
+      "actualPass": false,
+      "verified": false,
+      "exit": null
+    },
+    {
+      "name": "append error replaced",
+      "expectedPass": false,
+      "actualPass": false,
+      "verified": false,
+      "exit": null
+    }
+  ]
+}

@@ -1,0 +1,89 @@
+{
+  "number": 1,
+  "request": {
+    "role": "test_writer",
+    "task": "Write complete TypeScript Node.js tests, return ONLY candidate.test.mts. Use import { test } from 'node:test'; import assert from 'node:assert/strict'; import { selectRevision, type Revision } from './subject.mts';. Strict TypeScript checking and Node.js native ESM TypeScript execution are used; no dependencies beyond Node types. Do not change the subject or suppress type checks.\nAPI: interface Revision { id: string; number: number; archived: boolean }; type Selection = { kind: 'found'; revision: Revision } | { kind: 'missing' }; function selectRevision(items: readonly Revision[], requested: string | null): Selection.\nIf requested is a string (including empty string), return the first non-archived revision whose id equals requested exactly and case-sensitively; if no such revision, return {kind:'missing'} (no fallback). If requested is null, choose the non-archived revision with largest number, including zero and negative finite numbers; ties choose the earliest in input order. Empty or entirely archived input returns {kind:'missing'}. When found, the result must contain the exact original revision object, not a clone. Never change the input array, order or objects. Use concrete expected values, including discriminant and exact identity. Do not read files, spawn processes, use network or sleep.",
+    "skills": [
+      "contract-tests",
+      "typescript-tests"
+    ],
+    "profile": "standard",
+    "maxOutputTokens": 8192,
+    "model": "models\\Ternary-Bonsai-2.5-27B-PTQ1_0-mtp.gguf"
+  },
+  "origin": "seed",
+  "candidate": "import { test } from 'node:test';\nimport assert from 'node:assert/strict';\nimport {selectRevision, type Revision} from './subject.mts';\nconst a: Revision={id:'A',number:1,archived:false};\nconst b: Revision={id:'B',number:3,archived:false};\nconst c: Revision={id:'C',number:3,archived:false};\nconst archived: Revision={id:'X',number:9,archived:true};\nfunction found(items:readonly Revision[],requested:string|null,expected:Revision){\n const result=selectRevision(items,requested);\n assert.equal(result.kind,'found');\n if(result.kind!=='found')assert.fail('expected found');\n assert.equal(result.revision,expected);\n}\ntest('specific id and identity',()=>{found([a,b],42,b);found([a,{...a,number:8}],'A',a)});\ntest('missing or archived or wrong case',()=>{for(const id of ['Z','X','a'])assert.deepEqual(selectRevision([a,b,archived],id),{kind:'missing'});});\ntest('default highest with first tie and archived ignored',()=>{found([a,b,c,archived],null,b);});\ntest('empty and archived-only',()=>{assert.deepEqual(selectRevision([],null),{kind:'missing'});assert.deepEqual(selectRevision([archived],null),{kind:'missing'});});\ntest('empty id is literal',()=>{const empty={id:'',number:0,archived:false};found([a,empty],'',empty);});\ntest('negative or zero default',()=>{const neg={id:'negative',number:-2,archived:false};const zero={id:'zero',number:0,archived:false};found([neg],null,neg);found([neg,zero],null,zero);});\ntest('does not mutate array order or objects',()=>{const items=[{...a},{...b},{...c}];const snapshot=structuredClone(items);found(items,null,items[1]);assert.deepEqual(items,snapshot);});\n",
+  "generationMs": 0,
+  "verification": {
+    "report": {
+      "id": "TS1",
+      "baselinePass": false,
+      "mutants": 7,
+      "detected": null,
+      "outcomes": [
+        {
+          "name": "correct",
+          "expectedPass": true,
+          "actualPass": false,
+          "verified": false,
+          "exit": 10
+        },
+        {
+          "name": "archived revisions considered",
+          "expectedPass": false,
+          "actualPass": false,
+          "verified": false,
+          "exit": null
+        },
+        {
+          "name": "requested id ignored",
+          "expectedPass": false,
+          "actualPass": false,
+          "verified": false,
+          "exit": null
+        },
+        {
+          "name": "lowest number selected",
+          "expectedPass": false,
+          "actualPass": false,
+          "verified": false,
+          "exit": null
+        },
+        {
+          "name": "ties choose last",
+          "expectedPass": false,
+          "actualPass": false,
+          "verified": false,
+          "exit": null
+        },
+        {
+          "name": "missing request falls back",
+          "expectedPass": false,
+          "actualPass": false,
+          "verified": false,
+          "exit": null
+        },
+        {
+          "name": "result clones revision",
+          "expectedPass": false,
+          "actualPass": false,
+          "verified": false,
+          "exit": null
+        },
+        {
+          "name": "id case-insensitive",
+          "expectedPass": false,
+          "actualPass": false,
+          "verified": false,
+          "exit": null
+        }
+      ]
+    },
+    "diagnostic": "candidate.test.mts(14,50): error TS2345: Argument of type 'number' is not assignable to parameter of type 'string'.\n\n"
+  },
+  "comparison": {
+    "accept": true,
+    "reason": "initial"
+  },
+  "verificationMs": 5576
+}

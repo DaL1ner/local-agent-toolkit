@@ -1,0 +1,129 @@
+{
+  "number": 1,
+  "request": {
+    "role": "test_writer",
+    "task": "Write complete TypeScript Node.js tests, return ONLY candidate.test.mts. Use import { test } from 'node:test'; import assert from 'node:assert/strict'; import { selectRevision, type Revision } from './subject.mts';. Strict TypeScript checking and Node.js native ESM TypeScript execution are used; no dependencies beyond Node types. Do not change the subject or suppress type checks.\nAPI: interface Revision { id: string; number: number; archived: boolean }; type Selection = { kind: 'found'; revision: Revision } | { kind: 'missing' }; function selectRevision(items: readonly Revision[], requested: string | null): Selection.\nIf requested is a string (including empty string), return the first non-archived revision whose id equals requested exactly and case-sensitively; if no such revision, return {kind:'missing'} (no fallback). If requested is null, choose the non-archived revision with largest number, including zero and negative finite numbers; ties choose the earliest in input order. Empty or entirely archived input returns {kind:'missing'}. When found, the result must contain the exact original revision object, not a clone. Never change the input array, order or objects. Use concrete expected values, including discriminant and exact identity. Do not read files, spawn processes, use network or sleep.",
+    "skills": [
+      "contract-tests",
+      "typescript-tests"
+    ],
+    "profile": "standard",
+    "maxOutputTokens": 8192,
+    "model": "models\\Ternary-Bonsai-2.5-27B-PTQ1_0-mtp.gguf"
+  },
+  "response": {
+    "status": "ok",
+    "role": "test_writer",
+    "modelRequested": "models\\Ternary-Bonsai-2.5-27B-PTQ1_0-mtp.gguf",
+    "modelReported": "models\\Ternary-Bonsai-2.5-27B-PTQ1_0-mtp.gguf",
+    "finishReason": "stop",
+    "files": [],
+    "inputBytes": 4332,
+    "maxOutputTokens": 8192,
+    "elapsedMs": 23703,
+    "usage": {
+      "prompt_tokens": 886,
+      "completion_tokens": 2876,
+      "total_tokens": 3762
+    },
+    "output": "```ts\nimport { test } from 'node:test';\nimport assert from 'node:assert/strict';\nimport { selectRevision, type Revision } from './subject.mts';\n\nfunction snapshot(items: readonly Revision[]): readonly Revision[] {\n  return items.map((item) => ({\n    id: item.id,\n    number: item.number,\n    archived: item.archived,\n  }));\n}\n\ntest('selectRevision returns the first non-archived exact id match for a string request', () => {\n  const items: readonly Revision[] = [\n    { id: 'a', number: 1, archived: true },\n    { id: 'a', number: 2, archived: false },\n    { id: 'a', number: 3, archived: false },\n  ];\n\n  const result = selectRevision(items, 'a');\n\n  assert.equal(result.kind, 'found');\n  if (result.kind !== 'found') assert.fail('expected found');\n  assert.equal(result.revision, items[1]);\n});\n\ntest('selectRevision supports empty string id matching', () => {\n  const items: readonly Revision[] = [\n    { id: '', number: 0, archived: false },\n    { id: 'a', number: 1, archived: false },\n  ];\n\n  const result = selectRevision(items, '');\n\n  assert.equal(result.kind, 'found');\n  if (result.kind !== 'found') assert.fail('expected found');\n  assert.equal(result.revision, items[0]);\n});\n\ntest('selectRevision is case-sensitive for string requests', () => {\n  const items: readonly Revision[] = [\n    { id: 'A', number: 1, archived: false },\n  ];\n\n  const result = selectRevision(items, 'a');\n\n  assert.equal(result.kind, 'missing');\n});\n\ntest('selectRevision skips archived revisions for string requests', () => {\n  const items: readonly Revision[] = [\n    { id: 'a', number: 1, archived: true },\n    { id: 'a', number: 2, archived: true },\n    { id: 'a', number: 3, archived: false },\n  ];\n\n  const result = selectRevision(items, 'a');\n\n  assert.equal(result.kind, 'found');\n  if (result.kind !== 'found') assert.fail('expected found');\n  assert.equal(result.revision, items[2]);\n});\n\ntest('selectRevision returns missing when no non-archived revision matches', () => {\n  const items: readonly Revision[] = [\n    { id: 'a', number: 1, archived: true },\n    { id: 'b', number: 2, archived: false },\n  ];\n\n  const result = selectRevision(items, 'a');\n\n  assert.equal(result.kind, 'missing');\n});\n\ntest('selectRevision returns missing for an unknown string request', () => {\n  const items: readonly Revision[] = [\n    { id: 'a', number: 1, archived: false },\n  ];\n\n  const result = selectRevision(items, 'b');\n\n  assert.equal(result.kind, 'missing');\n});\n\ntest('selectRevision chooses the largest non-archived number when requested is null', () => {\n  const items: readonly Revision[] = [\n    { id: 'a', number: -5, archived: false },\n    { id: 'b', number: 0, archived: false },\n    { id: 'c', number: -1, archived: false },\n    { id: 'd', number: 10, archived: true },\n  ];\n\n  const result = selectRevision(items, null);\n\n  assert.equal(result.kind, 'found');\n  if (result.kind !== 'found') assert.fail('expected found');\n  assert.equal(result.revision, items[1]);\n});\n\ntest('selectRevision chooses the largest negative number when all non-archived numbers are negative', () => {\n  const items: readonly Revision[] = [\n    { id: 'a', number: -10, archived: false },\n    { id: 'b', number: -1, archived: false },\n    { id: 'c', number: -5, archived: false },\n  ];\n\n  const result = selectRevision(items, null);\n\n  assert.equal(result.kind, 'found');\n  if (result.kind !== 'found') assert.fail('expected found');\n  assert.equal(result.revision, items[1]);\n});\n\ntest('selectRevision chooses zero over negative numbers when requested is null', () => {\n  const items: readonly Revision[] = [\n    { id: 'a', number: -1, archived: false },\n    { id: 'b', number: 0, archived: false },\n    { id: 'c', number: -2, archived: false },\n  ];\n\n  const result = selectRevision(items, null);\n\n  assert.equal(result.kind, 'found');\n  if (result.kind !== 'found') assert.fail('expected found');\n  assert.equal(result.revision, items[1]);\n});\n\ntest('selectRevision chooses the earliest revision on number ties', () => {\n  const items: readonly Revision[] = [\n    { id: 'a', number: 5, archived: false },\n    { id: 'b', number: 5, archived: false },\n    { id: 'c', number: 5, archived: false },\n  ];\n\n  const result = selectRevision(items, null);\n\n  assert.equal(result.kind, 'found');\n  if (result.kind !== 'found') assert.fail('expected found');\n  assert.equal(result.revision, items[0]);\n});\n\ntest('selectRevision ignores archived revisions when choosing the largest number', () => {\n  const items: readonly Revision[] = [\n    { id: 'a', number: 100, archived: true },\n    { id: 'b', number: 10, archived: false },\n    { id: 'c', number: 20, archived: true },\n    { id: 'd', number: 5, archived: false },\n  ];\n\n  const result = selectRevision(items, null);\n\n  assert.equal(result.kind, 'found');\n  if (result.kind !== 'found') assert.fail('expected found');\n  assert.equal(result.revision, items[1]);\n});\n\ntest('selectRevision returns missing for empty input', () => {\n  const items: readonly Revision[] = [];\n\n  const result = selectRevision(items, null);\n\n  assert.equal(result.kind, 'missing');\n});\n\ntest('selectRevision returns missing when all revisions are archived', () => {\n  const items: readonly Revision[] = [\n    { id: 'a', number: 1, archived: true },\n    { id: 'b', number: 2, archived: true },\n  ];\n\n  const result = selectRevision(items, null);\n\n  assert.equal(result.kind, 'missing');\n});\n\ntest('selectRevision returns missing for string request when all matching revisions are archived', () => {\n  const items: readonly Revision[] = [\n    { id: 'a', number: 1, archived: true },\n    { id: 'a', number: 2, archived: true },\n  ];\n\n  const result = selectRevision(items, 'a');\n\n  assert.equal(result.kind, 'missing');\n});\n\ntest('selectRevision does not mutate the input array or revision objects', () => {\n  const items: readonly Revision[] = [\n    { id: 'a', number: 1, archived: false },\n    { id: 'b', number: 2, archived: true },\n    { id: 'c', number: 3, archived: false },\n  ];\n  const before = snapshot(items);\n\n  selectRevision(items, 'a');\n  selectRevision(items, null);\n\n  assert.deepEqual(items, before);\n});\n\ntest('selectRevision returns the original revision object, not a clone', () => {\n  const items: readonly Revision[] = [\n    { id: 'a', number: 1, archived: false },\n  ];\n\n  const result = selectRevision(items, 'a');\n\n  assert.equal(result.kind, 'found');\n  if (result.kind !== 'found') assert.fail('expected found');\n  assert.equal(result.revision, items[0]);\n});\n```",
+    "skills": [
+      {
+        "id": "contract-tests",
+        "bytes": 860,
+        "sha256": "9351da1feabace3d9d8f3e8d4fb4796b9060d521c531a3d6dbf59d6b1d0683b4"
+      },
+      {
+        "id": "typescript-tests",
+        "bytes": 1250,
+        "sha256": "0c19d741cd21642aa0c6e60eaf70c5c35a2a37f5878644c1dfc409e51d433ef7"
+      }
+    ],
+    "profile": "standard",
+    "evidence": null,
+    "reasoningBudgetTokensRequested": 1024,
+    "nominalAnswerTokens": 7168,
+    "diagnostics": {
+      "contentPresent": true,
+      "contentChars": 6488,
+      "reasoningPresent": true,
+      "reasoningChars": 4304,
+      "reasoningTokens": null,
+      "reasoningBudgetApplied": null
+    },
+    "verification": "Untrusted candidate; not executed or independently verified."
+  },
+  "generationMs": 23704,
+  "candidate": "import { test } from 'node:test';\nimport assert from 'node:assert/strict';\nimport { selectRevision, type Revision } from './subject.mts';\n\nfunction snapshot(items: readonly Revision[]): readonly Revision[] {\n  return items.map((item) => ({\n    id: item.id,\n    number: item.number,\n    archived: item.archived,\n  }));\n}\n\ntest('selectRevision returns the first non-archived exact id match for a string request', () => {\n  const items: readonly Revision[] = [\n    { id: 'a', number: 1, archived: true },\n    { id: 'a', number: 2, archived: false },\n    { id: 'a', number: 3, archived: false },\n  ];\n\n  const result = selectRevision(items, 'a');\n\n  assert.equal(result.kind, 'found');\n  if (result.kind !== 'found') assert.fail('expected found');\n  assert.equal(result.revision, items[1]);\n});\n\ntest('selectRevision supports empty string id matching', () => {\n  const items: readonly Revision[] = [\n    { id: '', number: 0, archived: false },\n    { id: 'a', number: 1, archived: false },\n  ];\n\n  const result = selectRevision(items, '');\n\n  assert.equal(result.kind, 'found');\n  if (result.kind !== 'found') assert.fail('expected found');\n  assert.equal(result.revision, items[0]);\n});\n\ntest('selectRevision is case-sensitive for string requests', () => {\n  const items: readonly Revision[] = [\n    { id: 'A', number: 1, archived: false },\n  ];\n\n  const result = selectRevision(items, 'a');\n\n  assert.equal(result.kind, 'missing');\n});\n\ntest('selectRevision skips archived revisions for string requests', () => {\n  const items: readonly Revision[] = [\n    { id: 'a', number: 1, archived: true },\n    { id: 'a', number: 2, archived: true },\n    { id: 'a', number: 3, archived: false },\n  ];\n\n  const result = selectRevision(items, 'a');\n\n  assert.equal(result.kind, 'found');\n  if (result.kind !== 'found') assert.fail('expected found');\n  assert.equal(result.revision, items[2]);\n});\n\ntest('selectRevision returns missing when no non-archived revision matches', () => {\n  const items: readonly Revision[] = [\n    { id: 'a', number: 1, archived: true },\n    { id: 'b', number: 2, archived: false },\n  ];\n\n  const result = selectRevision(items, 'a');\n\n  assert.equal(result.kind, 'missing');\n});\n\ntest('selectRevision returns missing for an unknown string request', () => {\n  const items: readonly Revision[] = [\n    { id: 'a', number: 1, archived: false },\n  ];\n\n  const result = selectRevision(items, 'b');\n\n  assert.equal(result.kind, 'missing');\n});\n\ntest('selectRevision chooses the largest non-archived number when requested is null', () => {\n  const items: readonly Revision[] = [\n    { id: 'a', number: -5, archived: false },\n    { id: 'b', number: 0, archived: false },\n    { id: 'c', number: -1, archived: false },\n    { id: 'd', number: 10, archived: true },\n  ];\n\n  const result = selectRevision(items, null);\n\n  assert.equal(result.kind, 'found');\n  if (result.kind !== 'found') assert.fail('expected found');\n  assert.equal(result.revision, items[1]);\n});\n\ntest('selectRevision chooses the largest negative number when all non-archived numbers are negative', () => {\n  const items: readonly Revision[] = [\n    { id: 'a', number: -10, archived: false },\n    { id: 'b', number: -1, archived: false },\n    { id: 'c', number: -5, archived: false },\n  ];\n\n  const result = selectRevision(items, null);\n\n  assert.equal(result.kind, 'found');\n  if (result.kind !== 'found') assert.fail('expected found');\n  assert.equal(result.revision, items[1]);\n});\n\ntest('selectRevision chooses zero over negative numbers when requested is null', () => {\n  const items: readonly Revision[] = [\n    { id: 'a', number: -1, archived: false },\n    { id: 'b', number: 0, archived: false },\n    { id: 'c', number: -2, archived: false },\n  ];\n\n  const result = selectRevision(items, null);\n\n  assert.equal(result.kind, 'found');\n  if (result.kind !== 'found') assert.fail('expected found');\n  assert.equal(result.revision, items[1]);\n});\n\ntest('selectRevision chooses the earliest revision on number ties', () => {\n  const items: readonly Revision[] = [\n    { id: 'a', number: 5, archived: false },\n    { id: 'b', number: 5, archived: false },\n    { id: 'c', number: 5, archived: false },\n  ];\n\n  const result = selectRevision(items, null);\n\n  assert.equal(result.kind, 'found');\n  if (result.kind !== 'found') assert.fail('expected found');\n  assert.equal(result.revision, items[0]);\n});\n\ntest('selectRevision ignores archived revisions when choosing the largest number', () => {\n  const items: readonly Revision[] = [\n    { id: 'a', number: 100, archived: true },\n    { id: 'b', number: 10, archived: false },\n    { id: 'c', number: 20, archived: true },\n    { id: 'd', number: 5, archived: false },\n  ];\n\n  const result = selectRevision(items, null);\n\n  assert.equal(result.kind, 'found');\n  if (result.kind !== 'found') assert.fail('expected found');\n  assert.equal(result.revision, items[1]);\n});\n\ntest('selectRevision returns missing for empty input', () => {\n  const items: readonly Revision[] = [];\n\n  const result = selectRevision(items, null);\n\n  assert.equal(result.kind, 'missing');\n});\n\ntest('selectRevision returns missing when all revisions are archived', () => {\n  const items: readonly Revision[] = [\n    { id: 'a', number: 1, archived: true },\n    { id: 'b', number: 2, archived: true },\n  ];\n\n  const result = selectRevision(items, null);\n\n  assert.equal(result.kind, 'missing');\n});\n\ntest('selectRevision returns missing for string request when all matching revisions are archived', () => {\n  const items: readonly Revision[] = [\n    { id: 'a', number: 1, archived: true },\n    { id: 'a', number: 2, archived: true },\n  ];\n\n  const result = selectRevision(items, 'a');\n\n  assert.equal(result.kind, 'missing');\n});\n\ntest('selectRevision does not mutate the input array or revision objects', () => {\n  const items: readonly Revision[] = [\n    { id: 'a', number: 1, archived: false },\n    { id: 'b', number: 2, archived: true },\n    { id: 'c', number: 3, archived: false },\n  ];\n  const before = snapshot(items);\n\n  selectRevision(items, 'a');\n  selectRevision(items, null);\n\n  assert.deepEqual(items, before);\n});\n\ntest('selectRevision returns the original revision object, not a clone', () => {\n  const items: readonly Revision[] = [\n    { id: 'a', number: 1, archived: false },\n  ];\n\n  const result = selectRevision(items, 'a');\n\n  assert.equal(result.kind, 'found');\n  if (result.kind !== 'found') assert.fail('expected found');\n  assert.equal(result.revision, items[0]);\n});\n",
+  "verification": {
+    "report": {
+      "id": "TS1",
+      "baselinePass": true,
+      "mutants": 7,
+      "detected": 7,
+      "outcomes": [
+        {
+          "name": "correct",
+          "expectedPass": true,
+          "actualPass": true,
+          "verified": true,
+          "exit": 0
+        },
+        {
+          "name": "archived revisions considered",
+          "expectedPass": false,
+          "actualPass": false,
+          "verified": true,
+          "exit": 11
+        },
+        {
+          "name": "requested id ignored",
+          "expectedPass": false,
+          "actualPass": false,
+          "verified": true,
+          "exit": 11
+        },
+        {
+          "name": "lowest number selected",
+          "expectedPass": false,
+          "actualPass": false,
+          "verified": true,
+          "exit": 11
+        },
+        {
+          "name": "ties choose last",
+          "expectedPass": false,
+          "actualPass": false,
+          "verified": true,
+          "exit": 11
+        },
+        {
+          "name": "missing request falls back",
+          "expectedPass": false,
+          "actualPass": false,
+          "verified": true,
+          "exit": 11
+        },
+        {
+          "name": "result clones revision",
+          "expectedPass": false,
+          "actualPass": false,
+          "verified": true,
+          "exit": 11
+        },
+        {
+          "name": "id case-insensitive",
+          "expectedPass": false,
+          "actualPass": false,
+          "verified": true,
+          "exit": 11
+        }
+      ]
+    }
+  },
+  "comparison": {
+    "accept": true,
+    "reason": "initial"
+  },
+  "verificationMs": 40713
+}

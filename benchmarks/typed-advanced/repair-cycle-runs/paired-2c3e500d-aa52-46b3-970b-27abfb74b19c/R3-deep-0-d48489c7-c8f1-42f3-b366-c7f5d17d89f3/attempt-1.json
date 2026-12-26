@@ -1,0 +1,136 @@
+{
+  "number": 1,
+  "request": {
+    "role": "test_writer",
+    "task": "Return complete candidate.rs Rust tests only. #[path = \"subject.rs\"] mod subject; rustc --edition=2021 --test, std only. API: enum LoadError { InvalidUtf8, Io } derives Debug, PartialEq, Eq; fn read_snapshot(dir:&std::path::Path)->Result<Option<String>,LoadError>.\nRead only the file named snapshot.txt inside dir. If it does not exist (including missing dir) return Ok(None). If it exists and is a readable UTF-8 file return Ok(Some(exact contents)), preserving empty string, whitespace, newline, embedded NUL, BOM and Unicode. Invalid UTF-8 returns Err(InvalidUtf8). Other I/O errors, including a directory named snapshot.txt, return Err(Io). Do not alter the files or directories; unrelated files must remain untouched. Tests may create their own uniquely named directories under std::env::temp_dir() (container scratch) and files inside them. Use cleanup limited to your own fixtures, no project files, absolute paths outside temp, network, processes or sleep. Do not rely on permission-denied tests or platform-specific paths.",
+    "skills": [
+      "contract-tests",
+      "rust-tests-examples",
+      "rust-fs-tests"
+    ],
+    "profile": "deep",
+    "maxOutputTokens": 8192,
+    "model": "models\\Ternary-Bonsai-2.5-27B-PTQ1_0-mtp.gguf"
+  },
+  "response": {
+    "status": "ok",
+    "role": "test_writer",
+    "modelRequested": "models\\Ternary-Bonsai-2.5-27B-PTQ1_0-mtp.gguf",
+    "modelReported": "models\\Ternary-Bonsai-2.5-27B-PTQ1_0-mtp.gguf",
+    "finishReason": "stop",
+    "files": [],
+    "inputBytes": 4681,
+    "maxOutputTokens": 8192,
+    "elapsedMs": 42275,
+    "usage": {
+      "prompt_tokens": 986,
+      "completion_tokens": 5345,
+      "total_tokens": 6331
+    },
+    "output": "```rust\n#[path = \"subject.rs\"]\nmod subject;\n\nuse std::fs;\nuse std::path::{Path, PathBuf};\nuse std::sync::atomic::{AtomicU64, Ordering};\n\nstatic FIXTURE_COUNTER: AtomicU64 = AtomicU64::new(0);\n\nstruct Fixture {\n    path: PathBuf,\n}\n\nimpl Fixture {\n    fn new() -> Self {\n        let id = FIXTURE_COUNTER.fetch_add(1, Ordering::SeqCst);\n        let path = std::env::temp_dir().join(format!(\"read_snapshot_fixture_{}\", id));\n        fs::create_dir_all(&path).expect(\"create fixture directory\");\n        Self { path }\n    }\n\n    fn snapshot(&self) -> PathBuf {\n        self.path.join(\"snapshot.txt\")\n    }\n}\n\nimpl Drop for Fixture {\n    fn drop(&mut self) {\n        let _ = fs::remove_dir_all(&self.path);\n    }\n}\n\nfn write_bytes(path: &Path, bytes: &[u8]) {\n    fs::write(path, bytes).expect(\"write fixture file\");\n}\n\nfn read_bytes(path: &Path) -> Vec<u8> {\n    fs::read(path).expect(\"read fixture file\");\n}\n\n#[test]\nfn missing_dir_returns_none() {\n    let fixture = Fixture::new();\n    let missing = fixture.path.join(\"does_not_exist\");\n    assert_eq!(subject::read_snapshot(&missing), Ok(None));\n}\n\n#[test]\nfn existing_dir_without_snapshot_returns_none() {\n    let fixture = Fixture::new();\n    write_bytes(&fixture.path.join(\"other.txt\"), b\"unrelated\");\n    assert_eq!(subject::read_snapshot(&fixture.path), Ok(None));\n}\n\n#[test]\nfn empty_snapshot_returns_empty_string() {\n    let fixture = Fixture::new();\n    write_bytes(&fixture.snapshot(), b\"\");\n    assert_eq!(subject::read_snapshot(&fixture.path), Ok(Some(String::new())));\n}\n\n#[test]\nfn whitespace_newlines_are_preserved() {\n    let fixture = Fixture::new();\n    write_bytes(&fixture.snapshot(), b\"  \\n\\t\\r\\n  \");\n    assert_eq!(\n        subject::read_snapshot(&fixture.path),\n        Ok(Some(\"  \\n\\t\\r\\n  \".to_string()))\n    );\n}\n\n#[test]\nfn embedded_nul_is_preserved() {\n    let fixture = Fixture::new();\n    write_bytes(&fixture.snapshot(), b\"a\\0b\");\n    assert_eq!(\n        subject::read_snapshot(&fixture.path),\n        Ok(Some(\"a\\0b\".to_string()))\n    );\n}\n\n#[test]\nfn bom_is_preserved() {\n    let fixture = Fixture::new();\n    write_bytes(&fixture.snapshot(), b\"\\xef\\xbb\\xbfhello\");\n    assert_eq!(\n        subject::read_snapshot(&fixture.path),\n        Ok(Some(\"\\u{feff}hello\".to_string()))\n    );\n}\n\n#[test]\nfn unicode_is_preserved() {\n    let fixture = Fixture::new();\n    write_bytes(&fixture.snapshot(), \"héllo\\n😀\".as_bytes());\n    assert_eq!(\n        subject::read_snapshot(&fixture.path),\n        Ok(Some(\"héllo\\n😀\".to_string()))\n    );\n}\n\n#[test]\nfn invalid_utf8_returns_invalid_utf8_error() {\n    let fixture = Fixture::new();\n    write_bytes(&fixture.snapshot(), b\"\\xff\\xfe\");\n    assert_eq!(\n        subject::read_snapshot(&fixture.path),\n        Err(subject::LoadError::InvalidUtf8)\n    );\n}\n\n#[test]\nfn directory_named_snapshot_returns_io_error() {\n    let fixture = Fixture::new();\n    fs::create_dir(&fixture.snapshot()).expect(\"create snapshot directory\");\n    assert_eq!(\n        subject::read_snapshot(&fixture.path),\n        Err(subject::LoadError::Io)\n    );\n}\n\n#[test]\nfn unrelated_files_remain_untouched() {\n    let fixture = Fixture::new();\n    let unrelated = fixture.path.join(\"unrelated.txt\");\n    write_bytes(&unrelated, b\"keep me\");\n    write_bytes(&fixture.snapshot(), b\"snapshot\");\n\n    assert_eq!(\n        subject::read_snapshot(&fixture.path),\n        Ok(Some(\"snapshot\".to_string()))\n    );\n\n    assert_eq!(read_bytes(&unrelated), b\"keep me\");\n    assert_eq!(read_bytes(&fixture.snapshot()), b\"snapshot\");\n}\n\n#[test]\nfn invalid_utf8_file_is_not_altered() {\n    let fixture = Fixture::new();\n    write_bytes(&fixture.snapshot(), b\"\\xff\\xfe\");\n\n    assert_eq!(\n        subject::read_snapshot(&fixture.path),\n        Err(subject::LoadError::InvalidUtf8)\n    );\n\n    assert_eq!(read_bytes(&fixture.snapshot()), b\"\\xff\\xfe\");\n}\n\n#[test]\nfn directory_named_snapshot_is_not_altered() {\n    let fixture = Fixture::new();\n    fs::create_dir(&fixture.snapshot()).expect(\"create snapshot directory\");\n    let inner = fixture.snapshot().join(\"inner.txt\");\n    write_bytes(&inner, b\"inner\");\n\n    assert_eq!(\n        subject::read_snapshot(&fixture.path),\n        Err(subject::LoadError::Io)\n    );\n\n    assert_eq!(read_bytes(&inner), b\"inner\");\n}\n\n#[test]\nfn missing_snapshot_is_not_created() {\n    let fixture = Fixture::new();\n    assert_eq!(subject::read_snapshot(&fixture.path), Ok(None));\n    assert!(!fixture.snapshot().exists());\n}\n```",
+    "skills": [
+      {
+        "id": "contract-tests",
+        "bytes": 860,
+        "sha256": "9351da1feabace3d9d8f3e8d4fb4796b9060d521c531a3d6dbf59d6b1d0683b4"
+      },
+      {
+        "id": "rust-tests-examples",
+        "bytes": 1037,
+        "sha256": "290907df24aaf4fe3f3bff636eaef625b71b3a6211955af4607f09a45510532a"
+      },
+      {
+        "id": "rust-fs-tests",
+        "bytes": 802,
+        "sha256": "5e9297626ad7905840329d0200e022c2ac5c837521173ae59b98d79cccedbf4f"
+      }
+    ],
+    "profile": "deep",
+    "evidence": null,
+    "reasoningBudgetTokensRequested": 4096,
+    "nominalAnswerTokens": 4096,
+    "diagnostics": {
+      "contentPresent": true,
+      "contentChars": 4429,
+      "reasoningPresent": true,
+      "reasoningChars": 17544,
+      "reasoningTokens": null,
+      "reasoningBudgetApplied": null
+    },
+    "verification": "Untrusted candidate; not executed or independently verified."
+  },
+  "generationMs": 42276,
+  "candidate": "#[path = \"subject.rs\"]\nmod subject;\n\nuse std::fs;\nuse std::path::{Path, PathBuf};\nuse std::sync::atomic::{AtomicU64, Ordering};\n\nstatic FIXTURE_COUNTER: AtomicU64 = AtomicU64::new(0);\n\nstruct Fixture {\n    path: PathBuf,\n}\n\nimpl Fixture {\n    fn new() -> Self {\n        let id = FIXTURE_COUNTER.fetch_add(1, Ordering::SeqCst);\n        let path = std::env::temp_dir().join(format!(\"read_snapshot_fixture_{}\", id));\n        fs::create_dir_all(&path).expect(\"create fixture directory\");\n        Self { path }\n    }\n\n    fn snapshot(&self) -> PathBuf {\n        self.path.join(\"snapshot.txt\")\n    }\n}\n\nimpl Drop for Fixture {\n    fn drop(&mut self) {\n        let _ = fs::remove_dir_all(&self.path);\n    }\n}\n\nfn write_bytes(path: &Path, bytes: &[u8]) {\n    fs::write(path, bytes).expect(\"write fixture file\");\n}\n\nfn read_bytes(path: &Path) -> Vec<u8> {\n    fs::read(path).expect(\"read fixture file\");\n}\n\n#[test]\nfn missing_dir_returns_none() {\n    let fixture = Fixture::new();\n    let missing = fixture.path.join(\"does_not_exist\");\n    assert_eq!(subject::read_snapshot(&missing), Ok(None));\n}\n\n#[test]\nfn existing_dir_without_snapshot_returns_none() {\n    let fixture = Fixture::new();\n    write_bytes(&fixture.path.join(\"other.txt\"), b\"unrelated\");\n    assert_eq!(subject::read_snapshot(&fixture.path), Ok(None));\n}\n\n#[test]\nfn empty_snapshot_returns_empty_string() {\n    let fixture = Fixture::new();\n    write_bytes(&fixture.snapshot(), b\"\");\n    assert_eq!(subject::read_snapshot(&fixture.path), Ok(Some(String::new())));\n}\n\n#[test]\nfn whitespace_newlines_are_preserved() {\n    let fixture = Fixture::new();\n    write_bytes(&fixture.snapshot(), b\"  \\n\\t\\r\\n  \");\n    assert_eq!(\n        subject::read_snapshot(&fixture.path),\n        Ok(Some(\"  \\n\\t\\r\\n  \".to_string()))\n    );\n}\n\n#[test]\nfn embedded_nul_is_preserved() {\n    let fixture = Fixture::new();\n    write_bytes(&fixture.snapshot(), b\"a\\0b\");\n    assert_eq!(\n        subject::read_snapshot(&fixture.path),\n        Ok(Some(\"a\\0b\".to_string()))\n    );\n}\n\n#[test]\nfn bom_is_preserved() {\n    let fixture = Fixture::new();\n    write_bytes(&fixture.snapshot(), b\"\\xef\\xbb\\xbfhello\");\n    assert_eq!(\n        subject::read_snapshot(&fixture.path),\n        Ok(Some(\"\\u{feff}hello\".to_string()))\n    );\n}\n\n#[test]\nfn unicode_is_preserved() {\n    let fixture = Fixture::new();\n    write_bytes(&fixture.snapshot(), \"héllo\\n😀\".as_bytes());\n    assert_eq!(\n        subject::read_snapshot(&fixture.path),\n        Ok(Some(\"héllo\\n😀\".to_string()))\n    );\n}\n\n#[test]\nfn invalid_utf8_returns_invalid_utf8_error() {\n    let fixture = Fixture::new();\n    write_bytes(&fixture.snapshot(), b\"\\xff\\xfe\");\n    assert_eq!(\n        subject::read_snapshot(&fixture.path),\n        Err(subject::LoadError::InvalidUtf8)\n    );\n}\n\n#[test]\nfn directory_named_snapshot_returns_io_error() {\n    let fixture = Fixture::new();\n    fs::create_dir(&fixture.snapshot()).expect(\"create snapshot directory\");\n    assert_eq!(\n        subject::read_snapshot(&fixture.path),\n        Err(subject::LoadError::Io)\n    );\n}\n\n#[test]\nfn unrelated_files_remain_untouched() {\n    let fixture = Fixture::new();\n    let unrelated = fixture.path.join(\"unrelated.txt\");\n    write_bytes(&unrelated, b\"keep me\");\n    write_bytes(&fixture.snapshot(), b\"snapshot\");\n\n    assert_eq!(\n        subject::read_snapshot(&fixture.path),\n        Ok(Some(\"snapshot\".to_string()))\n    );\n\n    assert_eq!(read_bytes(&unrelated), b\"keep me\");\n    assert_eq!(read_bytes(&fixture.snapshot()), b\"snapshot\");\n}\n\n#[test]\nfn invalid_utf8_file_is_not_altered() {\n    let fixture = Fixture::new();\n    write_bytes(&fixture.snapshot(), b\"\\xff\\xfe\");\n\n    assert_eq!(\n        subject::read_snapshot(&fixture.path),\n        Err(subject::LoadError::InvalidUtf8)\n    );\n\n    assert_eq!(read_bytes(&fixture.snapshot()), b\"\\xff\\xfe\");\n}\n\n#[test]\nfn directory_named_snapshot_is_not_altered() {\n    let fixture = Fixture::new();\n    fs::create_dir(&fixture.snapshot()).expect(\"create snapshot directory\");\n    let inner = fixture.snapshot().join(\"inner.txt\");\n    write_bytes(&inner, b\"inner\");\n\n    assert_eq!(\n        subject::read_snapshot(&fixture.path),\n        Err(subject::LoadError::Io)\n    );\n\n    assert_eq!(read_bytes(&inner), b\"inner\");\n}\n\n#[test]\nfn missing_snapshot_is_not_created() {\n    let fixture = Fixture::new();\n    assert_eq!(subject::read_snapshot(&fixture.path), Ok(None));\n    assert!(!fixture.snapshot().exists());\n}\n",
+  "verification": {
+    "report": {
+      "id": "R3",
+      "baselinePass": false,
+      "mutants": 7,
+      "detected": null,
+      "outcomes": [
+        {
+          "name": "correct",
+          "expectedPass": true,
+          "actualPass": false,
+          "verified": false,
+          "exit": 10
+        },
+        {
+          "name": "reads wrong file",
+          "expectedPass": false,
+          "actualPass": false,
+          "verified": false,
+          "exit": null
+        },
+        {
+          "name": "missing treated as io error",
+          "expectedPass": false,
+          "actualPass": false,
+          "verified": false,
+          "exit": null
+        },
+        {
+          "name": "read error treated as absent",
+          "expectedPass": false,
+          "actualPass": false,
+          "verified": false,
+          "exit": null
+        },
+        {
+          "name": "lossy decoding",
+          "expectedPass": false,
+          "actualPass": false,
+          "verified": false,
+          "exit": null
+        },
+        {
+          "name": "trims content",
+          "expectedPass": false,
+          "actualPass": false,
+          "verified": false,
+          "exit": null
+        },
+        {
+          "name": "deletes after reading",
+          "expectedPass": false,
+          "actualPass": false,
+          "verified": false,
+          "exit": null
+        },
+        {
+          "name": "empty file treated as absent",
+          "expectedPass": false,
+          "actualPass": false,
+          "verified": false,
+          "exit": null
+        }
+      ]
+    },
+    "diagnostic": "\nerror[E0308]: mismatched types\n  --> /work/candidate.rs:37:31\n   |\n37 | fn read_bytes(path: &Path) -> Vec<u8> {\n   |    ----------                 ^^^^^^^ expected `Vec<u8>`, found `()`\n   |    |\n   |    implicitly returns `()` as its body has no tail or `return` expression\n38 |     fs::read(path).expect(\"read fixture file\");\n   |                                               - help: remove this semicolon to return this value\n   |\n   = note: expected struct `Vec<u8>`\n           found unit type `()`\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0308`.\n"
+  },
+  "comparison": {
+    "accept": true,
+    "reason": "initial"
+  },
+  "verificationMs": 849
+}

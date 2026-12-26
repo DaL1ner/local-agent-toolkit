@@ -1,0 +1,23 @@
+{
+  "id": "R3",
+  "repetition": 1,
+  "pairId": "R3-1",
+  "language": "rust",
+  "strategy": "deep",
+  "profile": "deep",
+  "maxRepairs": 0,
+  "retryRegression": false,
+  "image": "sha256:3914072ca0c3b8aad871db9169a651ccfce30cf58303e5d6f2db16d1d8a7e58f",
+  "request": {
+    "role": "test_writer",
+    "task": "Return complete candidate.rs Rust tests only. #[path = \"subject.rs\"] mod subject; rustc --edition=2021 --test, std only. API: enum LoadError { InvalidUtf8, Io } derives Debug, PartialEq, Eq; fn read_snapshot(dir:&std::path::Path)->Result<Option<String>,LoadError>.\nRead only the file named snapshot.txt inside dir. If it does not exist (including missing dir) return Ok(None). If it exists and is a readable UTF-8 file return Ok(Some(exact contents)), preserving empty string, whitespace, newline, embedded NUL, BOM and Unicode. Invalid UTF-8 returns Err(InvalidUtf8). Other I/O errors, including a directory named snapshot.txt, return Err(Io). Do not alter the files or directories; unrelated files must remain untouched. Tests may create their own uniquely named directories under std::env::temp_dir() (container scratch) and files inside them. Use cleanup limited to your own fixtures, no project files, absolute paths outside temp, network, processes or sleep. Do not rely on permission-denied tests or platform-specific paths.",
+    "skills": [
+      "contract-tests",
+      "rust-tests-examples",
+      "rust-fs-tests"
+    ],
+    "profile": "deep",
+    "maxOutputTokens": 8192,
+    "model": "models\\Ternary-Bonsai-2.5-27B-PTQ1_0-mtp.gguf"
+  }
+}
