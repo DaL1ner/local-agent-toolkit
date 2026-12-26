@@ -1,0 +1,22 @@
+{
+  "name": "T2-control-3",
+  "id": "T2",
+  "mode": "control",
+  "rep": 3,
+  "request": {
+    "role": "test_writer",
+    "task": "Write executable JavaScript node:test tests for async export saveOnce(key,value,store) from './subject.mjs'. Store has async get(key) and put(key,value). Contract: if get returns undefined, await put exactly once, return true; if get returns any other value (including null or 0), return false without put; if get rejects, propagate error and never put; if put rejects, propagate error. Verify exact arguments and order, all five scenarios (absent, 0, null, get rejection, put rejection). Use independent mocks using functions and arrays (no packages), assert from node:assert/strict. Return only runnable JavaScript, no production code.",
+    "profile": "standard",
+    "maxOutputTokens": 8192
+  },
+  "response": {
+    "content": [
+      {
+        "type": "text",
+        "text": "{\"status\":\"ok\",\"role\":\"test_writer\",\"modelRequested\":\"models\\\\Ternary-Bonsai-2.5-27B-PTQ1_0-mtp.gguf\",\"modelReported\":\"models\\\\Ternary-Bonsai-2.5-27B-PTQ1_0-mtp.gguf\",\"finishReason\":\"stop\",\"files\":[],\"inputBytes\":1274,\"maxOutputTokens\":8192,\"elapsedMs\":13683,\"usage\":{\"prompt_tokens\":291,\"completion_tokens\":1682,\"total_tokens\":1973},\"output\":\"import test from 'node:test';\\nimport assert from 'node:assert/strict';\\nimport { saveOnce } from './subject.mjs';\\n\\nfunction createStore({ getResult = undefined, getReject = null, putReject = null }) {\\n  const calls = [];\\n\\n  const store = {\\n    async get(key) {\\n      calls.push(['get', key]);\\n      if (getReject) {\\n        throw getReject;\\n      }\\n      return getResult;\\n    },\\n    async put(key, value) {\\n      calls.push(['put', key, value]);\\n      if (putReject) {\\n        throw putReject;\\n      }\\n    },\\n  };\\n\\n  return { store, calls };\\n}\\n\\ntest('saveOnce saves once when key is absent', async () => {\\n  const key = 'key';\\n  const value = 'value';\\n  const { store, calls } = createStore({ getResult: undefined });\\n\\n  const result = await saveOnce(key, value, store);\\n\\n  assert.equal(result, true);\\n  assert.deepEqual(calls, [\\n    ['get', key],\\n    ['put', key, value],\\n  ]);\\n});\\n\\ntest('saveOnce does not save when get returns 0', async () => {\\n  const key = 'key';\\n  const value = 'value';\\n  const { store, calls } = createStore({ getResult: 0 });\\n\\n  const result = await saveOnce(key, value, store);\\n\\n  assert.equal(result, false);\\n  assert.deepEqual(calls, [\\n    ['get', key],\\n  ]);\\n});\\n\\ntest('saveOnce does not save when get returns null', async () => {\\n  const key = 'key';\\n  const value = 'value';\\n  const { store, calls } = createStore({ getResult: null });\\n\\n  const result = await saveOnce(key, value, store);\\n\\n  assert.equal(result, false);\\n  assert.deepEqual(calls, [\\n    ['get', key],\\n  ]);\\n});\\n\\ntest('saveOnce propagates get rejection and never puts', async () => {\\n  const key = 'key';\\n  const value = 'value';\\n  const getError = new Error('get failed');\\n  const { store, calls } = createStore({ getReject: getError });\\n\\n  await assert.rejects(saveOnce(key, value, store), getError);\\n\\n  assert.deepEqual(calls, [\\n    ['get', key],\\n  ]);\\n});\\n\\ntest('saveOnce propagates put rejection', async () => {\\n  const key = 'key';\\n  const value = 'value';\\n  const putError = new Error('put failed');\\n  const { store, calls } = createStore({ getResult: undefined, putReject: putError });\\n\\n  await assert.rejects(saveOnce(key, value, store), putError);\\n\\n  assert.deepEqual(calls, [\\n    ['get', key],\\n    ['put', key, value],\\n  ]);\\n});\",\"skills\":[],\"profile\":\"standard\",\"evidence\":null,\"reasoningBudgetTokensRequested\":1024,\"nominalAnswerTokens\":7168,\"diagnostics\":{\"contentPresent\":true,\"contentChars\":2236,\"reasoningPresent\":true,\"reasoningChars\":4164,\"reasoningTokens\":null,\"reasoningBudgetApplied\":null},\"verification\":\"Untrusted candidate; not executed or independently verified.\"}"
+      }
+    ],
+    "isError": false
+  },
+  "wallMs": 13774
+}

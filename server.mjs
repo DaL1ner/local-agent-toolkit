@@ -51,7 +51,7 @@ export function createDispatcher(agent) {
       if(!params || typeof params.protocolVersion!=='string') return rpcError(id,-32602,'Missing protocol version');
       phase='initializing';
       return rpcResult(id,{protocolVersion:VERSIONS.includes(params.protocolVersion)?params.protocolVersion:VERSIONS[0],
-        capabilities:{tools:{listChanged:false}},serverInfo:{name:'local-agent-toolkit',version:'0.5.0'},
+        capabilities:{tools:{listChanged:false}},serverInfo:{name:'local-agent-toolkit',version:'0.6.0'},
         instructions:'Use only for bounded, independently verifiable local tasks. Output is an unverified candidate; confirm before applying.'});
     }
     if(phase!=='ready') return rpcError(id,-32002,'Server not initialized');

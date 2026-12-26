@@ -1,0 +1,113 @@
+{
+  "id": "T2",
+  "baselinePass": false,
+  "mutants": 14,
+  "detected": null,
+  "outcomes": [
+    {
+      "name": "correct",
+      "expectedPass": true,
+      "actualPass": false,
+      "verified": false,
+      "exit": 1
+    },
+    {
+      "name": "falsy treated absent",
+      "expectedPass": false,
+      "actualPass": false,
+      "verified": true,
+      "exit": 1
+    },
+    {
+      "name": "wrong get argument",
+      "expectedPass": false,
+      "actualPass": false,
+      "verified": true,
+      "exit": 1
+    },
+    {
+      "name": "wrong put argument",
+      "expectedPass": false,
+      "actualPass": false,
+      "verified": true,
+      "exit": 1
+    },
+    {
+      "name": "duplicate put",
+      "expectedPass": false,
+      "actualPass": false,
+      "verified": true,
+      "exit": 1
+    },
+    {
+      "name": "swallow get rejection",
+      "expectedPass": false,
+      "actualPass": false,
+      "verified": true,
+      "exit": 1
+    },
+    {
+      "name": "swallow put rejection",
+      "expectedPass": false,
+      "actualPass": false,
+      "verified": true,
+      "exit": 1
+    },
+    {
+      "name": "write before read",
+      "expectedPass": false,
+      "actualPass": false,
+      "verified": true,
+      "exit": 1
+    },
+    {
+      "name": "wrong return on existing",
+      "expectedPass": false,
+      "actualPass": false,
+      "verified": true,
+      "exit": 1
+    },
+    {
+      "name": "wrong return on new",
+      "expectedPass": false,
+      "actualPass": false,
+      "verified": true,
+      "exit": 1
+    },
+    {
+      "name": "extra get argument",
+      "expectedPass": false,
+      "actualPass": false,
+      "verified": true,
+      "exit": 1
+    },
+    {
+      "name": "extra put argument",
+      "expectedPass": false,
+      "actualPass": false,
+      "verified": true,
+      "exit": 1
+    },
+    {
+      "name": "premature return for pending put",
+      "expectedPass": false,
+      "actualPass": false,
+      "verified": true,
+      "exit": 1
+    },
+    {
+      "name": "clone get error",
+      "expectedPass": false,
+      "actualPass": false,
+      "verified": true,
+      "exit": 1
+    },
+    {
+      "name": "clone put error",
+      "expectedPass": false,
+      "actualPass": false,
+      "verified": true,
+      "exit": 1
+    }
+  ]
+}

@@ -1,0 +1,162 @@
+{
+  "id": "T3",
+  "baselinePass": true,
+  "mutants": 21,
+  "detected": 20,
+  "outcomes": [
+    {
+      "name": "correct",
+      "expectedPass": true,
+      "actualPass": true,
+      "verified": true,
+      "exit": 0
+    },
+    {
+      "name": "falsy cache miss",
+      "expectedPass": false,
+      "actualPass": false,
+      "verified": true,
+      "exit": 1
+    },
+    {
+      "name": "wrong get key",
+      "expectedPass": false,
+      "actualPass": false,
+      "verified": true,
+      "exit": 1
+    },
+    {
+      "name": "extra get argument",
+      "expectedPass": false,
+      "actualPass": false,
+      "verified": true,
+      "exit": 1
+    },
+    {
+      "name": "wrong fetch key",
+      "expectedPass": false,
+      "actualPass": false,
+      "verified": true,
+      "exit": 1
+    },
+    {
+      "name": "extra fetch argument",
+      "expectedPass": false,
+      "actualPass": false,
+      "verified": true,
+      "exit": 1
+    },
+    {
+      "name": "wrong put value",
+      "expectedPass": false,
+      "actualPass": false,
+      "verified": true,
+      "exit": 1
+    },
+    {
+      "name": "extra put argument",
+      "expectedPass": false,
+      "actualPass": false,
+      "verified": true,
+      "exit": 1
+    },
+    {
+      "name": "duplicate get",
+      "expectedPass": false,
+      "actualPass": false,
+      "verified": true,
+      "exit": 1
+    },
+    {
+      "name": "duplicate fetch",
+      "expectedPass": false,
+      "actualPass": false,
+      "verified": true,
+      "exit": 1
+    },
+    {
+      "name": "duplicate put",
+      "expectedPass": false,
+      "actualPass": false,
+      "verified": true,
+      "exit": 1
+    },
+    {
+      "name": "fetch before read settles",
+      "expectedPass": false,
+      "actualPass": false,
+      "verified": true,
+      "exit": 1
+    },
+    {
+      "name": "write before fetch settles",
+      "expectedPass": false,
+      "actualPass": false,
+      "verified": true,
+      "exit": 1
+    },
+    {
+      "name": "premature return for pending put",
+      "expectedPass": false,
+      "actualPass": true,
+      "verified": false,
+      "exit": 0
+    },
+    {
+      "name": "wrong return after fetch",
+      "expectedPass": false,
+      "actualPass": false,
+      "verified": true,
+      "exit": 1
+    },
+    {
+      "name": "coerce fetched value",
+      "expectedPass": false,
+      "actualPass": false,
+      "verified": true,
+      "exit": 1
+    },
+    {
+      "name": "swallow read error",
+      "expectedPass": false,
+      "actualPass": false,
+      "verified": true,
+      "exit": 1
+    },
+    {
+      "name": "swallow fetch error",
+      "expectedPass": false,
+      "actualPass": false,
+      "verified": true,
+      "exit": 1
+    },
+    {
+      "name": "swallow put error",
+      "expectedPass": false,
+      "actualPass": false,
+      "verified": true,
+      "exit": 1
+    },
+    {
+      "name": "clone read error",
+      "expectedPass": false,
+      "actualPass": false,
+      "verified": true,
+      "exit": 1
+    },
+    {
+      "name": "clone fetch error",
+      "expectedPass": false,
+      "actualPass": false,
+      "verified": true,
+      "exit": 1
+    },
+    {
+      "name": "clone put error",
+      "expectedPass": false,
+      "actualPass": false,
+      "verified": true,
+      "exit": 1
+    }
+  ]
+}

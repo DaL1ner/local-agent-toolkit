@@ -1,0 +1,27 @@
+{
+  "name": "T2-skills-2",
+  "id": "T2",
+  "mode": "skills",
+  "rep": 2,
+  "request": {
+    "role": "test_writer",
+    "task": "Write executable JavaScript node:test tests for async export saveOnce(key,value,store) from './subject.mjs'. Store has async get(key) and put(key,value). Contract: if get returns undefined, await put exactly once, return true; if get returns any other value (including null or 0), return false without put; if get rejects, propagate error and never put; if put rejects, propagate error. Verify exact arguments and order, all five scenarios (absent, 0, null, get rejection, put rejection). Use independent mocks using functions and arrays (no packages), assert from node:assert/strict. Return only runnable JavaScript, no production code.",
+    "profile": "standard",
+    "maxOutputTokens": 8192,
+    "skills": [
+      "contract-tests",
+      "node-tests",
+      "async-js-tests"
+    ]
+  },
+  "response": {
+    "content": [
+      {
+        "type": "text",
+        "text": "{\"status\":\"ok\",\"role\":\"test_writer\",\"modelRequested\":\"models\\\\Ternary-Bonsai-2.5-27B-PTQ1_0-mtp.gguf\",\"modelReported\":\"models\\\\Ternary-Bonsai-2.5-27B-PTQ1_0-mtp.gguf\",\"finishReason\":\"stop\",\"files\":[],\"inputBytes\":4684,\"maxOutputTokens\":8192,\"elapsedMs\":17056,\"usage\":{\"prompt_tokens\":969,\"completion_tokens\":1764,\"total_tokens\":2733},\"output\":\"import { test } from 'node:test';\\nimport assert from 'node:assert/strict';\\nimport { saveOnce } from './subject.mjs';\\n\\ntest('saveOnce saves when key is absent', async () => {\\n  const calls = [];\\n  const store = {\\n    get: async (key) => {\\n      calls.push(['get', key]);\\n      return undefined;\\n    },\\n    put: async (key, value) => {\\n      calls.push(['put', key, value]);\\n    },\\n  };\\n\\n  const result = await saveOnce('key', 'value', store);\\n\\n  assert.equal(result, true);\\n  assert.deepEqual(calls, [\\n    ['get', 'key'],\\n    ['put', 'key', 'value'],\\n  ]);\\n});\\n\\ntest('saveOnce does not save when get returns 0', async () => {\\n  const calls = [];\\n  const store = {\\n    get: async (key) => {\\n      calls.push(['get', key]);\\n      return 0;\\n    },\\n    put: async (key, value) => {\\n      calls.push(['put', key, value]);\\n    },\\n  };\\n\\n  const result = await saveOnce('key', 'value', store);\\n\\n  assert.equal(result, false);\\n  assert.deepEqual(calls, [['get', 'key']]);\\n});\\n\\ntest('saveOnce does not save when get returns null', async () => {\\n  const calls = [];\\n  const store = {\\n    get: async (key) => {\\n      calls.push(['get', key]);\\n      return null;\\n    },\\n    put: async (key, value) => {\\n      calls.push(['put', key, value]);\\n    },\\n  };\\n\\n  const result = await saveOnce('key', 'value', store);\\n\\n  assert.equal(result, false);\\n  assert.deepEqual(calls, [['get', 'key']]);\\n});\\n\\ntest('saveOnce propagates get rejection and never puts', async () => {\\n  const calls = [];\\n  const expectedError = new Error('get failed');\\n  const store = {\\n    get: async (key) => {\\n      calls.push(['get', key]);\\n      throw expectedError;\\n    },\\n    put: async (key, value) => {\\n      calls.push(['put', key, value]);\\n    },\\n  };\\n\\n  await assert.rejects(\\n    () => saveOnce('key', 'value', store),\\n    (actual) => actual === expectedError\\n  );\\n\\n  assert.deepEqual(calls, [['get', 'key']]);\\n});\\n\\ntest('saveOnce propagates put rejection', async () => {\\n  const calls = [];\\n  const expectedError = new Error('put failed');\\n  const store = {\\n    get: async (key) => {\\n      calls.push(['get', key]);\\n      return undefined;\\n    },\\n    put: async (key, value) => {\\n      calls.push(['put', key, value]);\\n      throw expectedError;\\n    },\\n  };\\n\\n  await assert.rejects(\\n    () => saveOnce('key', 'value', store),\\n    (actual) => actual === expectedError\\n  );\\n\\n  assert.deepEqual(calls, [\\n    ['get', 'key'],\\n    ['put', 'key', 'value'],\\n  ]);\\n});\",\"skills\":[{\"id\":\"contract-tests\",\"bytes\":860,\"sha256\":\"9351da1feabace3d9d8f3e8d4fb4796b9060d521c531a3d6dbf59d6b1d0683b4\"},{\"id\":\"node-tests\",\"bytes\":1107,\"sha256\":\"f20ac2ba6fc9e5f86105ba367e8171d7d827c4b5e4a16e8f063a69aff57bee56\"},{\"id\":\"async-js-tests\",\"bytes\":1156,\"sha256\":\"1acb2d11e5e608c4100902e9136f55a96b46fa5c34d0c1dda0bd7999582f4861\"}],\"profile\":\"standard\",\"evidence\":null,\"reasoningBudgetTokensRequested\":1024,\"nominalAnswerTokens\":7168,\"diagnostics\":{\"contentPresent\":true,\"contentChars\":2422,\"reasoningPresent\":true,\"reasoningChars\":4764,\"reasoningTokens\":null,\"reasoningBudgetApplied\":null},\"verification\":\"Untrusted candidate; not executed or independently verified.\"}"
+      }
+    ],
+    "isError": false
+  },
+  "wallMs": 17141
+}

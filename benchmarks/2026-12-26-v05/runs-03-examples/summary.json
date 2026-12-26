@@ -1,0 +1,374 @@
+[
+  {
+    "name": "T2-standard-examples-1",
+    "id": "T2",
+    "profile": "standard",
+    "rep": 1,
+    "wallMs": 19917,
+    "status": "ok",
+    "usage": {
+      "prompt_tokens": 1540,
+      "completion_tokens": 2013,
+      "total_tokens": 3553
+    },
+    "finishReason": "stop",
+    "skills": [
+      {
+        "id": "contract-tests",
+        "bytes": 860,
+        "sha256": "9351da1feabace3d9d8f3e8d4fb4796b9060d521c531a3d6dbf59d6b1d0683b4"
+      },
+      {
+        "id": "node-tests-examples",
+        "bytes": 1949,
+        "sha256": "61217bcaa450c8776758022a17fb3bb991c130e81a2b6d04cb77c1cd0f460e98"
+      },
+      {
+        "id": "async-js-tests-examples",
+        "bytes": 2726,
+        "sha256": "b36598152c304e2907906809bf5d44a01951671f810d3184ec925b084268f989"
+      }
+    ]
+  },
+  {
+    "name": "T3-deep-examples-1",
+    "id": "T3",
+    "profile": "deep",
+    "rep": 1,
+    "wallMs": 63158,
+    "status": "ok",
+    "usage": {
+      "prompt_tokens": 1595,
+      "completion_tokens": 7134,
+      "total_tokens": 8729
+    },
+    "finishReason": "stop",
+    "skills": [
+      {
+        "id": "contract-tests",
+        "bytes": 860,
+        "sha256": "9351da1feabace3d9d8f3e8d4fb4796b9060d521c531a3d6dbf59d6b1d0683b4"
+      },
+      {
+        "id": "node-tests-examples",
+        "bytes": 1949,
+        "sha256": "61217bcaa450c8776758022a17fb3bb991c130e81a2b6d04cb77c1cd0f460e98"
+      },
+      {
+        "id": "async-js-tests-examples",
+        "bytes": 2726,
+        "sha256": "b36598152c304e2907906809bf5d44a01951671f810d3184ec925b084268f989"
+      }
+    ]
+  },
+  {
+    "name": "T3-standard-examples-1",
+    "id": "T3",
+    "profile": "standard",
+    "rep": 1,
+    "wallMs": 28994,
+    "status": "ok",
+    "usage": {
+      "prompt_tokens": 1595,
+      "completion_tokens": 3778,
+      "total_tokens": 5373
+    },
+    "finishReason": "stop",
+    "skills": [
+      {
+        "id": "contract-tests",
+        "bytes": 860,
+        "sha256": "9351da1feabace3d9d8f3e8d4fb4796b9060d521c531a3d6dbf59d6b1d0683b4"
+      },
+      {
+        "id": "node-tests-examples",
+        "bytes": 1949,
+        "sha256": "61217bcaa450c8776758022a17fb3bb991c130e81a2b6d04cb77c1cd0f460e98"
+      },
+      {
+        "id": "async-js-tests-examples",
+        "bytes": 2726,
+        "sha256": "b36598152c304e2907906809bf5d44a01951671f810d3184ec925b084268f989"
+      }
+    ]
+  },
+  {
+    "name": "T2-deep-examples-1",
+    "id": "T2",
+    "profile": "deep",
+    "rep": 1,
+    "wallMs": 47645,
+    "status": "ok",
+    "usage": {
+      "prompt_tokens": 1540,
+      "completion_tokens": 5086,
+      "total_tokens": 6626
+    },
+    "finishReason": "stop",
+    "skills": [
+      {
+        "id": "contract-tests",
+        "bytes": 860,
+        "sha256": "9351da1feabace3d9d8f3e8d4fb4796b9060d521c531a3d6dbf59d6b1d0683b4"
+      },
+      {
+        "id": "node-tests-examples",
+        "bytes": 1949,
+        "sha256": "61217bcaa450c8776758022a17fb3bb991c130e81a2b6d04cb77c1cd0f460e98"
+      },
+      {
+        "id": "async-js-tests-examples",
+        "bytes": 2726,
+        "sha256": "b36598152c304e2907906809bf5d44a01951671f810d3184ec925b084268f989"
+      }
+    ]
+  },
+  {
+    "name": "T2-deep-examples-2",
+    "id": "T2",
+    "profile": "deep",
+    "rep": 2,
+    "wallMs": 50449,
+    "status": "ok",
+    "usage": {
+      "prompt_tokens": 1540,
+      "completion_tokens": 5419,
+      "total_tokens": 6959
+    },
+    "finishReason": "stop",
+    "skills": [
+      {
+        "id": "contract-tests",
+        "bytes": 860,
+        "sha256": "9351da1feabace3d9d8f3e8d4fb4796b9060d521c531a3d6dbf59d6b1d0683b4"
+      },
+      {
+        "id": "node-tests-examples",
+        "bytes": 1949,
+        "sha256": "61217bcaa450c8776758022a17fb3bb991c130e81a2b6d04cb77c1cd0f460e98"
+      },
+      {
+        "id": "async-js-tests-examples",
+        "bytes": 2726,
+        "sha256": "b36598152c304e2907906809bf5d44a01951671f810d3184ec925b084268f989"
+      }
+    ]
+  },
+  {
+    "name": "T3-standard-examples-2",
+    "id": "T3",
+    "profile": "standard",
+    "rep": 2,
+    "wallMs": 28447,
+    "status": "ok",
+    "usage": {
+      "prompt_tokens": 1595,
+      "completion_tokens": 3629,
+      "total_tokens": 5224
+    },
+    "finishReason": "stop",
+    "skills": [
+      {
+        "id": "contract-tests",
+        "bytes": 860,
+        "sha256": "9351da1feabace3d9d8f3e8d4fb4796b9060d521c531a3d6dbf59d6b1d0683b4"
+      },
+      {
+        "id": "node-tests-examples",
+        "bytes": 1949,
+        "sha256": "61217bcaa450c8776758022a17fb3bb991c130e81a2b6d04cb77c1cd0f460e98"
+      },
+      {
+        "id": "async-js-tests-examples",
+        "bytes": 2726,
+        "sha256": "b36598152c304e2907906809bf5d44a01951671f810d3184ec925b084268f989"
+      }
+    ]
+  },
+  {
+    "name": "T3-deep-examples-2",
+    "id": "T3",
+    "profile": "deep",
+    "rep": 2,
+    "wallMs": 55902,
+    "status": "ok",
+    "usage": {
+      "prompt_tokens": 1595,
+      "completion_tokens": 6413,
+      "total_tokens": 8008
+    },
+    "finishReason": "stop",
+    "skills": [
+      {
+        "id": "contract-tests",
+        "bytes": 860,
+        "sha256": "9351da1feabace3d9d8f3e8d4fb4796b9060d521c531a3d6dbf59d6b1d0683b4"
+      },
+      {
+        "id": "node-tests-examples",
+        "bytes": 1949,
+        "sha256": "61217bcaa450c8776758022a17fb3bb991c130e81a2b6d04cb77c1cd0f460e98"
+      },
+      {
+        "id": "async-js-tests-examples",
+        "bytes": 2726,
+        "sha256": "b36598152c304e2907906809bf5d44a01951671f810d3184ec925b084268f989"
+      }
+    ]
+  },
+  {
+    "name": "T2-standard-examples-2",
+    "id": "T2",
+    "profile": "standard",
+    "rep": 2,
+    "wallMs": 16520,
+    "status": "ok",
+    "usage": {
+      "prompt_tokens": 1540,
+      "completion_tokens": 1849,
+      "total_tokens": 3389
+    },
+    "finishReason": "stop",
+    "skills": [
+      {
+        "id": "contract-tests",
+        "bytes": 860,
+        "sha256": "9351da1feabace3d9d8f3e8d4fb4796b9060d521c531a3d6dbf59d6b1d0683b4"
+      },
+      {
+        "id": "node-tests-examples",
+        "bytes": 1949,
+        "sha256": "61217bcaa450c8776758022a17fb3bb991c130e81a2b6d04cb77c1cd0f460e98"
+      },
+      {
+        "id": "async-js-tests-examples",
+        "bytes": 2726,
+        "sha256": "b36598152c304e2907906809bf5d44a01951671f810d3184ec925b084268f989"
+      }
+    ]
+  },
+  {
+    "name": "T2-standard-examples-3",
+    "id": "T2",
+    "profile": "standard",
+    "rep": 3,
+    "wallMs": 16041,
+    "status": "ok",
+    "usage": {
+      "prompt_tokens": 1540,
+      "completion_tokens": 1837,
+      "total_tokens": 3377
+    },
+    "finishReason": "stop",
+    "skills": [
+      {
+        "id": "contract-tests",
+        "bytes": 860,
+        "sha256": "9351da1feabace3d9d8f3e8d4fb4796b9060d521c531a3d6dbf59d6b1d0683b4"
+      },
+      {
+        "id": "node-tests-examples",
+        "bytes": 1949,
+        "sha256": "61217bcaa450c8776758022a17fb3bb991c130e81a2b6d04cb77c1cd0f460e98"
+      },
+      {
+        "id": "async-js-tests-examples",
+        "bytes": 2726,
+        "sha256": "b36598152c304e2907906809bf5d44a01951671f810d3184ec925b084268f989"
+      }
+    ]
+  },
+  {
+    "name": "T3-deep-examples-3",
+    "id": "T3",
+    "profile": "deep",
+    "rep": 3,
+    "wallMs": 54214,
+    "status": "ok",
+    "usage": {
+      "prompt_tokens": 1595,
+      "completion_tokens": 6707,
+      "total_tokens": 8302
+    },
+    "finishReason": "stop",
+    "skills": [
+      {
+        "id": "contract-tests",
+        "bytes": 860,
+        "sha256": "9351da1feabace3d9d8f3e8d4fb4796b9060d521c531a3d6dbf59d6b1d0683b4"
+      },
+      {
+        "id": "node-tests-examples",
+        "bytes": 1949,
+        "sha256": "61217bcaa450c8776758022a17fb3bb991c130e81a2b6d04cb77c1cd0f460e98"
+      },
+      {
+        "id": "async-js-tests-examples",
+        "bytes": 2726,
+        "sha256": "b36598152c304e2907906809bf5d44a01951671f810d3184ec925b084268f989"
+      }
+    ]
+  },
+  {
+    "name": "T3-standard-examples-3",
+    "id": "T3",
+    "profile": "standard",
+    "rep": 3,
+    "wallMs": 29891,
+    "status": "ok",
+    "usage": {
+      "prompt_tokens": 1595,
+      "completion_tokens": 3841,
+      "total_tokens": 5436
+    },
+    "finishReason": "stop",
+    "skills": [
+      {
+        "id": "contract-tests",
+        "bytes": 860,
+        "sha256": "9351da1feabace3d9d8f3e8d4fb4796b9060d521c531a3d6dbf59d6b1d0683b4"
+      },
+      {
+        "id": "node-tests-examples",
+        "bytes": 1949,
+        "sha256": "61217bcaa450c8776758022a17fb3bb991c130e81a2b6d04cb77c1cd0f460e98"
+      },
+      {
+        "id": "async-js-tests-examples",
+        "bytes": 2726,
+        "sha256": "b36598152c304e2907906809bf5d44a01951671f810d3184ec925b084268f989"
+      }
+    ]
+  },
+  {
+    "name": "T2-deep-examples-3",
+    "id": "T2",
+    "profile": "deep",
+    "rep": 3,
+    "wallMs": 48523,
+    "status": "ok",
+    "usage": {
+      "prompt_tokens": 1540,
+      "completion_tokens": 5020,
+      "total_tokens": 6560
+    },
+    "finishReason": "stop",
+    "skills": [
+      {
+        "id": "contract-tests",
+        "bytes": 860,
+        "sha256": "9351da1feabace3d9d8f3e8d4fb4796b9060d521c531a3d6dbf59d6b1d0683b4"
+      },
+      {
+        "id": "node-tests-examples",
+        "bytes": 1949,
+        "sha256": "61217bcaa450c8776758022a17fb3bb991c130e81a2b6d04cb77c1cd0f460e98"
+      },
+      {
+        "id": "async-js-tests-examples",
+        "bytes": 2726,
+        "sha256": "b36598152c304e2907906809bf5d44a01951671f810d3184ec925b084268f989"
+      }
+    ]
+  }
+]

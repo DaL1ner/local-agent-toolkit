@@ -271,3 +271,26 @@ test('all catalogue entries load as bounded exact versioned content',async()=>{
     assert.ok(actual.text.trim());
   }
 });
+
+test('example variants retain original instructions and are independently selectable',async t=>{
+  const {agent,calls}=await fixture(t);
+  const {selectSkills}=await import('./local-skills.mjs');
+  for(const [base,variant,pattern] of [['node-tests','node-tests-examples',/recordingMock/],['async-js-tests','async-js-tests-examples',/settled/]]){
+    const [original]=await selectSkills([base],'test_writer');
+    const [expanded]=await selectSkills([variant],'test_writer');
+    assert.ok(expanded.text.startsWith(original.text));
+    assert.notEqual(expanded.sha256,original.sha256);
+    assert.match(expanded.text,pattern);
+  }
+  const skills=['contract-tests','node-tests-examples','async-js-tests-examples'];
+  const r=await agent.run({role:'test_writer',task:'Tests',profile:'deep',maxOutputTokens:8192,skills});
+  assert.deepEqual(r.skills.map(s=>s.id),skills);
+  const body=JSON.parse(calls[0].opts.body);
+  assert.equal(body.thinking_budget_tokens,4096);assert.equal(body.max_tokens,8192);
+  assert.match(body.messages[0].content,/recordingMock/);
+  assert.match(body.messages[0].content,/settled/);
+  await assert.rejects(agent.run({role:'test_writer',task:'Tests',skills:['node-tests','node-tests-examples']}),/skill/i);
+  await assert.rejects(agent.run({role:'test_writer',task:'Tests',skills:['async-js-tests-examples','rust-tests']}),/skill/i);
+  await assert.rejects(agent.run({role:'explorer',task:'Inspect',skills:['node-tests-examples']}),/skill/i);
+  assert.equal(calls.length,1);
+});

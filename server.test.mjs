@@ -156,6 +156,8 @@ test('MCP exposes the allowlisted micro-skill identifiers and forwards selection
   await dispatch({jsonrpc:'2.0',method:'notifications/initialized'});
   const schema=(await dispatch(request(2,'tools/list'))).result.tools.find(t=>t.name==='run_local_task').inputSchema;
   assert.ok(schema.properties.skills.items.enum.includes('node-tests'));
+  assert.ok(schema.properties.skills.items.enum.includes('node-tests-examples'));
+  assert.ok(schema.properties.skills.items.enum.includes('async-js-tests-examples'));
   assert.equal(schema.properties.skills.maxItems,3);
   assert.equal(schema.properties.skills.uniqueItems,true);
   const args={role:'test_writer',task:'Tests',skills:['node-tests','async-js-tests']};

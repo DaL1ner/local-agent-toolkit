@@ -1,0 +1,290 @@
+[
+  {
+    "name": "T2-control-1",
+    "id": "T2",
+    "mode": "control",
+    "rep": 1,
+    "wallMs": 15804,
+    "status": "ok",
+    "usage": {
+      "prompt_tokens": 291,
+      "completion_tokens": 1786,
+      "total_tokens": 2077
+    },
+    "skills": [],
+    "outputChars": 2469,
+    "reasoningChars": 4512
+  },
+  {
+    "name": "T2-skills-1",
+    "id": "T2",
+    "mode": "skills",
+    "rep": 1,
+    "wallMs": 16511,
+    "status": "ok",
+    "usage": {
+      "prompt_tokens": 969,
+      "completion_tokens": 1825,
+      "total_tokens": 2794
+    },
+    "skills": [
+      {
+        "id": "contract-tests",
+        "bytes": 860,
+        "sha256": "9351da1feabace3d9d8f3e8d4fb4796b9060d521c531a3d6dbf59d6b1d0683b4"
+      },
+      {
+        "id": "node-tests",
+        "bytes": 1107,
+        "sha256": "f20ac2ba6fc9e5f86105ba367e8171d7d827c4b5e4a16e8f063a69aff57bee56"
+      },
+      {
+        "id": "async-js-tests",
+        "bytes": 1156,
+        "sha256": "1acb2d11e5e608c4100902e9136f55a96b46fa5c34d0c1dda0bd7999582f4861"
+      }
+    ],
+    "outputChars": 2490,
+    "reasoningChars": 4656
+  },
+  {
+    "name": "T3-control-1",
+    "id": "T3",
+    "mode": "control",
+    "rep": 1,
+    "wallMs": 36829,
+    "status": "ok",
+    "usage": {
+      "prompt_tokens": 346,
+      "completion_tokens": 4755,
+      "total_tokens": 5101
+    },
+    "skills": [],
+    "outputChars": 12989,
+    "reasoningChars": 4798
+  },
+  {
+    "name": "T3-skills-1",
+    "id": "T3",
+    "mode": "skills",
+    "rep": 1,
+    "wallMs": 25769,
+    "status": "ok",
+    "usage": {
+      "prompt_tokens": 1024,
+      "completion_tokens": 3220,
+      "total_tokens": 4244
+    },
+    "skills": [
+      {
+        "id": "contract-tests",
+        "bytes": 860,
+        "sha256": "9351da1feabace3d9d8f3e8d4fb4796b9060d521c531a3d6dbf59d6b1d0683b4"
+      },
+      {
+        "id": "node-tests",
+        "bytes": 1107,
+        "sha256": "f20ac2ba6fc9e5f86105ba367e8171d7d827c4b5e4a16e8f063a69aff57bee56"
+      },
+      {
+        "id": "async-js-tests",
+        "bytes": 1156,
+        "sha256": "1acb2d11e5e608c4100902e9136f55a96b46fa5c34d0c1dda0bd7999582f4861"
+      }
+    ],
+    "outputChars": 7852,
+    "reasoningChars": 4591
+  },
+  {
+    "name": "T3-skills-2",
+    "id": "T3",
+    "mode": "skills",
+    "rep": 2,
+    "wallMs": 25393,
+    "status": "ok",
+    "usage": {
+      "prompt_tokens": 1024,
+      "completion_tokens": 3309,
+      "total_tokens": 4333
+    },
+    "skills": [
+      {
+        "id": "contract-tests",
+        "bytes": 860,
+        "sha256": "9351da1feabace3d9d8f3e8d4fb4796b9060d521c531a3d6dbf59d6b1d0683b4"
+      },
+      {
+        "id": "node-tests",
+        "bytes": 1107,
+        "sha256": "f20ac2ba6fc9e5f86105ba367e8171d7d827c4b5e4a16e8f063a69aff57bee56"
+      },
+      {
+        "id": "async-js-tests",
+        "bytes": 1156,
+        "sha256": "1acb2d11e5e608c4100902e9136f55a96b46fa5c34d0c1dda0bd7999582f4861"
+      }
+    ],
+    "outputChars": 7920,
+    "reasoningChars": 4644
+  },
+  {
+    "name": "T3-control-2",
+    "id": "T3",
+    "mode": "control",
+    "rep": 2,
+    "wallMs": 34622,
+    "status": "ok",
+    "usage": {
+      "prompt_tokens": 346,
+      "completion_tokens": 4430,
+      "total_tokens": 4776
+    },
+    "skills": [],
+    "outputChars": 11534,
+    "reasoningChars": 4833
+  },
+  {
+    "name": "T2-skills-2",
+    "id": "T2",
+    "mode": "skills",
+    "rep": 2,
+    "wallMs": 17141,
+    "status": "ok",
+    "usage": {
+      "prompt_tokens": 969,
+      "completion_tokens": 1764,
+      "total_tokens": 2733
+    },
+    "skills": [
+      {
+        "id": "contract-tests",
+        "bytes": 860,
+        "sha256": "9351da1feabace3d9d8f3e8d4fb4796b9060d521c531a3d6dbf59d6b1d0683b4"
+      },
+      {
+        "id": "node-tests",
+        "bytes": 1107,
+        "sha256": "f20ac2ba6fc9e5f86105ba367e8171d7d827c4b5e4a16e8f063a69aff57bee56"
+      },
+      {
+        "id": "async-js-tests",
+        "bytes": 1156,
+        "sha256": "1acb2d11e5e608c4100902e9136f55a96b46fa5c34d0c1dda0bd7999582f4861"
+      }
+    ],
+    "outputChars": 2422,
+    "reasoningChars": 4764
+  },
+  {
+    "name": "T2-control-2",
+    "id": "T2",
+    "mode": "control",
+    "rep": 2,
+    "wallMs": 17699,
+    "status": "ok",
+    "usage": {
+      "prompt_tokens": 291,
+      "completion_tokens": 2012,
+      "total_tokens": 2303
+    },
+    "skills": [],
+    "outputChars": 3332,
+    "reasoningChars": 4448
+  },
+  {
+    "name": "T2-control-3",
+    "id": "T2",
+    "mode": "control",
+    "rep": 3,
+    "wallMs": 13774,
+    "status": "ok",
+    "usage": {
+      "prompt_tokens": 291,
+      "completion_tokens": 1682,
+      "total_tokens": 1973
+    },
+    "skills": [],
+    "outputChars": 2236,
+    "reasoningChars": 4164
+  },
+  {
+    "name": "T2-skills-3",
+    "id": "T2",
+    "mode": "skills",
+    "rep": 3,
+    "wallMs": 15391,
+    "status": "ok",
+    "usage": {
+      "prompt_tokens": 969,
+      "completion_tokens": 1775,
+      "total_tokens": 2744
+    },
+    "skills": [
+      {
+        "id": "contract-tests",
+        "bytes": 860,
+        "sha256": "9351da1feabace3d9d8f3e8d4fb4796b9060d521c531a3d6dbf59d6b1d0683b4"
+      },
+      {
+        "id": "node-tests",
+        "bytes": 1107,
+        "sha256": "f20ac2ba6fc9e5f86105ba367e8171d7d827c4b5e4a16e8f063a69aff57bee56"
+      },
+      {
+        "id": "async-js-tests",
+        "bytes": 1156,
+        "sha256": "1acb2d11e5e608c4100902e9136f55a96b46fa5c34d0c1dda0bd7999582f4861"
+      }
+    ],
+    "outputChars": 2418,
+    "reasoningChars": 4372
+  },
+  {
+    "name": "T3-control-3",
+    "id": "T3",
+    "mode": "control",
+    "rep": 3,
+    "wallMs": 27876,
+    "status": "ok",
+    "usage": {
+      "prompt_tokens": 346,
+      "completion_tokens": 3471,
+      "total_tokens": 3817
+    },
+    "skills": [],
+    "outputChars": 8831,
+    "reasoningChars": 4694
+  },
+  {
+    "name": "T3-skills-3",
+    "id": "T3",
+    "mode": "skills",
+    "rep": 3,
+    "wallMs": 30033,
+    "status": "ok",
+    "usage": {
+      "prompt_tokens": 1024,
+      "completion_tokens": 3847,
+      "total_tokens": 4871
+    },
+    "skills": [
+      {
+        "id": "contract-tests",
+        "bytes": 860,
+        "sha256": "9351da1feabace3d9d8f3e8d4fb4796b9060d521c531a3d6dbf59d6b1d0683b4"
+      },
+      {
+        "id": "node-tests",
+        "bytes": 1107,
+        "sha256": "f20ac2ba6fc9e5f86105ba367e8171d7d827c4b5e4a16e8f063a69aff57bee56"
+      },
+      {
+        "id": "async-js-tests",
+        "bytes": 1156,
+        "sha256": "1acb2d11e5e608c4100902e9136f55a96b46fa5c34d0c1dda0bd7999582f4861"
+      }
+    ],
+    "outputChars": 9556,
+    "reasoningChars": 4573
+  }
+]

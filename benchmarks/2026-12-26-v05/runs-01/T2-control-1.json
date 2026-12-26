@@ -1,0 +1,22 @@
+{
+  "name": "T2-control-1",
+  "id": "T2",
+  "mode": "control",
+  "rep": 1,
+  "request": {
+    "role": "test_writer",
+    "task": "Write executable JavaScript node:test tests for async export saveOnce(key,value,store) from './subject.mjs'. Store has async get(key) and put(key,value). Contract: if get returns undefined, await put exactly once, return true; if get returns any other value (including null or 0), return false without put; if get rejects, propagate error and never put; if put rejects, propagate error. Verify exact arguments and order, all five scenarios (absent, 0, null, get rejection, put rejection). Use independent mocks using functions and arrays (no packages), assert from node:assert/strict. Return only runnable JavaScript, no production code.",
+    "profile": "standard",
+    "maxOutputTokens": 8192
+  },
+  "response": {
+    "content": [
+      {
+        "type": "text",
+        "text": "{\"status\":\"ok\",\"role\":\"test_writer\",\"modelRequested\":\"models\\\\Ternary-Bonsai-2.5-27B-PTQ1_0-mtp.gguf\",\"modelReported\":\"models\\\\Ternary-Bonsai-2.5-27B-PTQ1_0-mtp.gguf\",\"finishReason\":\"stop\",\"files\":[],\"inputBytes\":1274,\"maxOutputTokens\":8192,\"elapsedMs\":15716,\"usage\":{\"prompt_tokens\":291,\"completion_tokens\":1786,\"total_tokens\":2077},\"output\":\"import test from 'node:test';\\nimport assert from 'node:assert/strict';\\nimport { saveOnce } from './subject.mjs';\\n\\nfunction createStore({ get, put }) {\\n  const callLog = [];\\n\\n  const store = {\\n    async get(key) {\\n      callLog.push({ method: 'get', args: [key] });\\n      return get(key);\\n    },\\n    async put(key, value) {\\n      callLog.push({ method: 'put', args: [key, value] });\\n      return put(key, value);\\n    },\\n  };\\n\\n  return { store, callLog };\\n}\\n\\ntest('saveOnce saves when key is absent', async () => {\\n  const key = 'key';\\n  const value = 'value';\\n\\n  const { store, callLog } = createStore({\\n    get: () => undefined,\\n    put: () => undefined,\\n  });\\n\\n  const result = await saveOnce(key, value, store);\\n\\n  assert.equal(result, true);\\n  assert.deepEqual(callLog, [\\n    { method: 'get', args: [key] },\\n    { method: 'put', args: [key, value] },\\n  ]);\\n});\\n\\ntest('saveOnce does not save when get returns 0', async () => {\\n  const key = 'key';\\n  const value = 'value';\\n\\n  const { store, callLog } = createStore({\\n    get: () => 0,\\n    put: () => undefined,\\n  });\\n\\n  const result = await saveOnce(key, value, store);\\n\\n  assert.equal(result, false);\\n  assert.deepEqual(callLog, [\\n    { method: 'get', args: [key] },\\n  ]);\\n});\\n\\ntest('saveOnce does not save when get returns null', async () => {\\n  const key = 'key';\\n  const value = 'value';\\n\\n  const { store, callLog } = createStore({\\n    get: () => null,\\n    put: () => undefined,\\n  });\\n\\n  const result = await saveOnce(key, value, store);\\n\\n  assert.equal(result, false);\\n  assert.deepEqual(callLog, [\\n    { method: 'get', args: [key] },\\n  ]);\\n});\\n\\ntest('saveOnce propagates get rejection and never puts', async () => {\\n  const key = 'key';\\n  const value = 'value';\\n  const getError = new Error('get failed');\\n\\n  const { store, callLog } = createStore({\\n    get: () => Promise.reject(getError),\\n    put: () => undefined,\\n  });\\n\\n  await assert.rejects(saveOnce(key, value, store), getError);\\n\\n  assert.deepEqual(callLog, [\\n    { method: 'get', args: [key] },\\n  ]);\\n});\\n\\ntest('saveOnce propagates put rejection', async () => {\\n  const key = 'key';\\n  const value = 'value';\\n  const putError = new Error('put failed');\\n\\n  const { store, callLog } = createStore({\\n    get: () => undefined,\\n    put: () => Promise.reject(putError),\\n  });\\n\\n  await assert.rejects(saveOnce(key, value, store), putError);\\n\\n  assert.deepEqual(callLog, [\\n    { method: 'get', args: [key] },\\n    { method: 'put', args: [key, value] },\\n  ]);\\n});\",\"skills\":[],\"profile\":\"standard\",\"evidence\":null,\"reasoningBudgetTokensRequested\":1024,\"nominalAnswerTokens\":7168,\"diagnostics\":{\"contentPresent\":true,\"contentChars\":2469,\"reasoningPresent\":true,\"reasoningChars\":4512,\"reasoningTokens\":null,\"reasoningBudgetApplied\":null},\"verification\":\"Untrusted candidate; not executed or independently verified.\"}"
+      }
+    ],
+    "isError": false
+  },
+  "wallMs": 15804
+}

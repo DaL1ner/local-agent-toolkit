@@ -9,6 +9,8 @@ export const SKILL_CATALOG=Object.freeze([
   {id:'contract-tests',roles:['test_writer'],description:'Derive focused tests from the supplied behavioral contract, including boundaries and negative cases.'},
   {id:'node-tests',roles:['test_writer'],runner:'node',description:'Correct Node.js node:test / assert/strict assertions, mocks and rejection checks.'},
   {id:'async-js-tests',roles:['test_writer'],runner:'node',description:'Deterministic JS/TS async ordering, pending promises, error propagation and cleanup.'},
+  {id:'node-tests-examples',roles:['test_writer'],runner:'node',variantOf:'node-tests',description:'Node.js assertions and exact mocks, with short executable patterns.'},
+  {id:'async-js-tests-examples',roles:['test_writer'],runner:'node',variantOf:'async-js-tests',description:'Deterministic async tests with concrete pending and rejection patterns.'},
   {id:'rust-tests',roles:['test_writer'],runner:'rust',description:'Rust unit tests using existing APIs, Result variants, invariants and fixture isolation.'},
   {id:'implement-contract',roles:['implementer'],description:'Small implementation against an explicit contract; preserve public API and constraints.'},
   {id:'source-trace',roles:['explorer'],description:'Trace data and control flow across supplied functions, including guards and failure paths.'},
@@ -25,6 +27,7 @@ export async function selectSkills(selection,role) {
     if(!skill||!skill.roles.includes(role)) throw new Error('Unknown or role-incompatible skill');
     return skill;
   });
+  if(new Set(entries.map(s=>s.variantOf??s.id)).size!==entries.length) throw new Error('Incompatible skill variants');
   if(new Set(entries.map(s=>s.runner).filter(Boolean)).size>1) throw new Error('Incompatible skill runners');
   return Promise.all(entries.map(async skill=>{
     const bytes=await readFile(new URL(`./skills/${skill.id}.md`,import.meta.url));
