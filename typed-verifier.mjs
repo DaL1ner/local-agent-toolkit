@@ -7,6 +7,7 @@ import {randomUUID} from 'node:crypto';
 
 // Fixed commands only; never interpolate candidate text or user-controlled arguments.
 const commands={
+ javascript:'node --check /work/subject.mjs && node --check /work/candidate.test.mjs; s=$?; case $s in 0) ;; 1) exit 10;; *) exit 12;; esac; node --test --test-reporter=spec --test-timeout=5000 /work/candidate.test.mjs; s=$?; case $s in 0) exit 0;; 1) exit 11;; *) exit 12;; esac',
  rust:'rustc --edition=2021 --test /work/candidate.rs -o /scratch/tests; s=$?; case $s in 0) ;; 1) exit 10;; *) echo "[typed-runner] rust compiler exit=$s" >&2; exit 12;; esac; /scratch/tests --test-threads=1; s=$?; case $s in 0) exit 0;; 101) exit 11;; *) echo "[typed-runner] rust test exit=$s" >&2; exit 12;; esac',
  typescript:'node /opt/typed/node_modules/typescript/bin/tsc --strict --noEmit --target ES2022 --module NodeNext --moduleResolution NodeNext --allowImportingTsExtensions --typeRoots /opt/typed/node_modules/@types --types node /work/subject.mts /work/candidate.test.mts; s=$?; case $s in 0) ;; 1|2) exit 10;; *) echo "[typed-runner] tsc exit=$s" >&2; exit 12;; esac; node --test --test-reporter=spec --test-timeout=5000 /work/candidate.test.mts; s=$?; case $s in 0) exit 0;; 1) exit 11;; *) echo "[typed-runner] node test exit=$s" >&2; exit 12;; esac'
 };

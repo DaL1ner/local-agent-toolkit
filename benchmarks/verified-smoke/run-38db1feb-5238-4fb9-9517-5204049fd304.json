@@ -1,0 +1,46 @@
+{
+  "task": {
+    "runner": "typescript",
+    "sourceFile": "apps/desktop/src/documentPaths.ts",
+    "contract": "isMermaidPath returns true for paths with a final .mmd or .mermaid extension, case-insensitive; isMarkdownPath returns true for final .md or .markdown extension, case-insensitive. Check both positive cases with mixed case, directory names, empty string, no extension, unrelated extension, and misleading suffix such as note.md.bak; the two functions must distinguish Markdown from Mermaid. Use real exported functions and exact expected booleans. Return only tests; do not modify the source.",
+    "maxRepairs": 2
+  },
+  "result": {
+    "status": "passed_checks",
+    "reason": "compile-and-tests-passed",
+    "runner": "typescript",
+    "sourceFile": "apps/desktop/src/documentPaths.ts",
+    "sourceSha256": "841a9fd032c6cba9cda355372930e9800ab06d4a8f7e40dd8253f5a49029d5c2",
+    "image": "sha256:36555893e15d0d6f0422f22d3a99aa6ad643bcdcaccab0680fde5706c854c266",
+    "model": "models\\Ternary-Bonsai-2.5-27B-PTQ1_0-mtp.gguf",
+    "preflight": {
+      "kind": "pass",
+      "testCount": 1
+    },
+    "modelCalls": 1,
+    "usage": {
+      "prompt_tokens": 922,
+      "completion_tokens": 2036,
+      "total_tokens": 2958
+    },
+    "elapsedMs": 34582,
+    "attempts": [
+      {
+        "number": 1,
+        "generationMs": 17640,
+        "usage": {
+          "prompt_tokens": 922,
+          "completion_tokens": 2036,
+          "total_tokens": 2958
+        },
+        "generationStatus": "ok",
+        "verificationMs": 5628,
+        "checkKind": "pass",
+        "testCount": 20
+      }
+    ],
+    "candidate": "import { test } from 'node:test';\nimport assert from 'node:assert/strict';\nimport { isMermaidPath, isMarkdownPath } from './subject.mts';\n\ntest('isMermaidPath returns true for final .mmd extension', () => {\n  assert.equal(isMermaidPath('notes.mmd'), true);\n});\n\ntest('isMermaidPath returns true for final .mermaid extension', () => {\n  assert.equal(isMermaidPath('notes.mermaid'), true);\n});\n\ntest('isMermaidPath is case-insensitive for .mmd', () => {\n  assert.equal(isMermaidPath('Notes.MMD'), true);\n  assert.equal(isMermaidPath('notes.Mmd'), true);\n});\n\ntest('isMermaidPath is case-insensitive for .mermaid', () => {\n  assert.equal(isMermaidPath('Notes.MERMAID'), true);\n  assert.equal(isMermaidPath('notes.Mermaid'), true);\n});\n\ntest('isMermaidPath works with directory names', () => {\n  assert.equal(isMermaidPath('docs/notes.mmd'), true);\n  assert.equal(isMermaidPath('docs/notes.mermaid'), true);\n  assert.equal(isMermaidPath('docs/Notes.MMD'), true);\n  assert.equal(isMermaidPath('docs/Notes.Mermaid'), true);\n});\n\ntest('isMermaidPath returns false for empty string', () => {\n  assert.equal(isMermaidPath(''), false);\n});\n\ntest('isMermaidPath returns false for no extension', () => {\n  assert.equal(isMermaidPath('notes'), false);\n});\n\ntest('isMermaidPath returns false for unrelated extension', () => {\n  assert.equal(isMermaidPath('notes.txt'), false);\n  assert.equal(isMermaidPath('notes.pdf'), false);\n});\n\ntest('isMermaidPath returns false for misleading suffix', () => {\n  assert.equal(isMermaidPath('note.mmd.bak'), false);\n  assert.equal(isMermaidPath('note.mermaid.bak'), false);\n});\n\ntest('isMermaidPath distinguishes Markdown from Mermaid', () => {\n  assert.equal(isMermaidPath('notes.md'), false);\n  assert.equal(isMermaidPath('notes.markdown'), false);\n  assert.equal(isMermaidPath('notes.MD'), false);\n  assert.equal(isMermaidPath('notes.Markdown'), false);\n});\n\ntest('isMarkdownPath returns true for final .md extension', () => {\n  assert.equal(isMarkdownPath('notes.md'), true);\n});\n\ntest('isMarkdownPath returns true for final .markdown extension', () => {\n  assert.equal(isMarkdownPath('notes.markdown'), true);\n});\n\ntest('isMarkdownPath is case-insensitive for .md', () => {\n  assert.equal(isMarkdownPath('Notes.MD'), true);\n  assert.equal(isMarkdownPath('notes.Md'), true);\n});\n\ntest('isMarkdownPath is case-insensitive for .markdown', () => {\n  assert.equal(isMarkdownPath('Notes.MARKDOWN'), true);\n  assert.equal(isMarkdownPath('notes.Markdown'), true);\n});\n\ntest('isMarkdownPath works with directory names', () => {\n  assert.equal(isMarkdownPath('docs/notes.md'), true);\n  assert.equal(isMarkdownPath('docs/notes.markdown'), true);\n  assert.equal(isMarkdownPath('docs/Notes.MD'), true);\n  assert.equal(isMarkdownPath('docs/Notes.Markdown'), true);\n});\n\ntest('isMarkdownPath returns false for empty string', () => {\n  assert.equal(isMarkdownPath(''), false);\n});\n\ntest('isMarkdownPath returns false for no extension', () => {\n  assert.equal(isMarkdownPath('notes'), false);\n});\n\ntest('isMarkdownPath returns false for unrelated extension', () => {\n  assert.equal(isMarkdownPath('notes.txt'), false);\n  assert.equal(isMarkdownPath('notes.pdf'), false);\n});\n\ntest('isMarkdownPath returns false for misleading suffix', () => {\n  assert.equal(isMarkdownPath('note.md.bak'), false);\n  assert.equal(isMarkdownPath('note.markdown.bak'), false);\n});\n\ntest('isMarkdownPath distinguishes Markdown from Mermaid', () => {\n  assert.equal(isMarkdownPath('notes.mmd'), false);\n  assert.equal(isMarkdownPath('notes.mermaid'), false);\n  assert.equal(isMarkdownPath('notes.MMD'), false);\n  assert.equal(isMarkdownPath('notes.Mermaid'), false);\n});\n",
+    "scope": "Single immutable source snapshot and a candidate in a disconnected Docker container; compilation and test execution only, no mutation or semantic coverage guarantee. Main agent must review before applying.",
+    "semanticReviewRequired": true
+  }
+}

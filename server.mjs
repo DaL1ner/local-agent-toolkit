@@ -2,6 +2,7 @@ import readline from 'node:readline';
 import { pathToFileURL } from 'node:url';
 import { LocalAgent, ROLES, PROFILES, loadConfig } from './agent.mjs';
 import { SKILL_CATALOG, MAX_SKILLS } from './local-skills.mjs';
+import {runVerifiedTask} from './verified-task.mjs';
 
 const VERSIONS=['2025-11-25','2025-06-18','2025-03-26','2024-11-05'];
 const TOOLS=[
@@ -30,12 +31,23 @@ const TOOLS=[
       skills:{type:'array',maxItems:MAX_SKILLS,uniqueItems:true,items:{type:'string',enum:SKILL_CATALOG.map(s=>s.id)},description:'Optional focused instruction IDs, no paths or custom text. Select only relevant role-compatible skills; none by default. '+SKILL_CATALOG.map(s=>`${s.id} (${s.roles.join('/')}): ${s.description}`).join(' ')}
     }},
     annotations:{readOnlyHint:true,destructiveHint:false,idempotentHint:false,openWorldHint:true}
+  },
+  {
+    name:'run_verified_test_task',
+    description:'Opt-in: write and check a bounded test candidate for ONE explicitly selected, self-contained workspace source module (Rust std, TypeScript or JavaScript ESM). Copies only the snapshot and candidate into disconnected Docker, no arbitrary commands, dependencies, repo writes or host execution. Up to two repairs. Passing compilation/tests is NOT proof of contract coverage or correctness; main agent must review before applying. Requires LOCAL_AGENT_ENABLE_VERIFIED_TESTS=1 and a prepared image.',
+    inputSchema:{type:'object',required:['runner','sourceFile','contract'],additionalProperties:false,properties:{
+      runner:{type:'string',enum:['rust','typescript','javascript']},sourceFile:{type:'string',minLength:1,maxLength:1024,description:'Explicit relative UTF-8 source path within configured workspace; module must be self-contained.'},
+      contract:{type:'string',minLength:1,maxLength:8192,description:'Expected observable behavior, boundaries and exact assertions; no secrets.'},
+      focus:{type:'string',enum:['default','async','filesystem'],description:'Optional runner-compatible focused skill: async for JS/TS, filesystem for Rust.'},
+      profile:{type:'string',enum:['standard','deep']},model:{type:'string',minLength:1,maxLength:512},maxRepairs:{type:'integer',minimum:0,maximum:2}
+    }},
+    annotations:{readOnlyHint:false,destructiveHint:false,idempotentHint:false,openWorldHint:true}
   }
 ];
 const rpcResult=(id,result)=>({jsonrpc:'2.0',id,result});
 const rpcError=(id,code,message)=>({jsonrpc:'2.0',id:id??null,error:{code,message}});
 const toolResult=(body,isError=false)=>({content:[{type:'text',text:JSON.stringify(body)}],isError});
-export function createDispatcher(agent) {
+export function createDispatcher(agent,{verifiedRunner=args=>runVerifiedTask(args,{agent})}={}) {
   let phase='new';
   return async msg=>{
     if(!msg || msg.jsonrpc!=='2.0' || typeof msg.method!=='string') return rpcError(msg?.id,-32600,'Invalid request');
@@ -51,8 +63,8 @@ export function createDispatcher(agent) {
       if(!params || typeof params.protocolVersion!=='string') return rpcError(id,-32602,'Missing protocol version');
       phase='initializing';
       return rpcResult(id,{protocolVersion:VERSIONS.includes(params.protocolVersion)?params.protocolVersion:VERSIONS[0],
-        capabilities:{tools:{listChanged:false}},serverInfo:{name:'local-agent-toolkit',version:'0.6.0'},
-        instructions:'Use only for bounded, independently verifiable local tasks. Output is an unverified candidate; confirm before applying.'});
+        capabilities:{tools:{listChanged:false}},serverInfo:{name:'local-agent-toolkit',version:'0.7.0'},
+        instructions:'Use only for bounded, independently verifiable local tasks. All candidate outputs require main-agent review, even when isolated compile and test checks pass.'});
     }
     if(phase!=='ready') return rpcError(id,-32002,'Server not initialized');
     if(method==='tools/list') return rpcResult(id,{tools:TOOLS});
@@ -68,6 +80,10 @@ export function createDispatcher(agent) {
       if(params.name==='list_local_models') {
         if(Object.keys(args).length) throw new Error('Unexpected arguments');
         return rpcResult(id,toolResult({models:await agent.listModels()}));
+      }
+      if(params.name==='run_verified_test_task') {
+        const result=await verifiedRunner(args);
+        return rpcResult(id,toolResult(result,['error','blocked'].includes(result.status)));
       }
       const result=await agent.run(args);
       return rpcResult(id,toolResult(result,result.status!=='ok'));
