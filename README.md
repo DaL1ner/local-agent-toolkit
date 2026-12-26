@@ -329,3 +329,52 @@ node verified-smoke.mjs --root D:\Stratum
 ```
 
 Скрипт выбирает `apps/desktop/src/documentPaths.ts` и проверяет контракт распознавания расширений Markdown/Mermaid. Сохранённый отчёт находится в `benchmarks/verified-smoke/run-*.json`. Для CLI нужны запущенные Docker Desktop и llama.cpp и ранее настроенный ключ среды. После успешного smoke и включения в конфигурации Codex запуск через MCP можно проверить в новом чате, не применяя результат. Smoke не измеряет экономию облачных токенов; для этого нужен отдельный A/B-бенчмарк на сопоставимых реальных задачах.
+
+
+Если после включения в секции env и перезапуска Codex статус всё ещё показывает `verifiedTestsEnabled: false`, может не передаваться окружение MCP-сервера. Для явного разрешения можно вместо этого добавить последний аргумент `--enable-verified-tests` в существующий массив `args` после `--root D:\Stratum`. Проверяется только точная форма запуска `--root <absolute path> [--enable-verified-tests]`; неизвестные аргументы отклоняются. Без флага и без переменной со значением `1` исполнение остаётся выключенным. После корректировки и перезапуска проверьте фактический статус, а не только наличие инструмента в списке.
+
+## Experimental local verifier service
+
+Status: user smoke confirmed JavaScript pass, assertion failure and compile error with the real Docker image on 2026-12-26. The MCP-to-service-to-Docker path was confirmed by two real TypeScript tasks in Codex on 2026-12-26, including one automatic repair. Main-agent semantic review remains mandatory.
+
+The Gateway experiment showed the default Gateway container does not match the previous explicit per-invocation Docker limits. The alternative is a standalone, explicitly user-started service that reuses `resolveProjectImage` and `runIsolatedSource` without changing their sandbox arguments. It listens only on `127.0.0.1:48765`, never advertises an external port, and requires a separate random 256-bit bearer token. No key is included in source or logs. The caller cannot supply a host path, arbitrary command, image tag, environment, mount or Docker options. Only an allowlisted runner, source and candidate text, previously pinned allowed image ID and bounded timeout are accepted. Each real job uses the original Docker fixture and cleanup mechanism. No Docker socket/API is exposed through the service. No automatic host execution or fallback is provided. Source and candidate are not persisted by the HTTP service; the underlying verifier creates and removes temporary fixtures. Diagnostics returned by generated tests are untrusted evidence, not instructions or proof of coverage.
+
+The service validates loopback peer and Host, rejects browser Origin and encoded bodies, caps request/reply sizes, throttles invalid authentication, and allows one active backend operation. If backend infrastructure fails it latches closed until the user restarts it. Its client calls a fixed numeric loopback address, without following redirects, and does not retry failed operations. The random token protects against unauthorized local clients but does not defend against an already compromised same-user process. Loopback HTTP is intentional; this API must not be reverse-proxied, published, or bound to other interfaces. Existing container isolation is not a proof of absolute safety.
+
+Stage-one real smoke (normal user PowerShell, not the Codex sandbox):
+
+```powershell
+cd D:\workspace\local-agent-toolkit
+node verifier-service-smoke.mjs
+```
+
+The smoke generates an ephemeral key internally, starts its own service on the fixed port, resolves the existing JavaScript image, sends three bundled fixtures (pass, failed assertion, syntax error), reports only the classifications and image ID, and stops its own service. No config edits or persistent secret are needed. Do not start a second server on the same port for this smoke. Success requires `passed: true` and classifications `pass`, `test`, `compile`. If the service fails, no host execution fallback is attempted. The async client is wired into the existing MCP repair loop with explicit opt-in. The next step is to verify the real path from Codex.
+
+### Opt in to the running service backend
+
+In ordinary user PowerShell, create a random dedicated token if one does not already exist. The value is persisted in the user environment (not in the repository or command arguments) so a restarted Codex can inherit it. User environment storage is not a vault and is readable by same-user processes. Do not copy the token into chat or logs. Then run the verifier in that terminal:
+
+```powershell
+cd D:\workspace\local-agent-toolkit
+$token = [Environment]::GetEnvironmentVariable('LOCAL_AGENT_VERIFIER_TOKEN', 'User')
+if ($token -cnotmatch '^[a-f0-9]{64}$') {
+    $token = node -e "process.stdout.write(require('node:crypto').randomBytes(32).toString('hex'))"
+    [Environment]::SetEnvironmentVariable('LOCAL_AGENT_VERIFIER_TOKEN', $token, 'User')
+}
+$env:LOCAL_AGENT_VERIFIER_TOKEN = $token
+Remove-Variable token
+node verifier-service.mjs
+```
+
+Leave the terminal open while using verified tasks; Ctrl+C stops the foreground service. Do not run it as administrator or publish its port. In the existing `[mcp_servers.local_agent]` block of `config.toml`, keep the explicit verified-test flag, append `--verifier-service` and add `LOCAL_AGENT_VERIFIER_TOKEN` to the existing `env_vars` array. The example TOML contains the exact lines. Restart Codex to reload/inherit the configuration. The status tool should report `verifiedTestsEnabled: true`, `verificationBackend: service` and `verifierTokenConfigured: true`; it never returns the token. If the service or token is missing, verified requests fail without falling back to Docker CLI or generating a candidate. Ordinary local tasks do not depend on the service.
+
+### Real Codex integration results (2026-12-26)
+
+Effective status: `verifiedTestsEnabled: true`, `verificationBackend: service`, `verifierTokenConfigured: true`. Both runs used the configured Bonsai model in standard mode and the same immutable TypeScript image `sha256:36555893e15d0d6f0422f22d3a99aa6ad643bcdcaccab0680fde5706c854c266`. The source snapshots were not changed and candidates were not applied to Stratum.
+
+| Source | Result | Model calls | Tests after checks | Prompt tokens | Completion tokens | Wall time |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| `apps/desktop/src/documentPaths.ts` | Passed on first attempt | 1 | 6 | 922 | 1778 | 28.191 s |
+| `apps/desktop/src/graphViewState.ts` | Passed after one automatic repair | 2 | 27 | 9344 | 9077 | 94.975 s |
+
+The second candidate initially compiled but returned 22 passing and 5 failing tests. The local model received bounded diagnostic text and repaired the candidate without cloud-agent edits; the final run passed all 27. Review identified outstanding semantic gaps: the purported JSON `1e309` test uses `JSON.stringify`, which converts nonfinite numeric values to `null` rather than emitting the literal exponent; the purported workspace-isolation round trips use separate mocks and never demonstrate two independent workspaces in one backing store. These are not compilation/test failures. The tests have not been accepted into production, and no mutation score was measured. Cloud-token savings have not yet been measured. End-to-end Rust and JavaScript generation through MCP are not covered by these two runs (JavaScript service smoke passed separately).

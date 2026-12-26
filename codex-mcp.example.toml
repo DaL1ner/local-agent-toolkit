@@ -3,8 +3,14 @@
 [mcp_servers.local_agent]
 command = 'C:\Program Files\nodejs\node.exe'
 args = ['D:\workspace\local-agent-toolkit\server.mjs', '--root', 'D:\Stratum']
+# Optional explicit opt-in if the MCP launcher does not forward the env section:
+# args = ['D:\workspace\local-agent-toolkit\server.mjs', '--root', 'D:\Stratum', '--enable-verified-tests']
+# For the explicitly started loopback verifier service, append --verifier-service:
+# args = ['D:\workspace\local-agent-toolkit\server.mjs', '--root', 'D:\Stratum', '--enable-verified-tests', '--verifier-service']
 cwd = 'D:\workspace\local-agent-toolkit'
 env_vars = ['LOCAL_AGENT_API_KEY']
+# For service mode, include its separate token in env_vars (never in args):
+# env_vars = ['LOCAL_AGENT_API_KEY', 'LOCAL_AGENT_VERIFIER_TOKEN']
 startup_timeout_sec = 10
 tool_timeout_sec = 330
 required = false

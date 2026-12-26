@@ -1,6 +1,7 @@
 import path from 'node:path';
 import { realpath, open, lstat, stat } from 'node:fs/promises';
 import { SKILL_CATALOG, selectSkills } from './local-skills.mjs';
+import { validToken } from './verifier-wire.mjs';
 
 const DEFAULT_URL = 'http://192.168.0.110:8080/v1';
 const DEFAULT_MODEL = 'models\\Ternary-Bonsai-2.5-27B-PTQ1_0-mtp.gguf';
@@ -28,11 +29,17 @@ function boundedString(value, name, max) {
 }
 export function loadConfig(env = process.env, args = []) {
   let launchRoot;
+  let launchVerifiedTests=false, launchService=false;
   if(args.length) {
-    if(args.length!==2 || args[0]!=='--root') throw new Error('Invalid launcher arguments; expected --root <absolute path>');
+    const flags=args.slice(2);
+    if(args[0]!=='--root' || args.length<2 || flags.some(f=>!['--enable-verified-tests','--verifier-service'].includes(f)) || new Set(flags).size!==flags.length) throw new Error('Invalid launcher arguments; expected --root <absolute path> [--enable-verified-tests] [--verifier-service]');
     if(!path.isAbsolute(args[1])) throw new Error('Launcher root must be an absolute path');
     launchRoot=args[1];
+    launchVerifiedTests=flags.includes('--enable-verified-tests');
+    launchService=flags.includes('--verifier-service');
   }
+  const verifiedTestsEnabled=launchVerifiedTests||env.LOCAL_AGENT_ENABLE_VERIFIED_TESTS==='1';
+  if(launchService&&!verifiedTestsEnabled)throw Error('Verifier service requires verified-tests opt-in');
   const url = new URL(env.LOCAL_AGENT_URL || DEFAULT_URL);
   if (!['http:','https:'].includes(url.protocol) || url.username || url.password || url.search || url.hash)
     throw new Error('Invalid LOCAL_AGENT_URL: use HTTP(S) without credentials, query or fragment');
@@ -51,7 +58,9 @@ export function loadConfig(env = process.env, args = []) {
     maxInputBytes:integer(env,'LOCAL_AGENT_MAX_INPUT_BYTES',Math.min(131072,contextWindow-maxOutputTokens-256),1024,Math.min(1048576,contextWindow-maxOutputTokens-256)),
     maxOutputTokens,defaultOutputTokens,
     timeoutMs:integer(env,'LOCAL_AGENT_TIMEOUT_MS',300000,10,1800000),
-    verifiedTestsEnabled:env.LOCAL_AGENT_ENABLE_VERIFIED_TESTS==='1'
+    verifiedTestsEnabled,
+    verificationBackend:launchService?'service':'docker-cli',
+    verifierToken:launchService?(env.LOCAL_AGENT_VERIFIER_TOKEN||''):''
   });
 }
 function inside(root,target) {
@@ -161,7 +170,7 @@ export class LocalAgent {
     const {root,rootSource,model,baseUrl,contextWindow,maxInputBytes,defaultOutputTokens,maxOutputTokens,timeoutMs,apiKey}=this.config;
     let rootIsDirectory=false;
     try{rootIsDirectory=(await stat(root)).isDirectory();}catch{}
-    return {root,rootSource,rootIsDirectory,model,baseUrl,contextWindow,maxInputBytes,defaultOutputTokens,maxOutputTokens,timeoutMs,apiKeyConfigured:Boolean(apiKey),verifiedTestsEnabled:this.config.verifiedTestsEnabled,profiles:PROFILES,skillCatalog:SKILL_CATALOG};
+    return {root,rootSource,rootIsDirectory,model,baseUrl,contextWindow,maxInputBytes,defaultOutputTokens,maxOutputTokens,timeoutMs,apiKeyConfigured:Boolean(apiKey),verifiedTestsEnabled:this.config.verifiedTestsEnabled,verificationBackend:this.config.verificationBackend??'docker-cli',verifierTokenConfigured:validToken(this.config.verifierToken),profiles:PROFILES,skillCatalog:SKILL_CATALOG};
   }
   async request(route,method,body,timeoutMs=this.config.timeoutMs) {
     if(!this.config.apiKey) throw new Error('LOCAL_AGENT_API_KEY is not configured');

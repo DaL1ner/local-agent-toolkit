@@ -2,6 +2,7 @@ import path from 'node:path';
 import {createHash} from 'node:crypto';
 import {readContext,safeSegments} from './agent.mjs';
 import {RUNNERS,resolveProjectImage,runIsolatedSource} from './project-verifier.mjs';
+import {createVerifierClient} from './verifier-client.mjs';
 export {parseTestCount} from './project-verifier.mjs';
 
 const MAX_WALL_MS=270000,MAX_SOURCE_BYTES=32768,MAX_CONTRACT_BYTES=8192,MAX_CANDIDATE_BYTES=48000;
@@ -25,13 +26,16 @@ function normalize(output,runner){
  if(!text(output,MAX_CANDIDATE_BYTES))throw Error('Invalid candidate');
  const fences={rust:/^```(?:rust|rs)?\s*\n([\s\S]*?)\n```$/i,typescript:/^```(?:typescript|ts|mts)?\s*\n([\s\S]*?)\n```$/i,javascript:/^```(?:javascript|js|mjs)?\s*\n([\s\S]*?)\n```$/i};
  const candidate=output.trim().replace(fences[runner],'$1')+'\n';
+ if(!text(candidate,MAX_CANDIDATE_BYTES))throw Error('Normalized candidate exceeds verification limit');
  return candidate;
 }
 function hasTest(candidate,runner){return runner==='rust'?/#\s*\[\s*test\s*\]/.test(candidate):/\btest\s*\(/.test(candidate);}
 function validateVerdict(v){if(!v||!['pass','compile','test'].includes(v.kind))throw Error('Invalid runner verdict');return v;}
-export async function runVerifiedTask(args,{agent,sourceReader=readContext,imageResolver=resolveProjectImage,execute=runIsolatedSource,now=Date.now}={}){
- if(agent?.config?.verifiedTestsEnabled!==true)throw Error('Verified test tool disabled: set LOCAL_AGENT_ENABLE_VERIFIED_TESTS=1 explicitly');
+export async function runVerifiedTask(args,{agent,sourceReader=readContext,imageResolver,execute,clientFactory=createVerifierClient,now=Date.now}={}){
+ if(agent?.config?.verifiedTestsEnabled!==true)throw Error('Verified test tool disabled: set LOCAL_AGENT_ENABLE_VERIFIED_TESTS=1 or launch with --root <absolute path> --enable-verified-tests explicitly');
  const req=validate(args),r=RUNNERS[req.runner];
+ const verificationBackend=agent.config.verificationBackend??'docker-cli';
+ if(!['docker-cli','service'].includes(verificationBackend))throw Error('Invalid verification backend');
  if(agent.config.maxOutputTokens<8192)throw Error('Verified task requires configured maxOutputTokens >= 8192');
  if(agent.config.apiKey==='')throw Error('LOCAL_AGENT_API_KEY is not configured');
  const started=now(),deadline=started+MAX_WALL_MS;
@@ -40,9 +44,14 @@ export async function runVerifiedTask(args,{agent,sourceReader=readContext,image
  const source=doc.content,sourceSha256=createHash('sha256').update(source).digest('hex');
  const attempts=[];let image,preflight,candidate,last,modelCalls=0,status='error',reason='not-started';
  const usage=()=>Object.fromEntries(fields.map(k=>[k,attempts.every(a=>Number.isSafeInteger(a.usage?.[k])&&a.usage[k]>=0)?attempts.reduce((n,a)=>n+a.usage[k],0):null]));
- const finish=()=>({status,reason,runner:req.runner,sourceFile:req.sourceFile,sourceSha256,image,model:req.model??agent.config.model,preflight,modelCalls,usage:usage(),elapsedMs:now()-started,attempts, ...(candidate?{candidate}:{}),...(last?{diagnostic:last}:{}),scope,semanticReviewRequired:true});
+ const finish=()=>({status,reason,runner:req.runner,sourceFile:req.sourceFile,sourceSha256,image,verificationBackend,model:req.model??agent.config.model,preflight,modelCalls,usage:usage(),elapsedMs:now()-started,attempts, ...(candidate?{candidate}:{}),...(last?{diagnostic:last}:{}),scope,semanticReviewRequired:true});
  try{
-  image=imageResolver(req.runner);const probe=validateVerdict(await execute({runner:req.runner,image,source,candidate:r.probe,timeoutMs:remaining(45000)}));
+  if(verificationBackend==='service'){
+   if(imageResolver||execute)throw Error('Cannot combine service and direct verification backends');
+   const client=clientFactory({token:agent.config.verifierToken});
+   imageResolver=client.resolveImage;execute=client.execute;
+  }else{imageResolver??=resolveProjectImage;execute??=runIsolatedSource;}
+  image=await imageResolver(req.runner,remaining(45000));const probe=validateVerdict(await execute({runner:req.runner,image,source,candidate:r.probe,timeoutMs:remaining(45000)}));
   preflight={kind:probe.kind,testCount:probe.testCount??null};
   if(probe.kind!=='pass'||!Number.isSafeInteger(probe.testCount)||probe.testCount<1){status='blocked';reason='source-preflight-failed';last=clip(probe.diagnostic||'Source must compile and run its probe as a self-contained module.');return finish();}
   const instruction=[`Write complete ${req.runner} tests ONLY. The isolated file is ${r.subject}; return contents of ${r.candidate} only.`,req.runner==='rust'?'Use #[path = "subject.rs"] mod subject; and #[test] functions, standard library only.':'Use import {test} from \'node:test\'; import assert from \'node:assert/strict\'; import the supplied module from \'./'+r.subject+'\'.',

@@ -1,0 +1,6 @@
+name: local-agent-gateway-probe
+title: Local Agent Gateway Probe
+type: server
+image: local-agent-gateway-probe:0.2.0
+description: Fixed diagnostics and bundled pass/fail fixtures; no project access or supplied code execution.
+disableNetwork: true

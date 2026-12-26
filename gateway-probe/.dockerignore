@@ -1,0 +1,7 @@
+*
+!Dockerfile
+!server.mjs
+!audit.mjs
+!isolation.mjs
+!fixture-pass.mjs
+!fixture-fail.mjs

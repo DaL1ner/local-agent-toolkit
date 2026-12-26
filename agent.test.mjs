@@ -109,6 +109,17 @@ test('explicit launch root takes precedence and reports effective safe settings'
   assert.throws(()=>loadConfig({},['--root','relative']),/absolute/i);
   assert.throws(()=>loadConfig({},['--root',config.root,'--root',config.root]),/argument/i);
 });
+test('verified test opt-in can be explicitly passed by launcher without environment forwarding',async t=>{
+  const {config}=await fixture(t);
+  assert.equal(loadConfig({},['--root',config.root]).verifiedTestsEnabled,false);
+  assert.equal(loadConfig({LOCAL_AGENT_ENABLE_VERIFIED_TESTS:'1'},['--root',config.root]).verifiedTestsEnabled,true);
+  const c=loadConfig({},['--root',config.root,'--enable-verified-tests']);
+  assert.equal(c.verifiedTestsEnabled,true);
+  assert.equal((await new LocalAgent(c).status()).verifiedTestsEnabled,true);
+  assert.throws(()=>loadConfig({},['--enable-verified-tests']),/argument/i);
+  assert.throws(()=>loadConfig({},['--root',config.root,'--enable-verified-tests','--enable-verified-tests']),/argument/i);
+  assert.throws(()=>loadConfig({},['--root',config.root,'--arbitrary']),/argument/i);
+});
 
 test('default generation budget and explicit larger cap are independent', async t=>{
   const {agent,calls}=await fixture(t);
@@ -293,4 +304,15 @@ test('example variants retain original instructions and are independently select
   await assert.rejects(agent.run({role:'test_writer',task:'Tests',skills:['async-js-tests-examples','rust-tests']}),/skill/i);
   await assert.rejects(agent.run({role:'explorer',task:'Inspect',skills:['node-tests-examples']}),/skill/i);
   assert.equal(calls.length,1);
+});
+
+test('standalone verifier is explicit, service token is not returned, and missing token does not enable fallback',async t=>{
+ const {config}=await fixture(t);const root=config.root,token='c'.repeat(64);
+ assert.equal(loadConfig({},['--root',root]).verificationBackend,'docker-cli');
+ const c=loadConfig({LOCAL_AGENT_VERIFIER_TOKEN:token},['--root',root,'--enable-verified-tests','--verifier-service']);
+ assert.equal(c.verificationBackend,'service');assert.equal(c.verifierToken,token);
+ const status=await new LocalAgent(c).status();assert.equal(status.verificationBackend,'service');assert.equal(status.verifierTokenConfigured,true);assert.doesNotMatch(JSON.stringify(status),new RegExp(token));
+ const missing=loadConfig({},['--root',root,'--enable-verified-tests','--verifier-service']);assert.equal(missing.verificationBackend,'service');assert.equal((await new LocalAgent(missing).status()).verifierTokenConfigured,false);
+ assert.throws(()=>loadConfig({},['--root',root,'--verifier-service']),/opt-in|verified/i);
+ assert.throws(()=>loadConfig({},['--root',root,'--enable-verified-tests','--verifier-service','--verifier-service']),/argument/i);
 });

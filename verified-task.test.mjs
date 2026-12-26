@@ -31,3 +31,18 @@ test('parse test counts rejects summaries with skipped tests and no trustworthy 
 test('MCP exposes and dispatches new tool without forwarding to ordinary agent.run',async()=>{
  let received;const dispatch=createDispatcher({run:()=>{throw Error('wrong tool')}},{verifiedRunner:async a=>{received=a;return {status:'passed_checks',semanticReviewRequired:true}}});const rpc=(id,method,params)=>({jsonrpc:'2.0',id,method,params});await dispatch(rpc(1,'initialize',{protocolVersion:'2025-11-25'}));await dispatch({jsonrpc:'2.0',method:'notifications/initialized'});const list=await dispatch(rpc(2,'tools/list',{}));assert.ok(list.result.tools.some(c=>c.name==='run_verified_test_task'));const result=await dispatch(rpc(3,'tools/call',{name:'run_verified_test_task',arguments:args}));assert.deepEqual(received,args);assert.equal(result.result.isError,false);
 });
+
+test('service backend automatically performs preflight, repair and final check through one authenticated HTTP client',async t=>{
+ const {createVerifierService}=await import('./verifier-service.mjs');const {createVerifierClient}=await import('./verifier-client.mjs');
+ const token='d'.repeat(64),image='sha256:'+'f'.repeat(64),checks=[];let resolves=0;
+ const server=createVerifierService({token,imageResolver:r=>{assert.equal(r,'rust');resolves++;return image;},execute:job=>{checks.push(job);return checks.length===2?{kind:'compile',testCount:null,diagnostic:'Rust error E0308'}:{kind:'pass',testCount:1,diagnostic:'ok'};}});
+ await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(0,'127.0.0.1',resolve)});t.after(()=>new Promise(resolve=>server.close(resolve)));
+ const f=fixture([]);delete f.options.imageResolver;delete f.options.execute;f.options.agent.config.verificationBackend='service';f.options.agent.config.verifierToken=token;
+ f.options.clientFactory=opts=>createVerifierClient({...opts,port:server.address().port});
+ const r=await runVerifiedTask(args,f.options);assert.equal(r.status,'passed_checks');assert.equal(r.verificationBackend,'service');assert.equal(r.modelCalls,2);assert.equal(checks.length,3);assert.equal(resolves,1);assert.ok(checks.every(c=>c.source===source&&c.image===image));assert.match(f.calls[1].req.task,/Rust error E0308/);
+});
+test('service unavailable or missing token never runs local Docker or generates a candidate',async()=>{
+ const f=fixture([]);delete f.options.imageResolver;delete f.options.execute;f.options.agent.config.verificationBackend='service';f.options.clientFactory=()=>{throw Error('Verifier unavailable');};
+ const r=await runVerifiedTask(args,f.options);assert.equal(r.status,'error');assert.equal(r.verificationBackend,'service');assert.equal(r.modelCalls,0);assert.match(r.diagnostic,/Verifier unavailable/);
+ delete f.options.clientFactory;const missing=await runVerifiedTask(args,f.options);assert.equal(missing.status,'error');assert.equal(missing.modelCalls,0);assert.match(missing.diagnostic,/token/i);assert.equal(f.calls.length,0);
+});

@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import { buildDockerArgs, classifyDockerResult, getBenchmarkCases } from './docker-verifier.mjs';
+import { buildDockerArgs, classifyDockerResult, getBenchmarkCases, docker, resolveDockerImage } from './docker-verifier.mjs';
 
 const image='sha256:'+'a'.repeat(64),name='local-agent-check-'+'b'.repeat(32);
 test('isolated invocation uses a pinned image, no network, read-only fixture and constrained resources',()=>{
@@ -26,4 +26,20 @@ test('oracle matches the established two benchmark contracts',()=>{
   assert.equal(t2[0].name,'correct');assert.match(t3[0].source,/export async function loadOrFetch/);
   assert.ok(t2.some(c=>c.name==='premature return for pending put'));
   assert.throws(()=>getBenchmarkCases('other'),/benchmark/);
+});
+test('Windows Docker executable fallback only on missing PATH entry, never permission denial',()=>{
+  const calls=[];
+  const spawn=(exe,args)=>{calls.push({exe,args});return calls.length===1?{error:{code:'ENOENT'}}:{status:0,stdout:'ok'};};
+  assert.equal(docker(['info'],1000,{platform:'win32',spawn,exists:()=>true}).status,0);
+  assert.equal(calls.length,2);assert.match(calls[1].exe,/Docker\\Docker\\resources\\bin\\docker\.exe$/i);
+  assert.deepEqual(calls[1].args,['--context','desktop-linux','info']);
+  let deniedCalls=0;const denied=docker(['info'],1000,{platform:'win32',spawn:()=>{deniedCalls++;return {status:1,stderr:'permission denied'};},exists:()=>true});
+  assert.equal(denied.status,1);assert.equal(deniedCalls,1);
+});
+test('image resolution distinguishes missing executable, wrong context and denied engine access',()=>{
+  const context={status:0,stdout:'npipe:////./pipe/dockerDesktopLinuxEngine'};
+  assert.throws(()=>resolveDockerImage('node:24-bookworm-slim','node',{platform:'win32',execute:()=>({error:{code:'ENOENT'}})}),/ENOENT/);
+  assert.throws(()=>resolveDockerImage('node:24-bookworm-slim','node',{platform:'win32',execute:()=>({status:0,stdout:'tcp://remote:2375'})}),/unexpected endpoint/i);
+  let n=0;assert.throws(()=>resolveDockerImage('node:24-bookworm-slim','node',{platform:'win32',execute:()=>++n===1?context:{status:1,stderr:'permission denied'}}),/permission denied/i);
+  n=0;assert.equal(resolveDockerImage('node:24-bookworm-slim','node',{platform:'win32',execute:()=>[++n===1?context:n===2?{status:0,stdout:'linux'}:{status:0,stdout:image+' linux'}][0]}),image);
 });

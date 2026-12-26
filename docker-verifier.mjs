@@ -1,7 +1,7 @@
 import {getHoldoutCases,HOLDOUT_IDS} from './holdout-oracle.mjs';
 import path from 'node:path';
 import { tmpdir } from 'node:os';
-import { mkdtempSync,writeFileSync,unlinkSync,rmdirSync,chmodSync } from 'node:fs';
+import { mkdtempSync,writeFileSync,unlinkSync,rmdirSync,chmodSync,existsSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 
@@ -77,23 +77,34 @@ export function classifyDockerResult(result){
   if(result?.error||result?.signal||![0,1].includes(result?.status)) throw new Error('Docker execution failed or exceeded limits');
   return {exit:result.status,diagnostic:(String(result.stdout??'')+'\n'+String(result.stderr??'')).trim()};
 }
-export function docker(args,timeout=15000){
-  return spawnSync('docker',process.platform==='win32'?['--context','desktop-linux',...args]:args,{shell:false,encoding:'utf8',timeout,maxBuffer:128*1024,windowsHide:true});
+export function docker(args,timeout=15000,{platform=process.platform,spawn=spawnSync,exists=existsSync}={}){
+  const commandArgs=platform==='win32'?['--context','desktop-linux',...args]:args;
+  const options={shell:false,encoding:'utf8',timeout,maxBuffer:128*1024,windowsHide:true};
+  const result=spawn('docker',commandArgs,options);
+  // Only a missing executable triggers a lookup at the standard local install path.
+  // Permission denial, remote contexts and failed commands never trigger a fallback.
+  const desktopExe='C:\\Program Files\\Docker\\Docker\\resources\\bin\\docker.exe';
+  if(platform==='win32'&&result.error?.code==='ENOENT'&&exists(desktopExe))return spawn(desktopExe,commandArgs,options);
+  return result;
 }
-export function resolveDockerImage(tag='node:24-bookworm-slim',kind='node'){
+function resolutionError(label,result){
+  const stderr=String(result?.stderr??'').replace(/[\x00-\x1f]+/g,' ').trim().slice(0,320);
+  return new Error(`${label} (exit=${result?.status??'none'}, spawn=${result?.error?.code??'none'}, signal=${result?.signal??'none'})${stderr?': '+stderr:''}`);
+}
+export function resolveDockerImage(tag='node:24-bookworm-slim',kind='node',{platform=process.platform,execute=docker}={}){
   const patterns={node:/^node:[a-zA-Z0-9._-]+$/,rust:/^rust:[a-zA-Z0-9._-]+$/,typescript:/^local-agent-typescript:[a-zA-Z0-9._-]+$/};
   if(!Object.hasOwn(patterns,kind))throw Error('Unknown image kind');
   if(typeof tag!=='string'||(!patterns[kind].test(tag)&&!IMAGE_ID.test(tag))) throw new Error('Invalid trusted image reference');
-  if(process.platform==='win32'){
-    const context=docker(['context','inspect','desktop-linux','--format','{{.Endpoints.docker.Host}}']);
-    if(context.error||context.status!==0||context.stdout.trim()!=='npipe:////./pipe/dockerDesktopLinuxEngine')
-      throw new Error('Local Docker Desktop Linux context unavailable');
+  if(platform==='win32'){
+    const context=execute(['context','inspect','desktop-linux','--format','{{.Endpoints.docker.Host}}']);
+    if(context.error||context.signal||context.status!==0)throw resolutionError('Local Docker Desktop Linux context unavailable',context);
+    if(String(context.stdout??'').trim()!=='npipe:////./pipe/dockerDesktopLinuxEngine')throw new Error('Local Docker Desktop Linux context has unexpected endpoint; refusing remote or unknown engine');
   }
-  const info=docker(['info','--format','{{.OSType}}']);
-  if(info.error||info.status!==0||info.stdout.trim()!=='linux') throw new Error('Linux Docker engine unavailable; no host execution fallback');
-  const result=docker(['image','inspect','--format','{{.Id}} {{.Os}}',tag]);
+  const info=execute(['info','--format','{{.OSType}}']);
+  if(info.error||info.signal||info.status!==0||String(info.stdout??'').trim()!=='linux') throw resolutionError('Linux Docker engine unavailable; no host execution fallback',info);
+  const result=execute(['image','inspect','--format','{{.Id}} {{.Os}}',tag]);
   const [id,os]=String(result.stdout??'').trim().split(/\s+/);
-  if(result.error||result.status!==0||os!=='linux'||!IMAGE_ID.test(id)) throw new Error('Trusted local Linux image unavailable; no automatic pull');
+  if(result.error||result.signal||result.status!==0||os!=='linux'||!IMAGE_ID.test(id)) throw resolutionError('Trusted local Linux image unavailable; no automatic pull',result);
   return id;
 }
 function executeCase(image,fixture){
